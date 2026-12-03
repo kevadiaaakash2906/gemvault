@@ -9,6 +9,7 @@ import { fmtDate, num, usd } from "@/lib/ledger";
 import { AddPayment, VoidPayment } from "./payment-panel";
 import { DeletePermanently } from "@/components/delete-permanently";
 import { PrintButton } from "@/components/print-button";
+import { InvoiceLink } from "@/components/invoice-link";
 import { PaidBar } from "@/components/paid-bar";
 
 export const metadata: Metadata = { title: "Memo" };
@@ -38,7 +39,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
           <p className="text-ink-soft">Sold to {m.buyer}</p>
           {memoRow?.buyer_id && <Link href={`/dashboard/buyers/${memoRow.buyer_id}`} className="text-sm text-gold-deep underline underline-offset-4 print:hidden">All memos and balance for this buyer</Link>}
         </div>
-        <PrintButton />
+        <div className="flex flex-wrap gap-2 print:hidden"><InvoiceLink memoId={id} /><PrintButton /></div>
       </div>
       <div className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
       <dl className="grid gap-4 sm:grid-cols-4">
