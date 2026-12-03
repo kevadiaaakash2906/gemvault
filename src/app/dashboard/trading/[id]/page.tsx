@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteButton } from "@/components/delete-button";
 import { ReturnPiece } from "@/components/return-piece";
+import { InvoiceLink } from "@/components/invoice-link";
 import { TradeForm } from "../trade-form";
 import type { TradeValues } from "@/lib/validation";
 
@@ -30,7 +31,10 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
   };
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Trading item {t.sr_no}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl text-forest">Trading item {t.sr_no}</h1>
+        {t.memo_id && <InvoiceLink memoId={String(t.memo_id)} />}
+      </div>
       <TradeForm initial={initial} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />
       {t.sale_price !== null && can(session.role, "returns.record") && (
         <ReturnPiece kind="trade" id={id} label={t.item} buyer={t.sold_to} salePrice={Number(t.sale_price)}
