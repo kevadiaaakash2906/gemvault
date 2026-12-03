@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getRates } from "@/lib/rates";
 import { DeleteButton } from "@/components/delete-button";
 import { ReturnPiece } from "@/components/return-piece";
+import { InvoiceLink } from "@/components/invoice-link";
 import { OrderForm } from "../order-form";
 import { OrderSaleForm } from "@/components/order-sale-form";
 import { OrderHoldPanel, type Hold } from "@/components/order-hold-panel";
@@ -48,7 +49,10 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   };
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+        {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
+      </div>
       <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null}
         buyers={(buyers ?? []).map((b) => b.name)} types={[...new Set((types ?? []).map((t) => t.jewelry_type as string))].sort()} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
@@ -65,7 +69,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   );
 }
 
-/** What a seller sees: the order's details to read, the sale to fill in, and the "out with a customer" panel for an unsold piece. */
+/** What a seller sees: the order's details to read, and the sale to fill in. */
 async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
   if (!can(role, "orders.sale")) notFound();
   const supabase = await createClient();
@@ -77,9 +81,6 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
   ]);
   if (!o) notFound();
   const initialMemo = o.memo_no ? await getMemoPreview(supabase, s(o.memo_no), id) : null;
-  const holdRes = o.sale_price === null && can(role, "orders.hold")
-    ? await supabase.from("order_holds").select("held_by,held_since,note").eq("order_id", id).maybeSingle()
-    : null;
   const facts: [string, string][] = [
     ["Style", s(o.style_no)], ["Customer", s(o.customer)], ["Type", s(o.jewelry_type)], ["Diamond shape", s(o.diamond_shape)],
     ["Order date", s(o.order_date)], ["Gross wt", s(o.gross_wt)], ["Net wt", s(o.net_wt)], ["Pg wt", s(o.pg_wt)],
@@ -87,15 +88,15 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
   ];
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+        {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
+      </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border border-gold-soft bg-white p-4 text-sm sm:grid-cols-4">
         {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v || "—"}</dd></div>)}
       </dl>
       <OrderSaleForm id={id} alreadySold={o.sale_price !== null} initialMemo={initialMemo && initialMemo.found ? initialMemo : null} buyers={(buyers ?? []).map((b) => b.name)}
         initial={{ sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold) }} />
-      {o.sale_price === null && can(role, "orders.hold") && (
-        <OrderHoldPanel orderId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={(buyers ?? []).map((b) => b.name)} />
-      )}
     </div>
   );
 }
