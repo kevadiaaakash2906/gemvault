@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SlidersHorizontal } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -11,8 +12,12 @@ import { Button, Field } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Invoice" };
-const KEEP_COLORS = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
+const KEEP = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
 type SP = { date?: string; due?: string; tax?: string; notes?: string };
+
+const STATUS: Record<string, string> = {
+  Paid: "bg-emerald-100 text-emerald-800", Partial: "bg-amber-100 text-amber-800", Unpaid: "bg-red-100 text-danger",
+};
 
 export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
   const session = await requirePermission("memos.view");
@@ -28,19 +33,21 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   ]);
   if (!m) notFound();
 
-  // This invoice only: anything typed in the bar above overrides the saved settings.
+  // This invoice only: anything typed in the panel above overrides the saved settings.
+  const customised = !!(sp.date || sp.due || sp.tax || sp.notes !== undefined);
   const date = isIsoDate(sp.date) ? sp.date : new Date().toISOString().slice(0, 10);
   const due = isIsoDate(sp.due) ? sp.due : addDays(date, settings.termsDays);
   const taxRate = parseTax(sp.tax) ?? settings.taxRate;
   const notes = sp.notes !== undefined ? sp.notes.trim().slice(0, 500) : settings.notes;
 
   const lines = [
-    ...(orders ?? []).map((o) => ({ key: `o${o.sr_no}`, text: [o.style_no, o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
-    ...(trades ?? []).map((t) => ({ key: `t${t.sr_no}`, text: String(t.item), amount: num(t.sale_price) })),
+    ...(orders ?? []).map((o) => ({ key: `o${o.sr_no}`, title: String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
+    ...(trades ?? []).map((t) => ({ key: `t${t.sr_no}`, title: String(t.item), sub: "", amount: num(t.sale_price) })),
   ];
   const t = invoiceTotals(lines.map((l) => l.amount), taxRate, num(m.total_paid));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const label = "text-[10px] font-semibold uppercase tracking-wider text-ink-soft";
+  const label = "text-[11px] font-semibold uppercase tracking-widest text-ink-soft";
+  const status = String(m.payment_status);
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -52,75 +59,100 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
         </div>
       </div>
 
-      <form method="get" className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_8rem_2fr_auto] print:hidden">
-        <Field id="inv-date" name="date" type="date" label="Invoice date" defaultValue={date} />
-        <Field id="inv-due" name="due" type="date" label="Due date" defaultValue={due} />
-        <Field id="inv-tax" name="tax" inputMode="decimal" label="Tax (%)" defaultValue={String(taxRate)} />
-        <Field id="inv-notes" name="notes" label="Notes (this invoice only)" defaultValue={notes} maxLength={500} />
-        <Button type="submit" className="self-end">Update</Button>
-      </form>
-
-      <article className="rounded-md border border-gold-soft bg-white p-8 text-charcoal sm:p-10 print:border-0 print:p-0">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b-[3px] border-black pb-6">
-          <h1 className="text-4xl font-extrabold tracking-tight text-black">INVOICE</h1>
-          <div className="text-right text-sm text-ink-soft">
-            <p className="font-bold text-black">{settings.sellerName}</p>
-            {addressLines.map((l, i) => <p key={i}>{l}</p>)}
-            {settings.email && <p>{settings.email}</p>}
+      <details open={customised} className="group rounded-xl border border-gold-soft bg-white shadow-sm print:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-forest [&::-webkit-details-marker]:hidden">
+          <SlidersHorizontal className="size-4" aria-hidden /> Customize this invoice
+          <span className="ml-auto text-xs font-normal text-ink-soft group-open:hidden">date, due date, tax, notes</span>
+        </summary>
+        <form method="get" className="grid gap-3 border-t border-gold-soft p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Field id="inv-date" name="date" type="date" label="Invoice date" defaultValue={date} />
+          <Field id="inv-due" name="due" type="date" label="Due date" defaultValue={due} />
+          <Field id="inv-tax" name="tax" inputMode="decimal" label="Tax (%)" defaultValue={String(taxRate)} />
+          <Field id="inv-notes" name="notes" label="Notes (this invoice only)" defaultValue={notes} maxLength={500} />
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
+            <Button type="submit">Update invoice</Button>
+            <Link href={`/dashboard/memos/${id}/invoice`} className="text-sm text-gold-deep underline underline-offset-4">Reset to saved settings</Link>
+            <span className="text-xs text-ink-soft">If you change the invoice date, check the due date too. Nothing here is saved.</span>
           </div>
-        </header>
+        </form>
+      </details>
 
-        <section className="mt-6 flex flex-wrap justify-between gap-4 text-sm">
-          <div>
-            <p className={label}>Bill to</p>
-            <p className="font-semibold text-black">{m.buyer}</p>
-          </div>
-          <dl className="space-y-0.5 text-right">
-            <div><dt className={`${label} inline`}>Invoice no. </dt><dd className="inline">INV-{m.memo_no}</dd></div>
-            <div><dt className={`${label} inline`}>Date </dt><dd className="inline">{fmtDate(date)}</dd></div>
-            <div><dt className={`${label} inline`}>Due date </dt><dd className="inline">{fmtDate(due)}</dd></div>
-          </dl>
-        </section>
+      <article className="overflow-hidden rounded-xl border border-gold-soft bg-white text-charcoal shadow-sm print:rounded-none print:border-0 print:shadow-none">
+        <div className={`h-2 bg-forest ${KEEP}`} aria-hidden />
+        <div className="p-8 sm:p-12 print:p-0 print:pt-6">
+          <header className="flex flex-wrap items-start justify-between gap-6">
+            <div>
+              <p className={label}>Invoice</p>
+              <h1 className="mt-1 font-display text-4xl text-forest">INV-{m.memo_no}</h1>
+              {STATUS[status] && <span className={`mt-3 inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${STATUS[status]} ${KEEP}`}>{status}</span>}
+            </div>
+            <div className="text-right text-sm text-ink-soft">
+              <p className="font-display text-xl text-forest">{settings.sellerName}</p>
+              {addressLines.map((l, i) => <p key={i}>{l}</p>)}
+              {settings.email && <p>{settings.email}</p>}
+            </div>
+          </header>
 
-        <table className="mt-8 w-full text-sm">
-          <thead>
-            <tr className={`bg-black text-[10px] font-bold uppercase tracking-wider text-white ${KEEP_COLORS}`}>
-              <th scope="col" className="px-3 py-2 text-left">Description</th>
-              <th scope="col" className="px-3 py-2 text-right">Qty</th>
-              <th scope="col" className="px-3 py-2 text-right">Price</th>
-              <th scope="col" className="px-3 py-2 text-right">Amount</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {lines.map((l) => (
-              <tr key={l.key}>
-                <td className="px-3 py-3">{l.text}</td>
-                <td className="px-3 py-3 text-right">1</td>
-                <td className="px-3 py-3 text-right">{usd.format(l.amount)}</td>
-                <td className="px-3 py-3 text-right font-bold">{usd.format(l.amount)}</td>
+          <section className="mt-10 grid gap-6 rounded-lg bg-ivory p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
+            <div>
+              <p className={label}>Billed to</p>
+              <p className="mt-1 font-semibold text-black">{m.buyer}</p>
+            </div>
+            <div>
+              <p className={label}>Invoice date</p>
+              <p className="mt-1 font-medium tabular-nums">{fmtDate(date)}</p>
+            </div>
+            <div>
+              <p className={label}>Due date</p>
+              <p className="mt-1 font-medium tabular-nums">{fmtDate(due)}</p>
+            </div>
+          </section>
+
+          <table className="mt-10 w-full text-sm">
+            <thead>
+              <tr className="border-b-2 border-forest text-left">
+                <th scope="col" className={`${label} pb-2`}>Description</th>
+                <th scope="col" className={`${label} pb-2 text-right`}>Qty</th>
+                <th scope="col" className={`${label} pb-2 text-right`}>Price</th>
+                <th scope="col" className={`${label} pb-2 text-right`}>Amount</th>
               </tr>
-            ))}
-            {lines.length === 0 && <tr><td colSpan={4} className="px-3 py-6 text-center text-ink-soft">No pieces on this memo.</td></tr>}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {lines.map((l) => (
+                <tr key={l.key} className="break-inside-avoid">
+                  <td className="py-3.5 pr-3">
+                    <p className="font-medium text-black">{l.title}</p>
+                    {l.sub && <p className="text-xs text-ink-soft">{l.sub}</p>}
+                  </td>
+                  <td className="py-3.5 text-right tabular-nums">1</td>
+                  <td className="py-3.5 text-right tabular-nums">{usd.format(l.amount)}</td>
+                  <td className="py-3.5 text-right font-semibold tabular-nums text-black">{usd.format(l.amount)}</td>
+                </tr>
+              ))}
+              {lines.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-ink-soft">No pieces on this memo.</td></tr>}
+            </tbody>
+          </table>
 
-        <table className="ml-auto mt-6 w-72 text-sm">
-          <tbody>
-            <tr><td className="py-1.5">Subtotal</td><td className="py-1.5 text-right">{usd.format(t.subtotal)}</td></tr>
-            {taxRate > 0 && <tr><td className="py-1.5">Tax ({taxRate}%)</td><td className="py-1.5 text-right">{usd.format(t.tax)}</td></tr>}
-            <tr className={`bg-[#ffd95a] text-base font-extrabold text-black ${KEEP_COLORS}`}>
-              <td className="border-2 border-black px-3 py-2">Total</td>
-              <td className="border-2 border-black px-3 py-2 text-right">{usd.format(t.total)}</td>
-            </tr>
-            {t.paid > 0 && <tr><td className="pt-3 pb-1.5">Paid</td><td className="pt-3 pb-1.5 text-right">−{usd.format(t.paid)}</td></tr>}
-            {t.paid > 0 && <tr className="font-bold"><td className="py-1.5">Balance due</td><td className="py-1.5 text-right">{usd.format(t.balance)}</td></tr>}
-          </tbody>
-        </table>
+          <div className="mt-6 flex justify-end break-inside-avoid">
+            <dl className="w-full max-w-xs space-y-1.5 text-sm">
+              <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd className="tabular-nums">{usd.format(t.subtotal)}</dd></div>
+              {taxRate > 0 && <div className="flex justify-between"><dt className="text-ink-soft">Tax ({taxRate}%)</dt><dd className="tabular-nums">{usd.format(t.tax)}</dd></div>}
+              <div className={`mt-2 flex items-center justify-between rounded-lg bg-forest px-4 py-3 text-ivory ${KEEP}`}>
+                <dt className="text-xs font-semibold uppercase tracking-widest text-gold-soft">Total</dt>
+                <dd className="font-display text-2xl tabular-nums">{usd.format(t.total)}</dd>
+              </div>
+              {t.paid > 0 && <div className="flex justify-between pt-2"><dt className="text-ink-soft">Paid</dt><dd className="tabular-nums">−{usd.format(t.paid)}</dd></div>}
+              {t.paid > 0 && <div className="flex justify-between border-t border-gray-200 pt-2 font-semibold text-black"><dt>Balance due</dt><dd className="tabular-nums">{usd.format(t.balance)}</dd></div>}
+            </dl>
+          </div>
 
-        <section className="mt-8 space-y-4 text-sm">
-          {notes && <div><p className={label}>Notes</p><p className="whitespace-pre-line">{notes}</p></div>}
-          {settings.terms && <div><p className={label}>Terms</p><p className="whitespace-pre-line">{settings.terms}</p></div>}
-        </section>
+          {(notes || settings.terms) && (
+            <section className="mt-12 grid gap-6 border-t border-gray-200 pt-6 text-sm sm:grid-cols-2 break-inside-avoid">
+              {notes && <div><p className={label}>Notes</p><p className="mt-1 whitespace-pre-line">{notes}</p></div>}
+              {settings.terms && <div><p className={label}>Terms</p><p className="mt-1 whitespace-pre-line">{settings.terms}</p></div>}
+            </section>
+          )}
+        </div>
       </article>
     </div>
   );
