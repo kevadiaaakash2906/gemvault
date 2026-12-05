@@ -8,13 +8,13 @@ import { num, parsePage, pickSort, usd } from "@/lib/ledger";
 import { KpiStrip, type Kpi } from "@/components/kpi";
 import { signedUsd } from "@/lib/reports";
 import { ColumnPicker } from "@/components/column-picker";
-import { OrdersBrowser, type CostRow, type OrderRow } from "@/components/orders-browser";
+import { OrdersBrowser, type CostRow, type HoldInfo, type OrderRow } from "@/components/orders-browser";
 import { COLUMNS } from "@/lib/columns";
 import { getHiddenColumns } from "@/lib/column-prefs";
 
 export const metadata: Metadata = { title: "Orders" };
 const SORTS = ["sr_no", "order_date", "style_no", "in_ct", "sale_price", "date_sold"] as const;
-const STATUSES = ["Not Sold", "Unpaid", "Partial", "Paid"];
+const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 type SP = { q?: string; ct?: string; status?: string; type?: string; sort?: string; dir?: string; page?: string };
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -39,14 +39,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
 
   // Everything is asked for at the same time, once. After this, searching never calls the server.
-  const [orders, costs, kRes, stockRes, hidden] = await Promise.all([
+  const [orders, costs, kRes, stockRes, hidden, holdRes] = await Promise.all([
     fetchAll(supabase, "order_overview", "sr_no"),
     owner ? fetchAll(supabase, "order_costs", "order_id") : Promise.resolve({ rows: [] as Record<string, unknown>[], failed: false }),
     Promise.resolve(supabase.from("orders_kpi").select("*").maybeSingle()),
     Promise.resolve(supabase.rpc("live_stock_value")),   // stock at cost, re-priced at today's rates
     getHiddenColumns(supabase, "orders"),
+    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Order").limit(5000)),   // pieces out with a customer
   ]);
   const rows = orders.rows as unknown as OrderRow[];
+  const holds: Record<string, HoldInfo> = {};
+  (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
 
   const paths = [...new Set(rows.map((r) => r.style_thumb_path).filter((p): p is string => !!p))];
   const thumbs: Record<string, string> = {};
@@ -90,7 +93,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
 
       {(orders.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all orders. Please refresh the page.</p>}
 
-      <OrdersBrowser rows={rows} costs={costMap} thumbs={thumbs} owner={owner}
+      <OrdersBrowser rows={rows} costs={costMap} thumbs={thumbs} holds={holds} owner={owner}
         initial={{
           q: (sp.q ?? "").slice(0, 80), ct: (sp.ct ?? "").slice(0, 20), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "",
           type: sp.type ?? "", sort, dir, page: parsePage(sp.page),
