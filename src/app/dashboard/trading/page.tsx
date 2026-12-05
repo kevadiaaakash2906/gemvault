@@ -14,9 +14,11 @@ import { COLUMNS } from "@/lib/columns";
 import { getHiddenColumns } from "@/lib/column-prefs";
 
 export const metadata: Metadata = { title: "Trading" };
-const STATUSES = ["Not Sold", "Unpaid", "Partial", "Paid"];
+const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
+const NO_ID = "00000000-0000-0000-0000-000000000000";
 type SP = { q?: string; status?: string; page?: string };
 type StockRow = { id: string; trade_costs: { purchase_price: number } | { purchase_price: number }[] | null };
+type HeldRow = { piece_id: string; held_by: string; memo_no: string | null };
 // The table scrolls inside its own box, so the header row stays at the top and Sr. No. stays at the left.
 const HEAD = "sticky top-0 z-20 bg-parchment";
 const HEAD_FIRST = "sticky left-0 top-0 z-30 bg-parchment shadow-[1px_0_0_var(--color-gold-soft)]";
@@ -33,10 +35,21 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
   const kpiRequest = Promise.resolve(supabase.from("trades_kpi").select("*").maybeSingle());   // starts now, so it runs alongside the list
   // Unsold pieces with their purchase price (a returned piece is unsold again, so it is included).
   const stockRequest = Promise.resolve(supabase.from("trades").select("id,trade_costs(purchase_price)").is("sale_price", null).limit(5000));
+  const heldRequest = Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Trade").limit(5000));   // items out with a customer
 
   const hiddenRequest = getHiddenColumns(supabase, "trading");   // the person's saved column choices, fetched alongside the list
+  const { data: heldData } = await heldRequest;
+  const holds = new Map(((heldData ?? []) as HeldRow[]).map((h) => [String(h.piece_id), h] as const));
+  const heldIds = [...holds.keys()];
+  const outWith = (id: string) => { const h = holds.get(id); return h ? `${h.held_by}${h.memo_no ? ` · Memo ${h.memo_no}` : ""}` : "—"; };
+  const stat = (r: { id: string; payment_status: string }) => (r.payment_status === "Not Sold" && holds.has(r.id) ? "Out" : r.payment_status);
+
   let query = supabase.from("trade_overview").select("*", { count: "exact" });
-  if (status) query = query.eq("payment_status", status);
+  if (status === "Out") query = query.in("id", heldIds.length ? heldIds : [NO_ID]);
+  else if (status === "Not Sold") {
+    query = query.eq("payment_status", "Not Sold");
+    if (heldIds.length) query = query.not("id", "in", `(${heldIds.join(",")})`);
+  } else if (status) query = query.eq("payment_status", status);
   if (q) query = query.or(`item.ilike.%${q}%,sold_to.ilike.%${q}%,memo_no.ilike.%${q}%,notes.ilike.%${q}%`);
   const from = (page - 1) * PAGE_SIZE;
   const { data: rows, count, error } = await query.order("sr_no", { ascending: false }).range(from, from + PAGE_SIZE - 1);
@@ -74,7 +87,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const base = { q: q || undefined, status };
   const badge = (s: string) => {
-    const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : "bg-parchment text-ink-soft";
+    const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : s === "Out" ? "bg-sky-100 text-sky-900" : "bg-parchment text-ink-soft";
     return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{s}</span>;
   };
   const h = (key: string, label: string, right?: boolean) => <th key={key} data-col={key} scope="col" className={`px-2 py-1.5 font-medium whitespace-nowrap ${key === "sr_no" ? HEAD_FIRST : HEAD} ${right ? "text-right" : "text-left"}`}>{label}</th>;
@@ -101,7 +114,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
         <table data-table="trading" className="w-full text-xs">
           <caption className="sr-only">Trading</caption>
           <thead><tr>
-            {h("sr_no", "Sr. No.")}{h("trade_date", "Date")}{h("item", "Item")}{owner && <>{h("vendor", "Vendor")}{h("purchase_price", "Purchase Price", true)}</>}{h("sale_price", "Sale Price", true)}{h("date_sold", "Date Sold")}{h("sold_to", "Sold To")}{h("memo", "Memo")}{h("memo_paid", "Memo Paid", true)}{h("memo_balance", "Memo Balance", true)}{h("payment_status", "Payment Status")}{owner && h("profit", "Profit/Loss", true)}{h("notes", "Notes")}
+            {h("sr_no", "Sr. No.")}{h("trade_date", "Date")}{h("item", "Item")}{owner && <>{h("vendor", "Vendor")}{h("purchase_price", "Purchase Price", true)}</>}{h("sale_price", "Sale Price", true)}{h("date_sold", "Date Sold")}{h("sold_to", "Sold To")}{h("memo", "Memo")}{h("memo_paid", "Memo Paid", true)}{h("memo_balance", "Memo Balance", true)}{h("payment_status", "Payment Status")}{h("out_with", "Out With")}{owner && h("profit", "Profit/Loss", true)}{h("notes", "Notes")}
           </tr></thead>
           <tbody className="divide-y divide-gold-soft">
             {(rows ?? []).map((r) => {
@@ -119,13 +132,14 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
                   <td data-col="memo" className="px-2 py-1.5">{r.memo_id ? <Link href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"}</td>
                   <td data-col="memo_paid" className="px-2 py-1.5 text-right">{r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"}</td>
                   <td data-col="memo_balance" className="px-2 py-1.5 text-right">{r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"}</td>
-                  <td data-col="payment_status" className="px-2 py-1.5">{badge(r.payment_status)}</td>
+                  <td data-col="payment_status" className="px-2 py-1.5">{badge(stat(r))}</td>
+                  <td data-col="out_with" className="px-2 py-1.5">{outWith(r.id)}</td>
                   {owner && <td data-col="profit" className={`px-2 py-1.5 text-right ${profit !== null && profit < 0 ? "text-danger" : ""}`}>{profit !== null ? usd.format(profit) : "—"}</td>}
                   <td data-col="notes" className="px-2 py-1.5">{r.notes ?? ""}</td>
                 </tr>
               );
             })}
-            {(rows ?? []).length === 0 && !error && <tr><td colSpan={owner ? 14 : 10} className="px-3 py-10 text-center text-ink-soft">No items yet.</td></tr>}
+            {(rows ?? []).length === 0 && !error && <tr><td colSpan={owner ? 15 : 11} className="px-3 py-10 text-center text-ink-soft">No items yet.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -140,11 +154,12 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
             ["Date Sold", fmtDate(r.date_sold)], ["Sold To", r.sold_to ?? "—"],
             ["Memo", r.memo_id ? <Link key="m" href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"],
             ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
+            ["Out with", outWith(r.id)],
             ["Notes", r.notes ?? "—"],
           );
           return (
             <Tile key={r.id} title={`#${r.sr_no} · ${r.item}`} subtitle={fmtDate(r.trade_date)}
-              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(r.payment_status)}</>}
+              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(stat(r))}</>}
               facts={facts} href={can(session.role, "trades.edit") ? `/dashboard/trading/${r.id}` : undefined} hrefLabel="Open / edit" />
           );
         })}
