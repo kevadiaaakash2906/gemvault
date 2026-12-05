@@ -17,11 +17,12 @@ export type OrderRow = {
   payment_status: string; style_thumb_path: string | null;
 };
 export type CostRow = Record<string, number>;
+export type HoldInfo = { held_by: string; memo_no: string | null };
 export type SortKey = "sr_no" | "order_date" | "style_no" | "in_ct" | "sale_price" | "date_sold";
 export type Dir = "asc" | "desc";
 export type Initial = { q: string; ct: string; status: string; type: string; sort: SortKey; dir: Dir; page: number };
 
-const STATUSES = ["Not Sold", "Unpaid", "Partial", "Paid"];
+const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 const HEAD = "sticky top-0 z-20 bg-parchment";
 const HEAD_FIRST = "sticky left-0 top-0 z-30 bg-parchment shadow-[1px_0_0_var(--color-gold-soft)]";
 const CELL_FIRST = "sticky left-0 z-10 bg-white shadow-[1px_0_0_var(--color-gold-soft)] group-hover:bg-ivory";
@@ -29,13 +30,17 @@ const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white 
 const box = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm";
 
 const badge = (s: string) => {
-  const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : "bg-parchment text-ink-soft";
+  const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : s === "Out" ? "bg-sky-100 text-sky-900" : "bg-parchment text-ink-soft";
   return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{s}</span>;
 };
 
+/** An unsold piece that is out with a customer shows "Out" instead of "Not Sold". */
+const effective = (r: OrderRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
+const outWith = (h: HoldInfo | undefined) => (h ? `${h.held_by}${h.memo_no ? ` · Memo ${h.memo_no}` : ""}` : "—");
+
 /** The Orders list. All orders are loaded once; search, filters, sorting and paging happen here in the browser, so they are instant. */
-export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
-  rows: OrderRow[]; costs: Record<string, CostRow>; thumbs: Record<string, string>; owner: boolean; initial: Initial;
+export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial }: {
+  rows: OrderRow[]; costs: Record<string, CostRow>; thumbs: Record<string, string>; holds: Record<string, HoldInfo>; owner: boolean; initial: Initial;
 }) {
   const [q, setQ] = useState(initial.q);
   const [ct, setCt] = useState(initial.ct);
@@ -49,10 +54,10 @@ export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
 
   const filtered = useMemo(() => {
     const list = rows.filter((r) =>
-      (!status || r.payment_status === status) &&
+      (!status || effective(r, holds) === status) &&
       (!type || r.jewelry_type === type) &&
       matchCt(r.in_ct === null ? null : num(r.in_ct), ct) &&
-      matchText([r.style_no, r.customer, r.sold_to, r.memo_no], q));
+      matchText([r.style_no, r.customer, r.sold_to, r.memo_no, holds[r.id]?.held_by, holds[r.id]?.memo_no], q));
     const sign = dir === "asc" ? 1 : -1;
     return [...list].sort((a, b) => {
       const x = a[sort], y = b[sort];
@@ -62,7 +67,7 @@ export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
       const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
       return c * sign;
     });
-  }, [rows, q, ct, status, type, sort, dir]);
+  }, [rows, holds, q, ct, status, type, sort, dir]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
@@ -126,7 +131,7 @@ export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
               {plain("photo", "Photo")}{sortTh("sr_no", "Sr. No.")}{plain("customer", "Customer")}{sortTh("style_no", "Style No.")}{plain("jewelry_type", "Jewelry Type")}{plain("diamond_shape", "Diamond Shape")}{sortTh("order_date", "Date")}
               {plain("gross_wt", "Gross Wt", true)}{plain("dia_qty", "Dia Qty", true)}{sortTh("in_ct", "IN CT", true)}{plain("colour_stone", "Colour Stone", true)}{plain("net_wt", "Net Wt", true)}{plain("multiplier", "Multiplier", true)}{plain("pg_wt", "Pg Wt", true)}
               {owner && <>{plain("gold_amount", "Gold Amount", true)}{plain("diam_amount", "Diam Amount", true)}{plain("l_charges", "L Charges", true)}{plain("labor_amount", "Labor Amount", true)}{plain("sub_total", "Sub Total", true)}{plain("usd_cost", "$", true)}</>}
-              {plain("sold_to", "Sold To")}{sortTh("sale_price", "Sale Price", true)}{sortTh("date_sold", "Date Sold")}{plain("memo", "Memo")}{plain("memo_paid", "Memo Paid", true)}{plain("memo_balance", "Memo Balance", true)}{plain("payment_status", "Payment Status")}
+              {plain("sold_to", "Sold To")}{sortTh("sale_price", "Sale Price", true)}{sortTh("date_sold", "Date Sold")}{plain("memo", "Memo")}{plain("memo_paid", "Memo Paid", true)}{plain("memo_balance", "Memo Balance", true)}{plain("payment_status", "Payment Status")}{plain("out_with", "Out With")}
             </tr>
           </thead>
           <tbody className="divide-y divide-gold-soft">
@@ -168,12 +173,13 @@ export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
                   <td data-col="memo" className="px-2 py-1.5">{r.memo_id ? <Link href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"}</td>
                   <td data-col="memo_paid" className="px-2 py-1.5 text-right">{r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"}</td>
                   <td data-col="memo_balance" className="px-2 py-1.5 text-right">{r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"}</td>
-                  <td data-col="payment_status" className="px-2 py-1.5">{badge(r.payment_status)}</td>
+                  <td data-col="payment_status" className="px-2 py-1.5">{badge(effective(r, holds))}</td>
+                  <td data-col="out_with" className="px-2 py-1.5">{outWith(holds[r.id])}</td>
                 </tr>
               );
             })}
             {visible.length === 0 && (
-              <tr><td colSpan={owner ? 27 : 21} className="px-3 py-10 text-center text-ink-soft">No orders match. {rows.length === 0 ? "Add your first order to begin." : "Try clearing the filters."}</td></tr>
+              <tr><td colSpan={owner ? 28 : 22} className="px-3 py-10 text-center text-ink-soft">No orders match. {rows.length === 0 ? "Add your first order to begin." : "Try clearing the filters."}</td></tr>
             )}
           </tbody>
         </table>
@@ -196,11 +202,12 @@ export function OrdersBrowser({ rows, costs, thumbs, owner, initial }: {
             ["Sold To", r.sold_to ?? "—"], ["Date Sold", fmtDate(r.date_sold)],
             ["Memo", r.memo_id ? <Link key="m" href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"],
             ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
+            ["Out with", outWith(holds[r.id])],
           );
           return (
             <Tile key={r.id} image={thumb ?? null} title={`#${r.sr_no} · ${r.style_no}`}
               subtitle={[r.jewelry_type, fmtDate(r.order_date)].filter((x) => x && x !== "—").join(" · ")}
-              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(r.payment_status)}</>}
+              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(effective(r, holds))}</>}
               facts={facts} href={`/dashboard/orders/${r.id}`} hrefLabel="Open / edit" />
           );
         })}
