@@ -34,7 +34,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   if (!o) notFound();
   // Unsold pieces can be marked "out with a customer". If the database update has not been run yet this just comes back empty.
   const holdRes = o.sale_price === null && can(session.role, "orders.hold")
-    ? await supabase.from("order_holds").select("held_by,held_since,note").eq("order_id", id).maybeSingle()
+    ? await supabase.from("order_holds").select("held_by,held_since,note,memo_no").eq("order_id", id).maybeSingle()
     : null;
   const c = costRes.data;
   const pg = Number(o.net_wt) * Number(o.multiplier);
