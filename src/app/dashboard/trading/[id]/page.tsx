@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DeleteButton } from "@/components/delete-button";
 import { ReturnPiece } from "@/components/return-piece";
 import { InvoiceLink } from "@/components/invoice-link";
+import { TradeHoldPanel, type Hold } from "@/components/order-hold-panel";
 import { TradeForm } from "../trade-form";
 import type { TradeValues } from "@/lib/validation";
 
@@ -24,6 +25,10 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
     owner ? supabase.from("trade_costs").select("*").eq("trade_id", id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   if (!t) notFound();
+  // Unsold items can be marked "out with a customer". If the database update has not been run yet this just comes back empty.
+  const holdRes = t.sale_price === null && can(session.role, "orders.hold")
+    ? await supabase.from("trade_holds").select("held_by,held_since,note,memo_no").eq("trade_id", id).maybeSingle()
+    : null;
   const initial: TradeValues = {
     id: t.id, trade_date: s(t.trade_date), item: t.item, notes: s(t.notes), sold_to: s(t.sold_to), memo_no: s(t.memo_no),
     sale_price: s(t.sale_price), date_sold: s(t.date_sold),
@@ -36,6 +41,9 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
         {t.memo_id && <InvoiceLink memoId={String(t.memo_id)} />}
       </div>
       <TradeForm initial={initial} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />
+      {t.sale_price === null && can(session.role, "orders.hold") && (
+        <TradeHoldPanel tradeId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={(buyers ?? []).map((b) => b.name)} />
+      )}
       {t.sale_price !== null && can(session.role, "returns.record") && (
         <ReturnPiece kind="trade" id={id} label={t.item} buyer={t.sold_to} salePrice={Number(t.sale_price)}
           memoPaid={Number(t.memo_paid)} memoBill={Number(t.memo_paid) + Number(t.memo_balance)} />
