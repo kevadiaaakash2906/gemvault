@@ -13,11 +13,7 @@ import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Invoice" };
 const KEEP = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
-type SP = { date?: string; due?: string; tax?: string; notes?: string };
-
-const STATUS: Record<string, string> = {
-  Paid: "bg-emerald-100 text-emerald-800", Partial: "bg-amber-100 text-amber-800", Unpaid: "bg-red-100 text-danger",
-};
+type SP = { date?: string; due?: string; tax?: string; notes?: string; buyer?: string };
 
 export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SP> }) {
   const session = await requirePermission("memos.view");
@@ -34,11 +30,13 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   if (!m) notFound();
 
   // This invoice only: anything typed in the panel above overrides the saved settings.
-  const customised = !!(sp.date || sp.due || sp.tax || sp.notes !== undefined);
+  const customised = !!(sp.date || sp.due || sp.tax || sp.notes !== undefined || sp.buyer !== undefined);
   const date = isIsoDate(sp.date) ? sp.date : new Date().toISOString().slice(0, 10);
   const due = isIsoDate(sp.due) ? sp.due : addDays(date, settings.termsDays);
   const taxRate = parseTax(sp.tax) ?? settings.taxRate;
   const notes = sp.notes !== undefined ? sp.notes.trim().slice(0, 500) : settings.notes;
+  // The buyer's real name stays on the memo; only this printed invoice shows the name typed here.
+  const billedTo = (sp.buyer ?? "").trim().slice(0, 120) || String(m.buyer);
 
   const lines = [
     ...(orders ?? []).map((o) => ({ key: `o${o.sr_no}`, title: String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
@@ -47,7 +45,6 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   const t = invoiceTotals(lines.map((l) => l.amount), taxRate, num(m.total_paid));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
   const label = "text-[11px] font-semibold uppercase tracking-widest text-ink-soft";
-  const status = String(m.payment_status);
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -62,9 +59,13 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       <details open={customised} className="group rounded-xl border border-gold-soft bg-white shadow-sm print:hidden">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-forest [&::-webkit-details-marker]:hidden">
           <SlidersHorizontal className="size-4" aria-hidden /> Customize this invoice
-          <span className="ml-auto text-xs font-normal text-ink-soft group-open:hidden">date, due date, tax, notes</span>
+          <span className="ml-auto text-xs font-normal text-ink-soft group-open:hidden">buyer name, date, due date, tax, notes</span>
         </summary>
         <form method="get" className="grid gap-3 border-t border-gold-soft p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2 lg:col-span-4">
+            <Field id="inv-buyer" name="buyer" label="Billed to (this invoice only)" defaultValue={billedTo} maxLength={120}
+              hint={`Memo buyer: ${m.buyer}. Changing the name here does not change the buyer in the ledger.`} />
+          </div>
           <Field id="inv-date" name="date" type="date" label="Invoice date" defaultValue={date} />
           <Field id="inv-due" name="due" type="date" label="Due date" defaultValue={due} />
           <Field id="inv-tax" name="tax" inputMode="decimal" label="Tax (%)" defaultValue={String(taxRate)} />
@@ -84,7 +85,6 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
             <div>
               <p className={label}>Invoice</p>
               <h1 className="mt-1 font-display text-4xl text-forest">INV-{m.memo_no}</h1>
-              {STATUS[status] && <span className={`mt-3 inline-block rounded-full px-3 py-0.5 text-xs font-semibold ${STATUS[status]} ${KEEP}`}>{status}</span>}
             </div>
             <div className="text-right text-sm text-ink-soft">
               <p className="font-display text-xl text-forest">{settings.sellerName}</p>
@@ -96,7 +96,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <section className="mt-10 grid gap-6 rounded-lg bg-ivory p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
             <div>
               <p className={label}>Billed to</p>
-              <p className="mt-1 font-semibold text-black">{m.buyer}</p>
+              <p className="mt-1 font-semibold text-black">{billedTo}</p>
             </div>
             <div>
               <p className={label}>Invoice date</p>
