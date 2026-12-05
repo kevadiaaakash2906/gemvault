@@ -13,6 +13,7 @@ import { InvoiceLink } from "@/components/invoice-link";
 import { PaidBar } from "@/components/paid-bar";
 
 export const metadata: Metadata = { title: "Memo" };
+type HeldRow = { kind: string; piece_id: string; sr_no: number; label: string; held_by: string; held_since: string };
 
 export default async function MemoPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requirePermission("memos.view");
@@ -27,6 +28,9 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
     supabase.from("memos").select("buyer_id").eq("id", id).maybeSingle(),
   ]);
   if (!m) notFound();
+  // Pieces out with this buyer under the same memo number. They are not on the bill until each one is sold.
+  const { data: heldData } = await supabase.from("held_pieces").select("kind,piece_id,sr_no,label,held_by,held_since").eq("memo_no", String(m.memo_no)).order("held_since");
+  const held = (heldData ?? []) as HeldRow[];
   const balance = num(m.balance);
   const received = (pays ?? []).filter((p) => !p.voided_at);
 
@@ -62,6 +66,21 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
           ))}
         </ul>
       </section>
+
+      {held.length > 0 && (
+        <section aria-labelledby="out-memo" className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-5">
+          <h2 id="out-memo" className="font-display text-xl text-forest">Out on this memo, not billed</h2>
+          <p className="text-sm">These pieces are with {held[0].held_by} but not sold. They are added to the bill only when each one is sold.</p>
+          <ul className="divide-y divide-gold-soft text-sm">
+            {held.map((r) => (
+              <li key={`${r.kind}-${r.piece_id}`} className="flex flex-wrap justify-between gap-3 py-2">
+                <Link href={`/dashboard/${r.kind === "Order" ? "orders" : "trading"}/${r.piece_id}`} className="underline underline-offset-4">{r.kind} {r.sr_no} · {r.label}</Link>
+                <span className="text-ink-soft">Since {fmtDate(r.held_since)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="payments" className="space-y-5 rounded-xl border border-gold-soft bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
