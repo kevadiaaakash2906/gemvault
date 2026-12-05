@@ -13,12 +13,14 @@ export const COLUMNS: Record<TableKey, ColumnDef[]> = {
     { key: "sub_total", label: "Sub Total", ownerOnly: true }, { key: "usd_cost", label: "$ (cost)", ownerOnly: true },
     { key: "sold_to", label: "Sold To" }, { key: "sale_price", label: "Sale Price" }, { key: "date_sold", label: "Date Sold" }, { key: "memo", label: "Memo" },
     { key: "memo_paid", label: "Memo Paid" }, { key: "memo_balance", label: "Memo Balance" }, { key: "payment_status", label: "Payment Status" },
+    { key: "out_with", label: "Out With" },
   ],
   trading: [
     { key: "sr_no", label: "Sr. No.", locked: true }, { key: "trade_date", label: "Date" }, { key: "item", label: "Item" },
     { key: "vendor", label: "Vendor", ownerOnly: true }, { key: "purchase_price", label: "Purchase Price", ownerOnly: true },
     { key: "sale_price", label: "Sale Price" }, { key: "date_sold", label: "Date Sold" }, { key: "sold_to", label: "Sold To" }, { key: "memo", label: "Memo" },
     { key: "memo_paid", label: "Memo Paid" }, { key: "memo_balance", label: "Memo Balance" }, { key: "payment_status", label: "Payment Status" },
+    { key: "out_with", label: "Out With" },
     { key: "profit", label: "Profit/Loss", ownerOnly: true }, { key: "notes", label: "Notes" },
   ],
 };
