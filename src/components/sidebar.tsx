@@ -5,15 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeftRight, Banknote, Contact, Gem, HandCoins, Images, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, TrendingUp, Users, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, Banknote, Building2, Contact, Gem, HandCoins, Images, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, TrendingUp, Users, Wallet, X } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 
-export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" };
-const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote };
+export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" };
+const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote };
 
 /** The menu is shown in these groups. A page the person may not open is simply missing from `items`, and an empty group is not drawn. */
 const GROUPS: { label: string; hrefs: string[] }[] = [
-  { label: "Sales", hrefs: ["/dashboard/orders", "/dashboard/trading"] },
+  { label: "Sales", hrefs: ["/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere"] },
   { label: "Ledger", hrefs: ["/dashboard/memos", "/dashboard/buyers", "/dashboard/receivables", "/dashboard/money", "/dashboard/returns", "/dashboard/styles", "/dashboard/out"] },
   { label: "Reports", hrefs: ["/dashboard/expenses", "/dashboard/profit"] },
   { label: "Admin", hrefs: ["/dashboard/settings", "/dashboard/team"] },
