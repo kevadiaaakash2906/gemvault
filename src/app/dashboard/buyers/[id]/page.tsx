@@ -35,13 +35,24 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
     : { data: [] };
   const memos = summaries ?? [];
   const ids = memos.map((m) => String(m.id));
-  const [{ data: orders }, { data: trades }, { data: pays }] = ids.length
+  const nos = memos.map((m) => String(m.memo_no));
+  const [{ data: orders }, { data: trades }, { data: pays }, { data: heldRows }] = ids.length
     ? await Promise.all([
         supabase.from("orders").select("memo_id,sr_no,style_no,jewelry_type,sale_price,date_sold").in("memo_id", ids).order("sr_no"),
         supabase.from("trades").select("memo_id,sr_no,item,sale_price,date_sold").in("memo_id", ids).order("sr_no"),
         supabase.from("payments").select("memo_id,amount,paid_on").in("memo_id", ids).is("voided_at", null).order("paid_on"),
+        supabase.from("held_pieces").select("memo_no").in("memo_no", nos),
       ])
-    : [{ data: [] }, { data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+
+  // Pieces still out on each memo. A memo with only pieces out shows "Out" instead of "Not Sold".
+  const out = new Map<string, number>();
+  (heldRows ?? []).forEach((h) => out.set(String(h.memo_no), (out.get(String(h.memo_no)) ?? 0) + 1));
+  const statusOf = (m: { memo_no: unknown; payment_status: string }) => {
+    const n = out.get(String(m.memo_no)) ?? 0;
+    if (n === 0) return m.payment_status;
+    return m.payment_status === "Not Sold" ? "Out" : `${m.payment_status} · ${n} out`;
+  };
 
   const billed = memos.reduce((a, m) => a + num(m.total_bill), 0);
   const paid = memos.reduce((a, m) => a + num(m.total_paid), 0);
@@ -91,7 +102,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
           <section key={mid} aria-label={`Memo ${m.memo_no}`} className="space-y-3 break-inside-avoid rounded-md border border-gold-soft bg-white p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-xl text-forest"><Link href={`/dashboard/memos/${mid}`} className="underline underline-offset-4">Memo {m.memo_no}</Link></h2>
-              <p className="text-sm font-semibold">{m.payment_status}</p>
+              <p className="text-sm font-semibold">{statusOf(m)}</p>
             </div>
             <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
             <ul className="divide-y divide-gold-soft text-sm">
