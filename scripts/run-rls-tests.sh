@@ -28,5 +28,6 @@ run_sql_test supabase/tests/refresh_costs.test.sql
 run_sql_test supabase/tests/invoice_settings.test.sql
 run_sql_test supabase/tests/holds_memo.test.sql
 run_sql_test supabase/tests/buyer_payments.test.sql
+run_sql_test supabase/tests/pvinere.test.sql
 bash scripts/concurrency-test.sh "$DB"
 echo "Security tests finished: all passed."
