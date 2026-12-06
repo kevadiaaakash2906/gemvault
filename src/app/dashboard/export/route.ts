@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { buildLedgerWorkbook } from "@/lib/excel-export";
+import { pvineIds } from "@/lib/company-orders";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ async function allRows(supabase: Awaited<ReturnType<typeof createClient>>, table
   return out;
 }
 
-/** One Excel file with the Orders, Trading and Expenses tabs, laid out like the VINERELEDGER workbook. */
+/** One Excel file with the Orders, Trading and Expenses tabs, laid out like the VINERELEDGER workbook. P-Vinere pieces are not in it. */
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session?.role) return new NextResponse("Not allowed", { status: 403 });
@@ -34,14 +35,16 @@ export async function GET(request: Request) {
   const none = Promise.resolve([] as Record<string, unknown>[]);
 
   try {
-    const [orders, orderCosts, trades, tradeCosts, expenses, payments] = await Promise.all([
+    const [allOrders, orderCosts, trades, tradeCosts, expenses, payments, pv] = await Promise.all([
       show.orders ? allRows(supabase, "order_overview", "sr_no") : none,
       show.orders && show.costs ? allRows(supabase, "order_costs", "order_id") : none,
       show.trading ? allRows(supabase, "trade_overview", "sr_no") : none,
       show.trading && show.costs ? allRows(supabase, "trade_costs", "trade_id") : none,
       show.expenses ? allRows(supabase, "expenses", "sr_no") : none,
       show.orders || show.trading ? allRows(supabase, "recent_payments", "created_at") : none,
+      pvineIds(supabase),
     ]);
+    const orders = allOrders.filter((o) => !pv.has(String(o.id)));
     const workbook = buildLedgerWorkbook({ orders, orderCosts, trades, tradeCosts, expenses, payments, show, active });
     const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
     const date = new Date().toISOString().slice(0, 10);
