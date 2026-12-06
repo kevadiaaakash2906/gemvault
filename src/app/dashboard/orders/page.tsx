@@ -4,13 +4,13 @@ import { Download, Plus } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { num, parsePage, pickSort, usd } from "@/lib/ledger";
-import { KpiStrip, type Kpi } from "@/components/kpi";
-import { signedUsd } from "@/lib/reports";
+import { num, parsePage, pickSort } from "@/lib/ledger";
+import { KpiStrip } from "@/components/kpi";
 import { ColumnPicker } from "@/components/column-picker";
 import { OrdersBrowser, type CostRow, type HoldInfo, type OrderRow } from "@/components/orders-browser";
 import { COLUMNS } from "@/lib/columns";
 import { getHiddenColumns } from "@/lib/column-prefs";
+import { ordersCards, pvineIds } from "@/lib/company-orders";
 
 export const metadata: Metadata = { title: "Orders" };
 const SORTS = ["sr_no", "order_date", "style_no", "in_ct", "sale_price", "date_sold"] as const;
@@ -39,15 +39,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
 
   // Everything is asked for at the same time, once. After this, searching never calls the server.
-  const [orders, costs, kRes, stockRes, hidden, holdRes] = await Promise.all([
+  const [orders, costs, kRes, stockRes, hidden, holdRes, pv] = await Promise.all([
     fetchAll(supabase, "order_overview", "sr_no"),
     owner ? fetchAll(supabase, "order_costs", "order_id") : Promise.resolve({ rows: [] as Record<string, unknown>[], failed: false }),
-    Promise.resolve(supabase.from("orders_kpi").select("*").maybeSingle()),
-    Promise.resolve(supabase.rpc("live_stock_value")),   // stock at cost, re-priced at today's rates
+    Promise.resolve(supabase.from("company_orders_kpi").select("*").eq("company", "vinere").maybeSingle()),
+    Promise.resolve(supabase.rpc("live_stock_value_company", { p_company: "vinere" })),   // stock at cost, re-priced at today's rates
     getHiddenColumns(supabase, "orders"),
     Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Order").limit(5000)),   // pieces out with a customer
+    pvineIds(supabase),
   ]);
-  const rows = orders.rows as unknown as OrderRow[];
+  // P-Vinere pieces have their own tab; this list is Vinere only.
+  const rows = (orders.rows as unknown as OrderRow[]).filter((r) => !pv.has(String(r.id)));
   const holds: Record<string, HoldInfo> = {};
   (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
 
@@ -61,20 +63,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   costs.rows.forEach((c) => { costMap[String(c.order_id)] = c as unknown as CostRow; });
 
   const k = kRes.data;
-  const stockValue = num(stockRes.data ?? k?.stock_value);   // falls back to the saved cost if the database update has not run yet
-  const cards: Kpi[] = !k ? [] : owner ? [
-    { label: "Total revenue", value: usd.format(num(k.revenue)), sub: `from ${num(k.sold_items)} sold items` },
-    { label: "Total cost", value: usd.format(num(k.cost)), sub: "manufacturing + labor" },
-    { label: "Gross profit / loss", value: signedUsd(num(k.profit)), sub: "sold pieces with a cost on file", tone: num(k.profit) < 0 ? "bad" : "good" },
-    { label: "Amount collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding balance", value: usd.format(num(k.outstanding)), sub: "across all orders", tone: "warn" },
-    { label: "Stock on hand", value: String(num(k.stock_items)), sub: `unsold items worth ${usd.format(stockValue)} at cost` },
-  ] : [
-    { label: "Total revenue", value: usd.format(num(k.revenue)), sub: `from ${num(k.sold_items)} sold items` },
-    { label: "Amount collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding balance", value: usd.format(num(k.outstanding)), sub: "across all orders", tone: "warn" },
-    { label: "Stock on hand", value: String(num(k.stock_items)), sub: "pieces not sold yet" },
-  ];
+  const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value));
 
   return (
     <div className="space-y-5">
