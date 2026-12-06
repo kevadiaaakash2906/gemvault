@@ -33,6 +33,9 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   const held = (heldData ?? []) as HeldRow[];
   const balance = num(m.balance);
   const received = (pays ?? []).filter((p) => !p.voided_at);
+  // "Out" when nothing is sold yet and pieces are out; otherwise the payment status, plus how many are still out.
+  const onlyOut = m.payment_status === "Not Sold" && held.length > 0;
+  const statusText = onlyOut ? "Out" : `${m.payment_status}${held.length > 0 ? ` · ${held.length} out` : ""}`;
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -40,7 +43,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
         <div>
           <Link href="/dashboard/memos" className="text-sm text-gold-deep underline underline-offset-4 print:hidden">← All memos</Link>
           <h1 className="mt-1 font-display text-3xl text-forest">Memo {m.memo_no}</h1>
-          <p className="text-ink-soft">Sold to {m.buyer}</p>
+          <p className="text-ink-soft">{onlyOut ? "Out with" : "Sold to"} {m.buyer}</p>
           {memoRow?.buyer_id && <Link href={`/dashboard/buyers/${memoRow.buyer_id}`} className="text-sm text-gold-deep underline underline-offset-4 print:hidden">All memos and balance for this buyer</Link>}
         </div>
         <div className="flex flex-wrap gap-2 print:hidden"><InvoiceLink memoId={id} /><PrintButton /></div>
@@ -50,7 +53,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
         <div><dt className="text-sm text-ink-soft">Bill</dt><dd className="text-xl font-medium">{usd.format(num(m.total_bill))}</dd></div>
         <div><dt className="text-sm text-ink-soft">Paid</dt><dd className="text-xl font-medium">{usd.format(num(m.total_paid))}</dd></div>
         <div><dt className="text-sm text-ink-soft">Balance due</dt><dd className="text-xl font-medium">{usd.format(balance)}</dd></div>
-        <div><dt className="text-sm text-ink-soft">Status</dt><dd className="text-xl font-medium">{m.payment_status}</dd></div>
+        <div><dt className="text-sm text-ink-soft">Status</dt><dd className="text-xl font-medium">{statusText}</dd></div>
       </dl>
       <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label="Share of this memo paid" />
       </div>
@@ -64,6 +67,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
           {(trades ?? []).map((t) => (
             <li key={t.id} className="flex justify-between gap-3 py-2"><Link href={`/dashboard/trading/${t.id}`} className="underline underline-offset-4">Trading {t.sr_no} · {t.item}</Link><span>{t.date_sold ? `${fmtDate(t.date_sold)} · ` : ""}{usd.format(num(t.sale_price))}</span></li>
           ))}
+          {(orders ?? []).length + (trades ?? []).length === 0 && <li className="py-2 text-ink-soft">No pieces sold on this memo yet.</li>}
         </ul>
       </section>
 
@@ -109,7 +113,8 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
 
       {can(session.role, "memos.delete") && (
         <div className="print:hidden"><DeletePermanently kind="memo" id={id} title="Delete this memo permanently" redirectTo="/dashboard/memos"
-          blocked={num(m.pieces) > 0 ? `This memo still has ${num(m.pieces)} ${num(m.pieces) === 1 ? "piece" : "pieces"} on it. Return ${num(m.pieces) === 1 ? "it" : "them"} first (open the piece, then Return this piece), and then the empty memo can be deleted.` : undefined}
+          blocked={held.length > 0 ? `This memo still has ${held.length} ${held.length === 1 ? "piece" : "pieces"} out with the customer. Bring ${held.length === 1 ? "it" : "them"} back or record the sale first.`
+            : num(m.pieces) > 0 ? `This memo still has ${num(m.pieces)} ${num(m.pieces) === 1 ? "piece" : "pieces"} on it. Return ${num(m.pieces) === 1 ? "it" : "them"} first (open the piece, then Return this piece), and then the empty memo can be deleted.` : undefined}
           lines={["The memo, its payments and its return records are removed for good.", "Only an empty memo can be deleted, so no sale is lost.", "A full copy is kept in the audit log."]} /></div>
       )}
     </div>
