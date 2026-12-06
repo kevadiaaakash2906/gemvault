@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { saveOrder } from "@/app/actions/ledger";
+import { savePOrder } from "@/app/actions/pvinere";
 import { lookupStyle, type StyleLookup } from "@/app/actions/styles";
 import { orderSchema, type OrderValues } from "@/lib/validation";
 import { computeCosts, inr, num, usd } from "@/lib/ledger";
@@ -14,14 +15,15 @@ import { DiamondShapePicker } from "@/components/diamond-shape-picker";
 import { SimilarBuyerHint } from "@/components/similar-buyer-hint";
 
 export function OrderForm({
-  initial, isOwner, usdRate, buyers, types,
-}: { initial: OrderValues; isOwner: boolean; usdRate: number | null; buyers: string[]; types: string[] }) {
+  initial, isOwner, usdRate, buyers, types, company,
+}: { initial: OrderValues; isOwner: boolean; usdRate: number | null; buyers: string[]; types: string[]; company?: "pvinere" }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
   const [pending, start] = useTransition();
   const { register, control, handleSubmit, getValues, setValue, formState: { errors } } = useForm<OrderValues>({ resolver: zodResolver(orderSchema), defaultValues: initial });
   const w = useWatch({ control });
   useEffect(() => { register("diamond_shape"); }, [register]);   // the picker sets this value itself
+  const backTo = company === "pvinere" ? "/dashboard/pvinere" : "/dashboard/orders";
 
   // Style catalogue: typing a known style number fills in the type and shape and shows its photo.
   const [style, setStyle] = useState<StyleLookup | null>(null);
@@ -52,9 +54,10 @@ export function OrderForm({
   const onSubmit = (values: OrderValues) =>
     start(async () => {
       setServerError(undefined);
-      const r = await saveOrder(isOwner ? values : { ...values, cost: undefined });
+      const save = company === "pvinere" ? savePOrder : saveOrder;
+      const r = await save(isOwner ? values : { ...values, cost: undefined });
       if (r.error) return setServerError(r.error);
-      router.push("/dashboard/orders");
+      router.push(backTo);
       router.refresh();
     });
 
@@ -67,6 +70,9 @@ export function OrderForm({
         <legend className="px-2 font-display text-xl text-forest">Piece</legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field id="style_no" label="Style No." error={errors.style_no?.message} {...register("style_no", { onBlur: (e) => lookup(e.target.value, true) })} />
+          <Field id="sr_no" label="Sr. No." inputMode="numeric" error={errors.sr_no?.message} readOnly={!!initial.id}
+            hint={initial.id ? "The Sr. No. cannot be changed." : `Suggested: ${initial.sr_no}. Type another free number to use it, or clear the box to take the next number automatically.`}
+            {...register("sr_no")} />
           <Field id="customer" label="CUSTOMER" error={errors.customer?.message} {...register("customer")} />
           <Field id="order_date" label="Date" type="date" error={errors.order_date?.message} {...register("order_date")} />
           <Field id="jewelry_type" label="Jewelry Type" list="types" error={errors.jewelry_type?.message} {...register("jewelry_type")} />
@@ -134,7 +140,7 @@ export function OrderForm({
 
       <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
         <legend className="px-2 font-display text-xl text-forest">Sale</legend>
-        <p className="text-sm text-ink-soft">Leave all four empty while the piece is not sold. Pieces with the same memo number share one bill and one set of payments.</p>
+        <p className="text-sm text-ink-soft">Leave all four empty while the piece is not sold. Pieces with the same memo number share one bill and one set of payments, even across Orders, Trading and P-Vinere.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field id="sold_to" label="Sold To" list="buyers" error={errors.sold_to?.message} {...register("sold_to")} />
           <Field id="memo_no" label="Memo" error={errors.memo_no?.message} {...register("memo_no")} />
