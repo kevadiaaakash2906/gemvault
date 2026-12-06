@@ -38,9 +38,9 @@ const badge = (s: string) => {
 const effective = (r: OrderRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
 const outWith = (h: HoldInfo | undefined) => (h ? `${h.held_by}${h.memo_no ? ` · Memo ${h.memo_no}` : ""}` : "—");
 
-/** The Orders list. All orders are loaded once; search, filters, sorting and paging happen here in the browser, so they are instant. */
-export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial }: {
-  rows: OrderRow[]; costs: Record<string, CostRow>; thumbs: Record<string, string>; holds: Record<string, HoldInfo>; owner: boolean; initial: Initial;
+/** The Orders (or P-Vinere) list. All rows are loaded once; search, filters, sorting and paging happen here in the browser, so they are instant. */
+export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, basePath = "/dashboard/orders" }: {
+  rows: OrderRow[]; costs: Record<string, CostRow>; thumbs: Record<string, string>; holds: Record<string, HoldInfo>; owner: boolean; initial: Initial; basePath?: string;
 }) {
   const [q, setQ] = useState(initial.q);
   const [ct, setCt] = useState(initial.ct);
@@ -81,8 +81,8 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial }: {
       q: q.trim() || undefined, ct: ct.trim() || undefined, status: status || undefined, type: type || undefined,
       sort: sort !== "sr_no" ? sort : undefined, dir: dir !== defaultDir ? dir : undefined, page: current > 1 ? String(current) : undefined,
     });
-    window.history.replaceState(null, "", `/dashboard/orders${qs}`);
-  }, [q, ct, status, type, sort, dir, current]);
+    window.history.replaceState(null, "", `${basePath}${qs}`);
+  }, [q, ct, status, type, sort, dir, current, basePath]);
 
   const change = (fn: () => void) => { fn(); setPage(1); };
   const toggle = (k: SortKey) => { if (sort === k && dir === "asc") setDir("desc"); else { setSort(k); setDir("asc"); } setPage(1); };
@@ -146,7 +146,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial }: {
                       ? <img src={thumb} alt="" loading="lazy" className="size-8 rounded object-cover" />
                       : <div className="size-8 rounded bg-parchment" aria-hidden />}
                   </td>
-                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}><Link href={`/dashboard/orders/${r.id}`} className="font-medium text-forest underline underline-offset-4">{r.sr_no}</Link></td>
+                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}><Link href={`${basePath}/${r.id}`} className="font-medium text-forest underline underline-offset-4">{r.sr_no}</Link></td>
                   <td data-col="customer" className="px-2 py-1.5">{r.customer ?? "—"}</td>
                   <td data-col="style_no" className="px-2 py-1.5 font-mono">{r.style_no}</td>
                   <td data-col="jewelry_type" className="px-2 py-1.5">{r.jewelry_type ?? "—"}</td>
@@ -208,7 +208,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial }: {
             <Tile key={r.id} image={thumb ?? null} title={`#${r.sr_no} · ${r.style_no}`}
               subtitle={[r.jewelry_type, fmtDate(r.order_date)].filter((x) => x && x !== "—").join(" · ")}
               right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(effective(r, holds))}</>}
-              facts={facts} href={`/dashboard/orders/${r.id}`} hrefLabel="Open / edit" />
+              facts={facts} href={`${basePath}/${r.id}`} hrefLabel="Open / edit" />
           );
         })}
         {visible.length === 0 && <TileEmpty>No orders match.</TileEmpty>}
