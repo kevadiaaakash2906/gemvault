@@ -24,14 +24,17 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   if (!can(session.role, "orders.edit")) return <SaleOnlyPage id={id} role={session.role} />;
   const owner = can(session.role, "costs.view");
   const supabase = await createClient();
-  const [{ data: o }, { data: buyers }, { data: types }, rates, costRes] = await Promise.all([
+  const [{ data: o }, { data: buyers }, { data: types }, rates, costRes, companyRes] = await Promise.all([
     supabase.from("order_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("buyers").select("name").order("name").limit(500),
     supabase.from("orders").select("jewelry_type").not("jewelry_type", "is", null).limit(2000),
     owner ? getRates() : Promise.resolve(null),
     owner ? supabase.from("order_costs").select("*").eq("order_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("orders").select("company").eq("id", id).maybeSingle(),
   ]);
   if (!o) notFound();
+  const pv = companyRes.data?.company === "pvinere";
+  const listPath = pv ? "/dashboard/pvinere" : "/dashboard/orders";
   // Unsold pieces can be marked "out with a customer". If the database update has not been run yet this just comes back empty.
   const holdRes = o.sale_price === null && can(session.role, "orders.hold")
     ? await supabase.from("order_holds").select("held_by,held_since,note,memo_no").eq("order_id", id).maybeSingle()
@@ -50,10 +53,10 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+        <h1 className="font-display text-3xl text-forest">{pv ? "P-Vinere" : "Order"} {o.sr_no}</h1>
         {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
       </div>
-      <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null}
+      <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null} company={pv ? "pvinere" : undefined}
         buyers={(buyers ?? []).map((b) => b.name)} types={[...new Set((types ?? []).map((t) => t.jewelry_type as string))].sort()} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
         <OrderHoldPanel orderId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={(buyers ?? []).map((b) => b.name)} />
@@ -63,7 +66,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
           memoPaid={Number(o.memo_paid)} memoBill={Number(o.memo_paid) + Number(o.memo_balance)} />
       )}
       {can(session.role, "records.delete") && o.sale_price === null && (
-        <DeleteButton kind="order" id={id} redirectTo="/dashboard/orders" label="Delete this order" />
+        <DeleteButton kind="order" id={id} redirectTo={listPath} label="Delete this order" />
       )}
     </div>
   );
@@ -74,12 +77,14 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
   if (!can(role, "orders.sale")) notFound();
   const supabase = await createClient();
   const showCost = can(role, "costs.view");
-  const [{ data: o }, { data: buyers }, costRes] = await Promise.all([
+  const [{ data: o }, { data: buyers }, costRes, companyRes] = await Promise.all([
     supabase.from("order_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("buyers").select("name").order("name").limit(500),
     showCost ? supabase.from("order_costs").select("usd_cost").eq("order_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("orders").select("company").eq("id", id).maybeSingle(),
   ]);
   if (!o) notFound();
+  const pv = companyRes.data?.company === "pvinere";
   const initialMemo = o.memo_no ? await getMemoPreview(supabase, s(o.memo_no), id) : null;
   const facts: [string, string][] = [
     ["Style", s(o.style_no)], ["Customer", s(o.customer)], ["Type", s(o.jewelry_type)], ["Diamond shape", s(o.diamond_shape)],
@@ -89,7 +94,7 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">Order {o.sr_no}</h1>
+        <h1 className="font-display text-3xl text-forest">{pv ? "P-Vinere" : "Order"} {o.sr_no}</h1>
         {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border border-gold-soft bg-white p-4 text-sm sm:grid-cols-4">
