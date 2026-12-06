@@ -13,7 +13,12 @@ import { InvoiceLink } from "@/components/invoice-link";
 import { PaidBar } from "@/components/paid-bar";
 
 export const metadata: Metadata = { title: "Memo" };
-type HeldRow = { kind: string; piece_id: string; sr_no: number; label: string; held_by: string; held_since: string };
+type HeldRow = { kind: string; piece_id: string; sr_no: number; label: string; held_by: string; held_since: string; company?: string };
+
+/** Where a piece lives and what to call it: Order, Trading or P-Vinere. */
+const pieceLink = (kind: string, company: string | undefined, id: string) =>
+  kind === "Trade" ? `/dashboard/trading/${id}` : company === "pvinere" ? `/dashboard/pvinere/${id}` : `/dashboard/orders/${id}`;
+const pieceName = (kind: string, company: string | undefined) => (kind === "Trade" ? "Trading" : company === "pvinere" ? "P-Vinere" : "Order");
 
 export default async function MemoPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requirePermission("memos.view");
@@ -22,14 +27,14 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   const supabase = await createClient();
   const [{ data: m }, { data: orders }, { data: trades }, { data: pays }, { data: memoRow }] = await Promise.all([
     supabase.from("memo_summary").select("*").eq("id", id).maybeSingle(),
-    supabase.from("orders").select("id,sr_no,style_no,jewelry_type,sale_price,date_sold").eq("memo_id", id).order("sr_no"),
+    supabase.from("orders").select("id,sr_no,style_no,jewelry_type,sale_price,date_sold,company").eq("memo_id", id).order("sr_no"),
     supabase.from("trades").select("id,sr_no,item,sale_price,date_sold").eq("memo_id", id).order("sr_no"),
     supabase.from("payments").select("*").eq("memo_id", id).order("paid_on").order("created_at"),
     supabase.from("memos").select("buyer_id").eq("id", id).maybeSingle(),
   ]);
   if (!m) notFound();
   // Pieces out with this buyer under the same memo number. They are not on the bill until each one is sold.
-  const { data: heldData } = await supabase.from("held_pieces").select("kind,piece_id,sr_no,label,held_by,held_since").eq("memo_no", String(m.memo_no)).order("held_since");
+  const { data: heldData } = await supabase.from("held_pieces").select("kind,piece_id,sr_no,label,held_by,held_since,company").eq("memo_no", String(m.memo_no)).order("held_since");
   const held = (heldData ?? []) as HeldRow[];
   const balance = num(m.balance);
   const received = (pays ?? []).filter((p) => !p.voided_at);
@@ -62,7 +67,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
         <h2 id="pieces" className="font-display text-xl text-forest">Pieces on this memo</h2>
         <ul className="mt-2 divide-y divide-gold-soft">
           {(orders ?? []).map((o) => (
-            <li key={o.id} className="flex justify-between gap-3 py-2"><Link href={`/dashboard/orders/${o.id}`} className="underline underline-offset-4">Order {o.sr_no} · {o.style_no}{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}</Link><span>{o.date_sold ? `${fmtDate(o.date_sold)} · ` : ""}{usd.format(num(o.sale_price))}</span></li>
+            <li key={o.id} className="flex justify-between gap-3 py-2"><Link href={pieceLink("Order", o.company, o.id)} className="underline underline-offset-4">{pieceName("Order", o.company)} {o.sr_no} · {o.style_no}{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}</Link><span>{o.date_sold ? `${fmtDate(o.date_sold)} · ` : ""}{usd.format(num(o.sale_price))}</span></li>
           ))}
           {(trades ?? []).map((t) => (
             <li key={t.id} className="flex justify-between gap-3 py-2"><Link href={`/dashboard/trading/${t.id}`} className="underline underline-offset-4">Trading {t.sr_no} · {t.item}</Link><span>{t.date_sold ? `${fmtDate(t.date_sold)} · ` : ""}{usd.format(num(t.sale_price))}</span></li>
@@ -78,7 +83,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
           <ul className="divide-y divide-gold-soft text-sm">
             {held.map((r) => (
               <li key={`${r.kind}-${r.piece_id}`} className="flex flex-wrap justify-between gap-3 py-2">
-                <Link href={`/dashboard/${r.kind === "Order" ? "orders" : "trading"}/${r.piece_id}`} className="underline underline-offset-4">{r.kind} {r.sr_no} · {r.label}</Link>
+                <Link href={pieceLink(r.kind, r.company, r.piece_id)} className="underline underline-offset-4">{pieceName(r.kind, r.company)} {r.sr_no} · {r.label}</Link>
                 <span className="text-ink-soft">Since {fmtDate(r.held_since)}</span>
               </li>
             ))}
