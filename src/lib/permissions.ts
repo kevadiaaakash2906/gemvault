@@ -1,30 +1,33 @@
-export type Role = "owner" | "staff" | "seller";
-export const ROLES: Role[] = ["owner", "staff", "seller"];
+export type Role = "owner" | "staff" | "seller" | "pv_staff";
+export const ROLES: Role[] = ["owner", "staff", "seller", "pv_staff"];
 
 export const ROLE_LABEL: Record<Role, string> = {
   owner: "Owner",
   staff: "Staff",
   seller: "Independent seller",
+  pv_staff: "P-Vinere staff",
 };
 
 /** What each role may do. The database enforces the same rules, so hiding a button is never the only protection. */
 export const PERMISSIONS = {
   // Owner: everything. Staff: everything except Team. Seller: sees what staff see (except Rates), records sales on orders, marks pieces out with customers, and adds and edits Trading.
+  // P-Vinere staff: only the P-Vinere pieces (the database hides everything else from them).
   "team.manage": ["owner"],
   "settings.edit": ["owner", "staff"],   // the Rates tab
   "audit.view": ["owner"],
-  "costs.view": ["owner", "staff", "seller"],
-  "dashboard.view": ["owner", "staff", "seller"],
-  "styles.view": ["owner", "staff", "seller"],
+  "costs.view": ["owner", "staff", "seller", "pv_staff"],
+  "dashboard.view": ["owner", "staff", "seller", "pv_staff"],
+  "styles.view": ["owner", "staff", "seller", "pv_staff"],
   "styles.edit": ["owner", "staff"],
   "styles.delete": ["owner", "staff"],
-  "orders.view": ["owner", "staff", "seller"],
+  "orders.view": ["owner", "staff", "seller", "pv_staff"],
   "orders.edit": ["owner", "staff"],
-  "orders.hold": ["owner", "staff", "seller"],   // mark a piece as out with a customer (not sold)
-  "orders.sale": ["owner", "staff", "seller"],   // Sold To, Memo, Sale Price, Date Sold on an existing order
+  "pvinere.edit": ["owner", "staff", "pv_staff"],   // add and edit P-Vinere pieces
+  "orders.hold": ["owner", "staff", "seller", "pv_staff"],   // mark a piece as out with a customer (not sold)
+  "orders.sale": ["owner", "staff", "seller", "pv_staff"],   // Sold To, Memo, Sale Price, Date Sold on an existing order
   "trades.view": ["owner", "staff", "seller"],
   "trades.edit": ["owner", "staff", "seller"],
-  "memos.view": ["owner", "staff", "seller"],
+  "memos.view": ["owner", "staff", "seller", "pv_staff"],
   "memos.delete": ["owner", "staff", "seller"],   // permanently, only an empty memo, with the person's own password
   "payments.record": ["owner", "staff"],
   "payments.void": ["owner", "staff"],
