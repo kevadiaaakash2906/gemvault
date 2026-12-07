@@ -21,19 +21,20 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   const session = await requirePermission("orders.view");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  if (!can(session.role, "orders.edit")) return <SaleOnlyPage id={id} role={session.role} />;
-  const owner = can(session.role, "costs.view");
   const supabase = await createClient();
-  const [{ data: o }, { data: buyers }, { data: types }, rates, costRes, companyRes] = await Promise.all([
+  // P-Vinere staff can edit P-Vinere pieces only (the database hides every other piece from them).
+  const { data: co } = await supabase.from("orders").select("company").eq("id", id).maybeSingle();
+  const pv = co?.company === "pvinere";
+  if (!can(session.role, "orders.edit") && !(pv && can(session.role, "pvinere.edit"))) return <SaleOnlyPage id={id} role={session.role} />;
+  const owner = can(session.role, "costs.view");
+  const [{ data: o }, { data: buyers }, { data: types }, rates, costRes] = await Promise.all([
     supabase.from("order_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("buyers").select("name").order("name").limit(500),
     supabase.from("orders").select("jewelry_type").not("jewelry_type", "is", null).limit(2000),
     owner ? getRates() : Promise.resolve(null),
     owner ? supabase.from("order_costs").select("*").eq("order_id", id).maybeSingle() : Promise.resolve({ data: null }),
-    supabase.from("orders").select("company").eq("id", id).maybeSingle(),
   ]);
   if (!o) notFound();
-  const pv = companyRes.data?.company === "pvinere";
   const listPath = pv ? "/dashboard/pvinere" : "/dashboard/orders";
   // Unsold pieces can be marked "out with a customer". If the database update has not been run yet this just comes back empty.
   const holdRes = o.sale_price === null && can(session.role, "orders.hold")
@@ -54,7 +55,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl text-forest">{pv ? "P-Vinere" : "Order"} {o.sr_no}</h1>
-        {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
+        {o.memo_id && session.role !== "pv_staff" && <InvoiceLink memoId={String(o.memo_id)} />}
       </div>
       <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null} company={pv ? "pvinere" : undefined}
         buyers={(buyers ?? []).map((b) => b.name)} types={[...new Set((types ?? []).map((t) => t.jewelry_type as string))].sort()} />
