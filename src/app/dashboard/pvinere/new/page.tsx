@@ -8,7 +8,7 @@ import { OrderForm, emptyOrder } from "../../orders/order-form";
 export const metadata: Metadata = { title: "Add P-Vinere order" };
 
 export default async function NewPOrderPage() {
-  const session = await requirePermission("orders.edit");
+  const session = await requirePermission("pvinere.edit");
   const owner = can(session.role, "costs.view");
   const supabase = await createClient();
   const [rates, { data: buyers }, { data: types }, { data: last }] = await Promise.all([
