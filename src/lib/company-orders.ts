@@ -18,10 +18,11 @@ export async function pvineIds(supabase: Client): Promise<Set<string>> {
   return ids;
 }
 
-/** The summary cards of the Orders and P-Vinere tabs (same cards for both). `k` is one row of company_orders_kpi. */
-export function ordersCards(k: Record<string, unknown> | null | undefined, owner: boolean, stockValue: number): Kpi[] {
+/** The summary cards of the Orders and P-Vinere tabs (same cards for both). `k` is one row of company_orders_kpi.
+ *  `hidePayments` drops the two payment cards (P-Vinere staff never see payments). */
+export function ordersCards(k: Record<string, unknown> | null | undefined, owner: boolean, stockValue: number, hidePayments = false): Kpi[] {
   if (!k) return [];
-  return owner ? [
+  const all: Kpi[] = owner ? [
     { label: "Total revenue", value: usd.format(num(k.revenue)), sub: `from ${num(k.sold_items)} sold items` },
     { label: "Total cost", value: usd.format(num(k.cost)), sub: "manufacturing + labor" },
     { label: "Gross profit / loss", value: signedUsd(num(k.profit)), sub: "sold pieces with a cost on file", tone: num(k.profit) < 0 ? "bad" : "good" },
@@ -34,4 +35,5 @@ export function ordersCards(k: Record<string, unknown> | null | undefined, owner
     { label: "Outstanding balance", value: usd.format(num(k.outstanding)), sub: "across all orders", tone: "warn" },
     { label: "Stock on hand", value: String(num(k.stock_items)), sub: "pieces not sold yet" },
   ];
+  return hidePayments ? all.filter((c) => c.label !== "Amount collected" && c.label !== "Outstanding balance") : all;
 }
