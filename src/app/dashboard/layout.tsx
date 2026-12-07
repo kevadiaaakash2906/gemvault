@@ -7,20 +7,26 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await requireSession();
 
   const items: NavItem[] = [{ href: "/dashboard", label: "Overview", icon: "overview" }];
-  if (can(session.role, "orders.view")) items.push({ href: "/dashboard/orders", label: "Orders", icon: "orders" });
-  if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
-  if (can(session.role, "trades.view")) items.push({ href: "/dashboard/trading", label: "Trading", icon: "trading" });
-  if (can(session.role, "orders.view")) items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
-  if (can(session.role, "memos.view")) items.push({ href: "/dashboard/memos", label: "Memos", icon: "memos" });
-  if (can(session.role, "buyers.view")) items.push({ href: "/dashboard/buyers", label: "Buyers", icon: "buyers" });
-  if (can(session.role, "orders.view")) items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
-  if (can(session.role, "receivables.view")) items.push({ href: "/dashboard/receivables", label: "Who owes me", icon: "receivables" });
-  if (can(session.role, "money.view")) items.push({ href: "/dashboard/money", label: "Money", icon: "money" });
-  if (can(session.role, "returns.view")) items.push({ href: "/dashboard/returns", label: "Returns", icon: "returns" });
-  if (can(session.role, "expenses.view")) items.push({ href: "/dashboard/expenses", label: "Expenses", icon: "expenses" });
-  if (can(session.role, "reports.profit")) items.push({ href: "/dashboard/profit", label: "Profit", icon: "profit" });
-  if (can(session.role, "settings.edit")) items.push({ href: "/dashboard/settings", label: "Rates", icon: "settings" });
-  if (can(session.role, "team.manage")) items.push({ href: "/dashboard/team", label: "Team", icon: "team" });
+  if (session.role === "pv_staff") {
+    // P-Vinere staff: only their own pieces.
+    items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
+    items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
+  } else {
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/orders", label: "Orders", icon: "orders" });
+    if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
+    if (can(session.role, "trades.view")) items.push({ href: "/dashboard/trading", label: "Trading", icon: "trading" });
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
+    if (can(session.role, "memos.view")) items.push({ href: "/dashboard/memos", label: "Memos", icon: "memos" });
+    if (can(session.role, "buyers.view")) items.push({ href: "/dashboard/buyers", label: "Buyers", icon: "buyers" });
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
+    if (can(session.role, "receivables.view")) items.push({ href: "/dashboard/receivables", label: "Who owes me", icon: "receivables" });
+    if (can(session.role, "money.view")) items.push({ href: "/dashboard/money", label: "Money", icon: "money" });
+    if (can(session.role, "returns.view")) items.push({ href: "/dashboard/returns", label: "Returns", icon: "returns" });
+    if (can(session.role, "expenses.view")) items.push({ href: "/dashboard/expenses", label: "Expenses", icon: "expenses" });
+    if (can(session.role, "reports.profit")) items.push({ href: "/dashboard/profit", label: "Profit", icon: "profit" });
+    if (can(session.role, "settings.edit")) items.push({ href: "/dashboard/settings", label: "Rates", icon: "settings" });
+    if (can(session.role, "team.manage")) items.push({ href: "/dashboard/team", label: "Team", icon: "team" });
+  }
 
   return (
     <ToastProvider>
