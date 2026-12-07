@@ -33,6 +33,7 @@ export default async function PVinerePage({ searchParams }: { searchParams: Prom
   const session = await requirePermission("orders.view");
   const sp = await searchParams;
   const owner = can(session.role, "costs.view");
+  const limited = session.role === "pv_staff";   // P-Vinere staff never see payments, so payment columns and cards are left out
   const sort = pickSort(sp.sort, SORTS, "sr_no");
   const dir = sp.dir === "asc" ? "asc" : sp.dir === "desc" ? "desc" : sort === "sr_no" ? "desc" : "asc";
   const supabase = await createClient();
@@ -46,7 +47,8 @@ export default async function PVinerePage({ searchParams }: { searchParams: Prom
     Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Order").limit(5000)),
     pvineIds(supabase),
   ]);
-  const rows = (orders.rows as unknown as OrderRow[]).filter((r) => pv.has(String(r.id)));
+  let rows = (orders.rows as unknown as OrderRow[]).filter((r) => pv.has(String(r.id)));
+  if (limited) rows = rows.map((r) => ({ ...r, payment_status: r.sale_price !== null ? "Sold" : r.payment_status, memo_paid: null, memo_balance: null }));
   const holds: Record<string, HoldInfo> = {};
   (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
 
@@ -60,18 +62,18 @@ export default async function PVinerePage({ searchParams }: { searchParams: Prom
   costs.rows.forEach((c) => { costMap[String(c.order_id)] = c as unknown as CostRow; });
 
   const k = kRes.data;
-  const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value));
+  const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value), limited);
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl text-forest">P-Vinere</h1>
-          <p className="text-ink-soft">Pieces of P-Vinere. Their profit is kept apart from Vinere. They can share a memo with Orders and Trading pieces.</p>
+          <p className="text-ink-soft">{limited ? "Your pieces: add them, record sales, and mark pieces out with customers." : "Pieces of P-Vinere. Their profit is kept apart from Vinere. They can share a memo with Orders and Trading pieces."}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="hidden lg:block"><ColumnPicker table="orders" columns={COLUMNS.orders.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></div>
-          {can(session.role, "orders.edit") && (
+          {can(session.role, "pvinere.edit") && (
             <Link href="/dashboard/pvinere/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add order</Link>
           )}
         </div>
