@@ -1,15 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { renameSchema, setActiveSchema, setRoleSchema } from "@/lib/validation";
+import { renameSchema, setActiveSchema } from "@/lib/validation";
 import type { ActionResult } from "@/app/actions/auth";
+
+const roleSchema = z.object({
+  userId: z.uuid("Invalid user."),
+  role: z.enum(["owner", "staff", "seller", "pv_staff"], { error: "Choose a role." }),
+});
 
 // Permission is checked here AND again inside the database functions.
 export async function setUserRole(values: unknown): Promise<ActionResult> {
   await requirePermission("team.manage");
-  const parsed = setRoleSchema.safeParse(values);
+  const parsed = roleSchema.safeParse(values);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid request." };
 
   const supabase = await createClient();
