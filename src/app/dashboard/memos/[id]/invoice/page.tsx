@@ -8,8 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { addDays, invoiceTotals, isIsoDate, parseTax } from "@/lib/invoice";
 import { getInvoiceSettings } from "@/lib/invoice-settings";
-import { Button, Field } from "@/components/ui";
+import { Button, Field, TextAreaField } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
+import { InvoiceFooter } from "@/components/invoice-footer";
 
 export const metadata: Metadata = { title: "Invoice" };
 const KEEP = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
@@ -69,7 +70,9 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <Field id="inv-date" name="date" type="date" label="Invoice date" defaultValue={date} />
           <Field id="inv-due" name="due" type="date" label="Due date" defaultValue={due} />
           <Field id="inv-tax" name="tax" inputMode="decimal" label="Tax (%)" defaultValue={String(taxRate)} />
-          <Field id="inv-notes" name="notes" label="Notes (this invoice only)" defaultValue={notes} maxLength={500} />
+          <div className="sm:col-span-2 lg:col-span-4">
+            <TextAreaField id="inv-notes" name="notes" label="Notes (this invoice only, one line per row)" defaultValue={notes} maxLength={500} />
+          </div>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
             <Button type="submit">Update invoice</Button>
             <Link href={`/dashboard/memos/${id}/invoice`} className="text-sm text-gold-deep underline underline-offset-4">Reset to saved settings</Link>
@@ -146,12 +149,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
             </dl>
           </div>
 
-          {(notes || settings.terms) && (
-            <section className="mt-12 grid gap-6 border-t border-gray-200 pt-6 text-sm sm:grid-cols-2 break-inside-avoid">
-              {notes && <div><p className={label}>Notes</p><p className="mt-1 whitespace-pre-line">{notes}</p></div>}
-              {settings.terms && <div><p className={label}>Terms</p><p className="mt-1 whitespace-pre-line">{settings.terms}</p></div>}
-            </section>
-          )}
+          <InvoiceFooter notes={notes} terms={settings.terms} />
         </div>
       </article>
     </div>
