@@ -20,11 +20,20 @@ const pieceLink = (kind: string, company: string | undefined, id: string) =>
   kind === "Trade" ? `/dashboard/trading/${id}` : company === "pvinere" ? `/dashboard/pvinere/${id}` : `/dashboard/orders/${id}`;
 const pieceName = (kind: string, company: string | undefined) => (kind === "Trade" ? "Trading" : company === "pvinere" ? "P-Vinere" : "Order");
 
-export default async function MemoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MemoPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ back?: string }> }) {
   const session = await requirePermission("memos.view");
   const limited = session.role === "pv_staff";   // sees only the P-Vinere pieces on a memo, never the money
   const { id } = await params;
+  const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  // Back to the same list page and filters, scrolled to this memo. Only known list settings are carried over.
+  const raw = new URLSearchParams(sp.back ?? "");
+  const keep = new URLSearchParams();
+  for (const k of ["q", "status", "buyer", "page"]) { const v = raw.get(k); if (v) keep.set(k, v.slice(0, 120)); }
+  keep.set("focus", id);
+  const backHref = `/dashboard/memos?${keep.toString()}`;
+
   const supabase = await createClient();
   const [{ data: m }, { data: orders }, { data: trades }, { data: pays }, { data: memoRow }] = await Promise.all([
     supabase.from("memo_summary").select("*").eq("id", id).maybeSingle(),
@@ -47,7 +56,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          {!limited && <Link href="/dashboard/memos" className="text-sm text-gold-deep underline underline-offset-4 print:hidden">← All memos</Link>}
+          {!limited && <Link href={backHref} className="text-sm text-gold-deep underline underline-offset-4 print:hidden">← All memos</Link>}
           <h1 className="mt-1 font-display text-3xl text-forest">Memo {m.memo_no}</h1>
           <p className="text-ink-soft">{onlyOut ? "Out with" : "Sold to"} {m.buyer}</p>
           {!limited && memoRow?.buyer_id && <Link href={`/dashboard/buyers/${memoRow.buyer_id}`} className="text-sm text-gold-deep underline underline-offset-4 print:hidden">All memos and balance for this buyer</Link>}
