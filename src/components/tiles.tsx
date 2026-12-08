@@ -5,10 +5,10 @@ export type Fact = [label: string, value: React.ReactNode];
 
 /** One row shown as a collapsed tile on phones. Tap to open. Works with the keyboard and without JavaScript. */
 export function Tile({
-  title, subtitle, right, facts, href, hrefLabel, image,
-}: { image?: string | null; title: string; subtitle?: string; right?: React.ReactNode; facts: Fact[]; href?: string; hrefLabel?: string }) {
+  title, subtitle, right, facts, href, hrefLabel, image, anchor,
+}: { image?: string | null; title: string; subtitle?: string; right?: React.ReactNode; facts: Fact[]; href?: string; hrefLabel?: string; anchor?: string }) {
   return (
-    <li>
+    <li data-anchor={anchor}>
       <details className="group rounded-md border border-gold-soft bg-white">
         <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
           {image !== undefined && (image
