@@ -30,7 +30,7 @@ const TONE = { ok: "text-ink-soft", amber: "font-medium text-amber-700", red: "f
 const box = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm";
 const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
 /** One set of columns for the header and every row, so everything lines up. */
-const COLS = "md:grid-cols-[5rem_minmax(0,1.6fr)_minmax(7rem,1fr)_6.5rem_8.5rem_auto]";
+const COLS = "md:grid-cols-[5rem_minmax(0,1.6fr)_minmax(7rem,1fr)_6.5rem_8.5rem_15rem]";
 
 const open = (r: MemoRow) => num(r.balance) > 0.004;
 const inTab = (r: MemoRow, tab: Tab) => tab === "all" || (tab === "out" ? r.out_count > 0 : r.payment_status === TAB_STATUS[tab]);
@@ -187,9 +187,9 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
             <Badge text={statusText(r)} />
             {d !== null && <p className={clsx("mt-0.5 text-xs", TONE[ageTone(d)])}>{d === 0 ? "Billed today" : `Waiting ${waitingLabel(d)}`}</p>}
           </div>
-          <div className="flex flex-wrap items-center gap-2 md:w-[11rem] md:justify-end">
+                    <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
             {canPay && open(r) && <Button variant="ghost" className="md:min-h-9 md:px-3" onClick={() => setPayingId(payingId === r.id ? null : r.id)} aria-expanded={payingId === r.id}>{payingId === r.id ? "Close" : "Record payment"}</Button>}
-            <Link href={`/dashboard/memos/${r.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-forest underline underline-offset-4 md:min-h-9">Open</Link>
+            <Link href={`/dashboard/memos/${r.id}`} className="inline-flex min-h-11 items-center rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep md:min-h-9 md:px-3">Open</Link>
           </div>
         </div>
         {payingId === r.id && <QuickPay memoId={r.id} memoNo={r.memo_no} balance={balance} onDone={() => setPayingId(null)} />}
