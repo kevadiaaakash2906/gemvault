@@ -29,6 +29,8 @@ const TAB_STATUS = { unpaid: "Unpaid", partial: "Partial", paid: "Paid" } as con
 const TONE = { ok: "text-ink-soft", amber: "font-medium text-amber-700", red: "font-semibold text-danger" } as const;
 const box = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm";
 const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
+/** One set of columns for the header and every row, so everything lines up. */
+const COLS = "md:grid-cols-[5rem_minmax(0,1.6fr)_minmax(7rem,1fr)_6.5rem_8.5rem_auto]";
 
 const open = (r: MemoRow) => num(r.balance) > 0.004;
 const inTab = (r: MemoRow, tab: Tab) => tab === "all" || (tab === "out" ? r.out_count > 0 : r.payment_status === TAB_STATUS[tab]);
@@ -46,7 +48,7 @@ function statusText(r: MemoRow) {
 function Badge({ text }: { text: string }) {
   const c = text.startsWith("Paid") ? "bg-emerald-100 text-emerald-900" : text.startsWith("Partial") ? "bg-amber-100 text-amber-900"
     : text.startsWith("Unpaid") ? "bg-red-100 text-red-900" : text.startsWith("Out") ? "bg-sky-100 text-sky-900" : "bg-parchment text-ink-soft";
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{text}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{text}</span>;
 }
 
 /** Record a payment without leaving the list. */
@@ -82,6 +84,16 @@ function QuickPay({ memoId, memoNo, balance, onDone }: { memoId: string; memoNo:
       </div>
       {error && <Notice tone="error">{error}</Notice>}
     </form>
+  );
+}
+
+function HeaderRow() {
+  const h = "text-xs font-semibold uppercase tracking-wide text-ink-soft";
+  return (
+    <div className={clsx("hidden gap-x-4 border-b border-gold-soft bg-parchment px-4 py-2 md:grid", COLS)} aria-hidden>
+      <span className={h}>Memo</span><span className={h}>Buyer</span><span className={h}>Paid</span>
+      <span className={clsx(h, "text-right")}>Balance</span><span className={h}>Status</span><span className="w-[11rem]" />
+    </div>
   );
 }
 
@@ -149,42 +161,44 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
     const balance = num(r.balance);
     const d = open(r) ? daysWaiting(r.billed_on) : null;
     const onlyOut = r.pieces === 0 && r.out_count > 0;
+    const pieces = onlyOut ? `${r.out_count} ${r.out_count === 1 ? "piece" : "pieces"} out, not billed`
+      : `${r.pieces} ${r.pieces === 1 ? "piece" : "pieces"}${r.out_count > 0 ? ` · ${r.out_count} out` : ""}`;
     return (
-      <li key={r.id} className="rounded-md border border-gold-soft bg-white">
-        <div className="grid gap-3 p-4 md:grid-cols-[6.5rem_minmax(0,1fr)_13rem_10rem_auto] md:items-center">
+      <li key={r.id}>
+        <div className={clsx("grid gap-x-4 gap-y-1.5 px-4 py-3 md:items-center md:py-2.5", COLS)}>
           <div>
-            <Link href={`/dashboard/memos/${r.id}`} className="font-display text-2xl text-forest underline underline-offset-4">{r.memo_no}</Link>
+            <Link href={`/dashboard/memos/${r.id}`} className="font-display text-xl leading-tight text-forest underline underline-offset-4">{r.memo_no}</Link>
             <p className="text-xs text-ink-soft">{fmtDate(String(r.created_at).slice(0, 10))}</p>
           </div>
           <div className="min-w-0">
             {!inGroup && <p className="truncate font-medium">{r.buyer}</p>}
-            <p className="text-sm text-ink-soft">
-              {onlyOut ? `${r.out_count} ${r.out_count === 1 ? "piece" : "pieces"} out, not billed`
-                : `${r.pieces} ${r.pieces === 1 ? "piece" : "pieces"}${r.out_count > 0 ? ` · ${r.out_count} out` : ""}`}
-            </p>
+            <p className="text-sm text-ink-soft">{pieces}</p>
           </div>
           <div>
             {num(r.total_bill) > 0 ? (
               <>
                 <PaidBar paid={num(r.total_paid)} billed={num(r.total_bill)} label={`Memo ${r.memo_no} paid`} />
-                <p className="mt-1 text-xs text-ink-soft">{usd.format(num(r.total_paid))} of {usd.format(num(r.total_bill))} paid</p>
+                <p className="mt-1 text-xs text-ink-soft">{usd.format(num(r.total_paid))} of {usd.format(num(r.total_bill))}</p>
               </>
-            ) : <p className="text-xs text-ink-soft">Nothing billed yet</p>}
+            ) : <span className="text-ink-soft" aria-label="Nothing billed yet">—</span>}
           </div>
-          <div className="md:text-right">
-            <p className={clsx("font-display text-xl", balance > 0.004 ? "text-forest" : "text-ink-soft")}>{usd.format(balance)}</p>
+          <p className={clsx("font-display text-lg md:text-right", balance > 0.004 ? "text-forest" : "text-ink-soft")}>{usd.format(balance)}</p>
+          <div>
             <Badge text={statusText(r)} />
             {d !== null && <p className={clsx("mt-0.5 text-xs", TONE[ageTone(d)])}>{d === 0 ? "Billed today" : `Waiting ${waitingLabel(d)}`}</p>}
           </div>
-          <div className="flex flex-wrap gap-2 md:justify-end">
-            {canPay && open(r) && <Button variant="ghost" onClick={() => setPayingId(payingId === r.id ? null : r.id)} aria-expanded={payingId === r.id}>{payingId === r.id ? "Close" : "Record payment"}</Button>}
-            <Link href={`/dashboard/memos/${r.id}`} className="inline-flex min-h-11 items-center rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep">Open</Link>
+          <div className="flex flex-wrap items-center gap-2 md:w-[11rem] md:justify-end">
+            {canPay && open(r) && <Button variant="ghost" className="md:min-h-9 md:px-3" onClick={() => setPayingId(payingId === r.id ? null : r.id)} aria-expanded={payingId === r.id}>{payingId === r.id ? "Close" : "Record payment"}</Button>}
+            <Link href={`/dashboard/memos/${r.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-forest underline underline-offset-4 md:min-h-9">Open</Link>
           </div>
         </div>
         {payingId === r.id && <QuickPay memoId={r.id} memoNo={r.memo_no} balance={balance} onDone={() => setPayingId(null)} />}
       </li>
     );
   };
+
+  const shell = "overflow-hidden rounded-md border border-gold-soft bg-white";
+  const rowsList = "divide-y divide-gold-soft";
 
   return (
     <>
@@ -213,22 +227,32 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
         {list.length === rows.length ? `${rows.length} ${rows.length === 1 ? "memo" : "memos"}` : `Showing ${list.length} of ${rows.length} memos`}
       </p>
 
-      <ul className="space-y-3" aria-label="Memos">
-        {visible.map((u) => u.buyerId === null ? renderRow(u.items[0], false) : (
-          <li key={u.key} className="space-y-2 rounded-md border border-gold-soft bg-parchment/40 p-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-              <h2 className="font-display text-xl text-forest"><Link href={`/dashboard/buyers/${u.buyerId}`} className="underline underline-offset-4">{u.buyer}</Link></h2>
-              <p className="text-sm text-ink-soft">{u.items.length} {u.items.length === 1 ? "memo" : "memos"} · owes <strong className="text-charcoal">{usd.format(u.items.reduce((n, r) => n + num(r.balance), 0))}</strong></p>
-            </div>
-            <ul className="space-y-2">{u.items.map((r) => renderRow(r, true))}</ul>
-          </li>
-        ))}
-        {visible.length === 0 && (
-          <li className="rounded-md border border-gold-soft bg-white p-8 text-center text-ink-soft">
-            {rows.length === 0 ? "No memos yet. A memo appears when you record a sale or put a piece out with a customer." : "No memos match."}
-          </li>
-        )}
-      </ul>
+      {visible.length === 0 && (
+        <p className="rounded-md border border-gold-soft bg-white p-8 text-center text-ink-soft">
+          {rows.length === 0 ? "No memos yet. A memo appears when you record a sale or put a piece out with a customer." : "No memos match."}
+        </p>
+      )}
+
+      {visible.length > 0 && !group && (
+        <div className={shell}>
+          <HeaderRow />
+          <ul className={rowsList} aria-label="Memos">{visible.map((u) => renderRow(u.items[0], false))}</ul>
+        </div>
+      )}
+
+      {visible.length > 0 && group && (
+        <div className="space-y-4" role="list" aria-label="Memos by buyer">
+          {visible.map((u) => (
+            <section key={u.key} role="listitem" className={shell}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold-soft bg-parchment px-4 py-2.5">
+                <h2 className="font-display text-xl text-forest"><Link href={`/dashboard/buyers/${u.buyerId}`} className="underline underline-offset-4">{u.buyer}</Link></h2>
+                <p className="text-sm text-ink-soft">{u.items.length} {u.items.length === 1 ? "memo" : "memos"} · owes <strong className="text-charcoal">{usd.format(u.items.reduce((n, r) => n + num(r.balance), 0))}</strong></p>
+              </div>
+              <ul className={rowsList}>{u.items.map((r) => renderRow(r, true))}</ul>
+            </section>
+          ))}
+        </div>
+      )}
 
       {pages > 1 && (
         <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 text-sm">
