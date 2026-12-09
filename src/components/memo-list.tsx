@@ -92,7 +92,7 @@ function HeaderRow() {
   return (
     <div className={clsx("hidden gap-x-4 border-b border-gold-soft bg-parchment px-4 py-2 md:grid", COLS)} aria-hidden>
       <span className={h}>Memo</span><span className={h}>Buyer</span><span className={h}>Paid</span>
-      <span className={clsx(h, "text-right")}>Balance</span><span className={h}>Status</span><span className="w-[11rem]" />
+      <span className={clsx(h, "text-right")}>Balance</span><span className={h}>Status</span><span />
     </div>
   );
 }
