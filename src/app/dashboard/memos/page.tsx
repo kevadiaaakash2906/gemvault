@@ -4,7 +4,8 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { parsePage, pickSort } from "@/lib/ledger";
-import { MemoList, SORTS, TABS, type MemoRow } from "@/components/memo-list";
+import { MEMO_SORTS, MEMO_TABS } from "@/lib/memo-filters";
+import { MemoList, type MemoRow } from "@/components/memo-list";
 
 export const metadata: Metadata = { title: "Memos" };
 type SP = { q?: string; tab?: string; sort?: string; group?: string; page?: string };
@@ -37,7 +38,7 @@ export default async function MemosPage({ searchParams }: { searchParams: Promis
       {failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all memos. If you have not run the database update 20261209000022_memo_list.sql yet, run it first, then refresh.</p>}
       <MemoList rows={rows} canPay={can(session.role, "payments.record")}
         initial={{
-          q: (sp.q ?? "").slice(0, 80), tab: pickSort(sp.tab, TABS, "all"), sort: pickSort(sp.sort, SORTS, "newest"),
+          q: (sp.q ?? "").slice(0, 80), tab: pickSort(sp.tab, MEMO_TABS, "all"), sort: pickSort(sp.sort, MEMO_SORTS, "newest"),
           group: sp.group === "1", page: parsePage(sp.page),
         }} />
     </div>
