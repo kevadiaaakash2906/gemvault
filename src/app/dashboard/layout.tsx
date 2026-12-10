@@ -8,9 +8,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const items: NavItem[] = [{ href: "/dashboard", label: "Overview", icon: "overview" }];
   if (session.role === "pv_staff") {
-    // P-Vinere staff: only their own pieces.
+    // P-Vinere staff: only their own pieces and their own expense log.
     items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
     items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
+    if (can(session.role, "pvexpenses.manage")) items.push({ href: "/dashboard/pv-expenses", label: "My expenses", icon: "expenses" });
   } else {
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/orders", label: "Orders", icon: "orders" });
     if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
