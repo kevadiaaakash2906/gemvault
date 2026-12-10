@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   "orders.view": ["owner", "staff", "seller", "pv_staff"],
   "orders.edit": ["owner", "staff"],
   "pvinere.edit": ["owner", "staff", "pv_staff"],   // add and edit P-Vinere pieces
+  "pvexpenses.manage": ["pv_staff"],   // P-Vinere staff log their own expenses (rupees); nobody else sees them, and they are in no total
   "orders.hold": ["owner", "staff", "seller", "pv_staff"],   // mark a piece as out with a customer (not sold)
   "orders.sale": ["owner", "staff", "seller", "pv_staff"],   // Sold To, Memo, Sale Price, Date Sold on an existing order
   "trades.view": ["owner", "staff", "seller"],
