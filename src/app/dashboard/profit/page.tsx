@@ -3,10 +3,12 @@ import Link from "next/link";
 import clsx from "clsx";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PAGE_SIZE, buildQuery, cleanSearch, fmtDate, num, parsePage, pickSort, usd } from "@/lib/ledger";
+import { fetchAllRows } from "@/lib/fetch-all";
+import { buildQuery, num, parsePage, pickSort, usd } from "@/lib/ledger";
 import { fmtPct, marginPct, monthLabel } from "@/lib/reports";
 import { Tile, TileEmpty } from "@/components/tiles";
 import { SalesProfitChart, TopBars, shortMonth } from "@/components/charts";
+import { PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
 
 export const metadata: Metadata = { title: "Profit" };
 const VIEWS = ["piece", "month", "buyer"] as const;
@@ -17,33 +19,18 @@ type HeldGroup = { memo: string | null; who: string; pieces: number; cost: numbe
 
 const money = (n: number) => <span className={n < 0 ? "text-danger" : ""}>{usd.format(n)}</span>;
 const th = (label: string, right?: boolean) => <th key={label} scope="col" className={`px-3 py-2 font-medium whitespace-nowrap ${right ? "text-right" : "text-left"}`}>{label}</th>;
-const pageLink = "min-h-11 rounded-md border border-gold-soft bg-white px-4 py-2.5";
 
 export default async function ProfitPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requirePermission("reports.profit");
   const sp = await searchParams;
   const view = pickSort(sp.view, VIEWS, "piece");
-  const q = cleanSearch(sp.q);
-  const kind = sp.kind === "Order" || sp.kind === "Trade" ? sp.kind : undefined;
-  const missing = sp.missing === "1";
-  const page = parsePage(sp.page);
   const supabase = await createClient();
 
   // Everything this page needs is asked for at the same time, so you wait for ONE database round trip, not two.
-  const from = (page - 1) * PAGE_SIZE;
-  let pieceQuery = null;
-  if (view === "piece") {
-    let query = supabase.from("piece_profit").select("*", { count: "exact" });
-    if (kind) query = query.eq("kind", kind);
-    if (missing) query = query.eq("cost_known", false);
-    if (q) query = query.or(`label.ilike.%${q}%,buyer.ilike.%${q}%,memo_no.ilike.%${q}%`);
-    pieceQuery = query.order("date_sold", { ascending: false, nullsFirst: false }).order("sr_no", { ascending: false }).range(from, from + PAGE_SIZE - 1);
-  }
   const buyerQuery = view === "buyer" ? supabase.from("buyer_profit").select("*").order("profit", { ascending: false }).order("buyer") : null;
-  // Month totals feed the summary cards and the chart on every tab; the top five buyers by sales feed the second chart.
   const [{ data: monthRows, error: monthError }, pieceRes, buyerRes, topRes, heldRes] = await Promise.all([
     supabase.from("monthly_profit").select("*").order("month", { ascending: false, nullsFirst: false }),
-    pieceQuery,
+    view === "piece" ? fetchAllRows(supabase, "piece_profit", "sr_no") : Promise.resolve(null),
     buyerQuery,
     supabase.from("buyer_profit").select("buyer_id,buyer,sales,profit").order("sales", { ascending: false }).limit(5),
     supabase.from("held_pieces").select("kind,piece_id,held_by,memo_no,cost").limit(2000),   // pieces out with a customer (not sold)
@@ -83,13 +70,8 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const heldGroups = [...heldMap.values()];
   const heldCustomers = new Set(heldGroups.map((g) => g.who.trim().toLowerCase())).size;
 
-  const pieces: Record<string, unknown>[] = pieceRes?.data ?? [];
   const buyers: Record<string, unknown>[] = buyerRes?.data ?? [];
-  const pieceCount = pieceRes?.count ?? 0;
-  const viewError = !!(pieceRes?.error || buyerRes?.error);
-  const pages = Math.max(1, Math.ceil(pieceCount / PAGE_SIZE));
-  const base = { view, q: q || undefined, kind, missing: missing ? "1" : undefined };
-  const costMissing = <span className="font-medium text-amber-700">Cost missing</span>;
+  const viewError = !!(pieceRes?.failed || buyerRes?.error);
 
   return (
     <div className="space-y-5">
@@ -154,62 +136,8 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
       </nav>
 
       {view === "piece" && (
-        <>
-          <form method="get" className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[2fr_1fr_1fr_auto]">
-            <input type="hidden" name="view" value="piece" />
-            <div><label htmlFor="q" className="block text-sm font-medium">Search</label><input id="q" name="q" defaultValue={q} placeholder="Style, item, buyer or memo" className="mt-1 min-h-11 w-full rounded-md border border-gold-soft px-3" /></div>
-            <div><label htmlFor="kind" className="block text-sm font-medium">Type</label>
-              <select id="kind" name="kind" defaultValue={kind ?? ""} className="mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3"><option value="">Orders and trades</option><option value="Order">Orders</option><option value="Trade">Trades</option></select></div>
-            <div><label htmlFor="missing" className="block text-sm font-medium">Cost</label>
-              <select id="missing" name="missing" defaultValue={missing ? "1" : ""} className="mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3"><option value="">All sold pieces</option><option value="1">Cost missing</option></select></div>
-            <button className="min-h-11 self-end rounded-md bg-forest px-5 text-sm font-semibold text-ivory hover:bg-forest-deep">Apply</button>
-          </form>
-          <p className="text-sm text-ink-soft">{pieceCount} sold {pieceCount === 1 ? "piece" : "pieces"}. Profit = sale price minus cost.</p>
-          <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
-            <table className="w-full min-w-[56rem] text-sm">
-              <caption className="sr-only">Profit per piece</caption>
-              <thead className="bg-parchment"><tr>{th("Type")}{th("Sr. No.")}{th("Style / item")}{th("Sold to")}{th("Memo")}{th("Date sold")}{th("Sale price", true)}{th("Cost", true)}{th("Profit", true)}{th("Margin", true)}</tr></thead>
-              <tbody className="divide-y divide-gold-soft">
-                {pieces.map((p) => {
-                  const known = p.cost_known === true;
-                  const href = `/dashboard/${p.kind === "Order" ? "orders" : "trading"}/${p.piece_id}`;
-                  return (
-                    <tr key={`${p.kind}-${p.piece_id}`} className="hover:bg-ivory">
-                      <td className="px-3 py-2">{String(p.kind)}</td>
-                      <td className="px-3 py-2"><Link href={href} className="font-medium text-forest underline underline-offset-4">{String(p.sr_no)}</Link></td>
-                      <td className="px-3 py-2">{String(p.label)}</td><td className="px-3 py-2">{String(p.buyer)}</td><td className="px-3 py-2">{String(p.memo_no)}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">{fmtDate(p.date_sold as string | null)}</td>
-                      <td className="px-3 py-2 text-right">{usd.format(num(p.sale_price))}</td>
-                      <td className="px-3 py-2 text-right">{known ? usd.format(num(p.cost)) : "—"}</td>
-                      <td className="px-3 py-2 text-right font-medium">{known ? money(num(p.profit)) : costMissing}</td>
-                      <td className="px-3 py-2 text-right">{known ? fmtPct(marginPct(num(p.profit), num(p.sale_price))) : "—"}</td>
-                    </tr>
-                  );
-                })}
-                {pieces.length === 0 && !viewError && <tr><td colSpan={10} className="px-3 py-10 text-center text-ink-soft">No sold pieces match.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-          <ul className="space-y-3 md:hidden" aria-label="Profit per piece">
-            {pieces.map((p) => {
-              const known = p.cost_known === true;
-              return (
-                <Tile key={`${p.kind}-${p.piece_id}`} title={`${p.kind} #${p.sr_no} · ${p.label}`} subtitle={String(p.buyer)}
-                  right={<p className="font-medium">{known ? money(num(p.profit)) : costMissing}</p>}
-                  facts={[["Sold to", String(p.buyer)], ["Memo", String(p.memo_no)], ["Date sold", fmtDate(p.date_sold as string | null)], ["Sale price", usd.format(num(p.sale_price))], ["Cost", known ? usd.format(num(p.cost)) : "—"], ["Margin", known ? fmtPct(marginPct(num(p.profit), num(p.sale_price))) : "—"]]}
-                  href={`/dashboard/${p.kind === "Order" ? "orders" : "trading"}/${p.piece_id}`} hrefLabel="Open / edit" />
-              );
-            })}
-            {pieces.length === 0 && !viewError && <TileEmpty>No sold pieces match.</TileEmpty>}
-          </ul>
-          {pages > 1 && (
-            <nav aria-label="Pages" className="flex items-center justify-between text-sm"><span className="text-ink-soft">Page {page} of {pages}</span>
-              <div className="flex gap-2">
-                {page > 1 && <Link className={pageLink} href={`/dashboard/profit${buildQuery({ ...base, page: String(page - 1) })}`}>Previous</Link>}
-                {page < pages && <Link className={pageLink} href={`/dashboard/profit${buildQuery({ ...base, page: String(page + 1) })}`}>Next</Link>}
-              </div></nav>
-          )}
-        </>
+        <PieceProfitBrowser rows={(pieceRes?.rows ?? []) as unknown as PieceRow[]}
+          initial={{ q: (sp.q ?? "").slice(0, 80), kind: sp.kind === "Order" || sp.kind === "Trade" ? sp.kind : "", missing: sp.missing === "1", page: parsePage(sp.page) }} />
       )}
 
       {view === "month" && (
