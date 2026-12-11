@@ -27,6 +27,7 @@ begin
   perform public.set_order_hold(a, 'CALI', null, 'On approval', ' h1 ');
   perform t.ok('the piece is out on memo H1 (stored in capitals)', (select memo_no = 'H1' and held_by = 'CALI' from public.order_holds where order_id = a));
   perform t.ok('a real memo now exists: buyer CALI, nothing billed yet', (select buyer = 'CALI' and total_bill = 0 and pieces = 0 and payment_status = 'Not Sold' from public.memo_summary where memo_no = 'H1'));
+  perform t.ok('the Out list carries the memo id', (select memo_id = (select id from public.memo_summary where memo_no = 'H1') from public.held_pieces where piece_id = a));
   perform public.set_order_hold(b, '  cali ', null, null, 'H1');
   perform t.ok('the same customer can put more pieces on it, under the buyer''s own spelling',
     (select count(*) from public.order_holds where memo_no = 'H1' and held_by = 'CALI') = 2 and (select count(*) from public.memos where memo_no = 'H1') = 1);
