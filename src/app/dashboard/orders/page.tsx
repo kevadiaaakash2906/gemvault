@@ -45,13 +45,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     Promise.resolve(supabase.from("company_orders_kpi").select("*").eq("company", "vinere").maybeSingle()),
     Promise.resolve(supabase.rpc("live_stock_value_company", { p_company: "vinere" })),   // stock at cost, re-priced at today's rates
     getHiddenColumns(supabase, "orders"),
-    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Order").limit(5000)),   // pieces out with a customer
+    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no,memo_id").eq("kind", "Order").limit(5000)),   // pieces out with a customer
     pvineIds(supabase),
   ]);
   // P-Vinere pieces have their own tab; this list is Vinere only.
   const rows = (orders.rows as unknown as OrderRow[]).filter((r) => !pv.has(String(r.id)));
   const holds: Record<string, HoldInfo> = {};
-  (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
+  (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null, memo_id: h.memo_id ? String(h.memo_id) : null }; });
 
   const paths = [...new Set(rows.map((r) => r.style_thumb_path).filter((p): p is string => !!p))];
   const thumbs: Record<string, string> = {};
