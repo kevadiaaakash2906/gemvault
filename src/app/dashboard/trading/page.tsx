@@ -44,7 +44,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     Promise.resolve(supabase.from("trades_kpi").select("*").maybeSingle()),
     // Unsold pieces with their purchase price (a returned piece is unsold again, so it is included).
     Promise.resolve(supabase.from("trades").select("id,trade_costs(purchase_price)").is("sale_price", null).limit(5000)),
-    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Trade").limit(5000)),   // items out with a customer
+    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no,memo_id").eq("kind", "Trade").limit(5000)),   // items out with a customer
     getHiddenColumns(supabase, "trading"),
   ]);
 
@@ -52,7 +52,7 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
   const costMap: Record<string, TradeCost> = {};
   costs.rows.forEach((c) => { costMap[String(c.trade_id)] = c as unknown as TradeCost; });
   const holds: Record<string, HoldInfo> = {};
-  (heldRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
+  (heldRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null, memo_id: h.memo_id ? String(h.memo_id) : null }; });
 
   const k = kRes.data;
   const stockRows = (stockRes.data ?? []) as unknown as StockRow[];
