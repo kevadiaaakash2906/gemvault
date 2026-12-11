@@ -7,7 +7,7 @@ import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 import { pageWindow } from "@/lib/pagination";
 import { Tile, TileEmpty, type Fact } from "@/components/tiles";
-import type { HoldInfo } from "@/components/orders-browser";
+import { MemoRef, type HoldInfo } from "@/components/orders-browser";
 
 export type TradeRow = {
   id: string; sr_no: number; trade_date: string | null; item: string; notes: string | null; sale_price: number | null; date_sold: string | null;
@@ -28,7 +28,7 @@ const badge = (s: string) => {
   return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{s}</span>;
 };
 const effective = (r: TradeRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
-const outWith = (h: HoldInfo | undefined) => (h ? `${h.held_by}${h.memo_no ? ` · Memo ${h.memo_no}` : ""}` : "—");
+const outWith = (h: HoldInfo | undefined) => (h ? h.held_by : "—");
 
 /** The Trading list. All rows are loaded once; search, status filter and paging happen here in the browser, so they are instant. */
 export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: {
@@ -95,7 +95,7 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
                   <td data-col="sale_price" className="px-2 py-1.5 text-right">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "—"}</td>
                   <td data-col="date_sold" className="px-2 py-1.5 whitespace-nowrap">{fmtDate(r.date_sold)}</td>
                   <td data-col="sold_to" className="px-2 py-1.5">{r.sold_to ?? "—"}</td>
-                  <td data-col="memo" className="px-2 py-1.5">{r.memo_id ? <Link href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"}</td>
+                  <td data-col="memo" className="px-2 py-1.5"><MemoRef memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} /></td>
                   <td data-col="memo_paid" className="px-2 py-1.5 text-right">{r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"}</td>
                   <td data-col="memo_balance" className="px-2 py-1.5 text-right">{r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"}</td>
                   <td data-col="payment_status" className="px-2 py-1.5">{badge(effective(r, holds))}</td>
@@ -118,7 +118,7 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
           if (owner) facts.push(["Vendor", c?.vendor ?? "—"], ["Purchase Price", c ? usd.format(num(c.purchase_price)) : "—"], ["Profit/Loss", profit !== null ? usd.format(profit) : "—"]);
           facts.push(
             ["Date Sold", fmtDate(r.date_sold)], ["Sold To", r.sold_to ?? "—"],
-            ["Memo", r.memo_id ? <Link key="m" href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"],
+            ["Memo", <MemoRef key="m" memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} />],
             ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
             ["Out with", outWith(holds[r.id])],
             ["Notes", r.notes ?? "—"],
