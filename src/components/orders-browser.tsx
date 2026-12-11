@@ -17,7 +17,7 @@ export type OrderRow = {
   payment_status: string; style_thumb_path: string | null;
 };
 export type CostRow = Record<string, number>;
-export type HoldInfo = { held_by: string; memo_no: string | null };
+export type HoldInfo = { held_by: string; memo_no: string | null; memo_id: string | null };
 export type SortKey = "sr_no" | "order_date" | "style_no" | "in_ct" | "sale_price" | "date_sold";
 export type Dir = "asc" | "desc";
 export type Initial = { q: string; ct: string; status: string; type: string; sort: SortKey; dir: Dir; page: number };
@@ -36,7 +36,15 @@ const badge = (s: string) => {
 
 /** An unsold piece that is out with a customer shows "Out" instead of "Not Sold". */
 const effective = (r: OrderRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
-const outWith = (h: HoldInfo | undefined) => (h ? `${h.held_by}${h.memo_no ? ` · Memo ${h.memo_no}` : ""}` : "—");
+const outWith = (h: HoldInfo | undefined) => (h ? h.held_by : "—");
+
+/** The memo of a sale, or the memo a piece is out on. A link when the memo page is known. */
+export function MemoRef({ memoId, memoNo, hold }: { memoId: string | null; memoNo: string | null; hold?: HoldInfo }) {
+  const id = memoId ?? hold?.memo_id ?? null;
+  const no = memoId ? memoNo : hold?.memo_no ?? null;
+  if (!no) return <>—</>;
+  return id ? <Link href={`/dashboard/memos/${id}`} className="underline underline-offset-4">{no}</Link> : <>{no}</>;
+}
 
 /** The Orders (or P-Vinere) list. All rows are loaded once; search, filters, sorting and paging happen here in the browser, so they are instant. */
 export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, basePath = "/dashboard/orders" }: {
@@ -170,7 +178,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
                   <td data-col="sold_to" className="px-2 py-1.5">{r.sold_to ?? "—"}</td>
                   <td data-col="sale_price" className="px-2 py-1.5 text-right">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "—"}</td>
                   <td data-col="date_sold" className="px-2 py-1.5 whitespace-nowrap">{fmtDate(r.date_sold)}</td>
-                  <td data-col="memo" className="px-2 py-1.5">{r.memo_id ? <Link href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"}</td>
+                  <td data-col="memo" className="px-2 py-1.5"><MemoRef memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} /></td>
                   <td data-col="memo_paid" className="px-2 py-1.5 text-right">{r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"}</td>
                   <td data-col="memo_balance" className="px-2 py-1.5 text-right">{r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"}</td>
                   <td data-col="payment_status" className="px-2 py-1.5">{badge(effective(r, holds))}</td>
@@ -200,7 +208,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
           );
           facts.push(
             ["Sold To", r.sold_to ?? "—"], ["Date Sold", fmtDate(r.date_sold)],
-            ["Memo", r.memo_id ? <Link key="m" href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link> : "—"],
+            ["Memo", <MemoRef key="m" memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} />],
             ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
             ["Out with", outWith(holds[r.id])],
           );
