@@ -44,13 +44,13 @@ export default async function PVinerePage({ searchParams }: { searchParams: Prom
     Promise.resolve(supabase.from("company_orders_kpi").select("*").eq("company", "pvinere").maybeSingle()),
     Promise.resolve(supabase.rpc("live_stock_value_company", { p_company: "pvinere" })),
     getHiddenColumns(supabase, "orders"),
-    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no").eq("kind", "Order").limit(5000)),
+    Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no,memo_id").eq("kind", "Order").limit(5000)),
     pvineIds(supabase),
   ]);
   let rows = (orders.rows as unknown as OrderRow[]).filter((r) => pv.has(String(r.id)));
   if (limited) rows = rows.map((r) => ({ ...r, payment_status: r.sale_price !== null ? "Sold" : r.payment_status, memo_paid: null, memo_balance: null }));
   const holds: Record<string, HoldInfo> = {};
-  (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null }; });
+  (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null, memo_id: h.memo_id ? String(h.memo_id) : null }; });
 
   const paths = [...new Set(rows.map((r) => r.style_thumb_path).filter((p): p is string => !!p))];
   const thumbs: Record<string, string> = {};
