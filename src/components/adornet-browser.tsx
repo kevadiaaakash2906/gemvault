@@ -22,7 +22,7 @@ const badge = (s: string) => {
 };
 const effective = (r: AdornetRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
 
-/** The ADORNET Jewels.in list. All rows are loaded once; search, filter and paging happen in the browser. */
+/** The ADORNET Jewels list. All rows are loaded once; search, filter and paging happen in the browser. */
 export function AdornetBrowser({ rows, purchase, holds, initial }: {
   rows: AdornetRow[]; purchase: Record<string, number>; holds: Record<string, HoldInfo>; initial: { q: string; status: string; page: number };
 }) {
@@ -60,7 +60,7 @@ export function AdornetBrowser({ rows, purchase, holds, initial }: {
 
       <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
         <table className="w-full min-w-[52rem] text-sm">
-          <caption className="sr-only">ADORNET Jewels.in</caption>
+          <caption className="sr-only">ADORNET Jewels</caption>
           <thead className="bg-parchment"><tr>{th("Sr. No.")}{th("Style No.")}{th("Jewelry Type")}{th("Diamond Shape")}{th("Carat Weight", true)}{th("Purchase Price", true)}{th("Sale Price", true)}{th("Memo")}{th("Payment Status")}{th("Out With")}</tr></thead>
           <tbody className="divide-y divide-gold-soft">
             {visible.map((r) => (
