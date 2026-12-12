@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clearOrderHold, clearTradeHold, finalizeHold, setOrderHold, setTradeHold } from "@/app/actions/holds";
+import { lookupMemo } from "@/app/actions/ledger";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { fmtDate } from "@/lib/ledger";
@@ -17,11 +18,30 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
   const [who, setWho] = useState("");
   const [since, setSince] = useState("");
   const [memo, setMemo] = useState("");
+  const [known, setKnown] = useState<string | null>(null);   // the buyer of the typed memo, when that memo already exists
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("");
   const [soldOn, setSoldOn] = useState("");
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const latest = useRef(0);
+
+  function onMemo(e: React.ChangeEvent<HTMLInputElement>) {
+    const v = e.target.value;
+    setMemo(v);
+    setKnown(null);
+    clearTimeout(timer.current);
+    const mine = ++latest.current;
+    if (!/^[A-Za-z0-9._-]{1,20}$/.test(v.trim())) return;
+    timer.current = setTimeout(async () => {
+      const r = await lookupMemo({ memo_no: v });
+      if (mine !== latest.current || "error" in r || !r.found) return;
+      setKnown(r.buyer);
+      setWho(r.buyer);
+      setSince((cur) => cur || r.date || "");
+    }, 350);
+  }
 
   const run = (fn: () => Promise<Result>, reload = false) => start(async () => {
     setError(undefined);
@@ -69,9 +89,9 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
         <p className="text-sm text-ink-soft">Use this when a customer has the piece to look at or sell. It goes on a memo for that customer, but it is not a sale, so it stays out of revenue, profit and the amounts owed until the customer keeps it.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="held_by" label="Who has it" value={who} onChange={(e) => setWho(e.target.value)} list="hold-buyers" maxLength={120} required autoComplete="off" />
-        <Field id="held_memo" label="Memo no." value={memo} onChange={(e) => setMemo(e.target.value)} maxLength={20} required autoComplete="off"
-          hint="Use the same number for every piece going to the same customer. A number already used for another customer is refused." />
+        <Field id="held_memo" label="Memo no." value={memo} onChange={onMemo} maxLength={20} required autoComplete="off"
+          hint={known ? `Existing memo found: it belongs to ${known}.` : "Use the same number for every piece going to the same customer. If the memo exists, the customer and date are filled in."} />
+        <Field id="held_by" label="Who has it" value={who} onChange={(e) => setWho(e.target.value)} list="hold-buyers" maxLength={120} required autoComplete="off" readOnly={!!known} />
         <Field id="held_since" label="Since (empty = today)" type="date" value={since} onChange={(e) => setSince(e.target.value)} />
       </div>
       <datalist id="hold-buyers">{buyers.map((b) => <option key={b} value={b} />)}</datalist>
