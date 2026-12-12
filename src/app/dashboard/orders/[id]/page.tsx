@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { can, type Role } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +24,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   const supabase = await createClient();
   // P-Vinere staff can edit P-Vinere pieces only (the database hides every other piece from them).
   const { data: co } = await supabase.from("orders").select("company").eq("id", id).maybeSingle();
+  if (co?.company === "adornet") redirect(`/dashboard/adornet/${id}`);
   const pv = co?.company === "pvinere";
   if (!can(session.role, "orders.edit") && !(pv && can(session.role, "pvinere.edit"))) return <SaleOnlyPage id={id} role={session.role} />;
   const owner = can(session.role, "costs.view");
