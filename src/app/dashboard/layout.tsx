@@ -17,6 +17,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
     if (can(session.role, "trades.view")) items.push({ href: "/dashboard/trading", label: "Trading", icon: "trading" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/adornet", label: "ADORNET Jewels.in", icon: "pvinere" });
     if (can(session.role, "memos.view")) items.push({ href: "/dashboard/memos", label: "Memos", icon: "memos" });
     if (can(session.role, "buyers.view")) items.push({ href: "/dashboard/buyers", label: "Buyers", icon: "buyers" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
