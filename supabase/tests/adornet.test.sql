@@ -1,4 +1,4 @@
--- ADORNET Jewels.in pieces. Clean slate inside a transaction that is rolled back.
+-- ADORNET Jewels pieces. Clean slate inside a transaction that is rolled back.
 begin;
 select t.admin();
 truncate public.order_holds, public.trade_holds, public.returns, public.payments, public.order_costs, public.trade_costs, public.orders, public.trades,
