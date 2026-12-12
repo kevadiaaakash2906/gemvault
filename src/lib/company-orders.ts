@@ -20,7 +20,7 @@ async function idsOf(supabase: Client, company: string): Promise<Set<string>> {
 
 /** The ids of all P-Vinere pieces. */
 export const pvineIds = (supabase: Client) => idsOf(supabase, "pvinere");
-/** The ids of all ADORNET Jewels.in pieces. */
+/** The ids of all ADORNET Jewels pieces. */
 export const adornetIds = (supabase: Client) => idsOf(supabase, "adornet");
 
 /** The summary cards of the Orders, P-Vinere and ADORNET tabs (same cards for all). `k` is one row of company_orders_kpi.
