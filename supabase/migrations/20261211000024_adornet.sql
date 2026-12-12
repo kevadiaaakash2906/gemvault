@@ -1,4 +1,4 @@
--- ADORNET Jewels.in: a third company in the orders table. Memos, payments, holds, returns and invoices work as for the others.
+-- ADORNET Jewels: a third company in the orders table. Memos, payments, holds, returns and invoices work as for the others.
 -- Carat Weight is the IN CT column; Purchase Price (US$) is stored as the piece's dollar cost (order_costs.usd_cost).
 do $$
 declare c text;
