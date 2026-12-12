@@ -10,7 +10,7 @@ import { ColumnPicker } from "@/components/column-picker";
 import { OrdersBrowser, type CostRow, type HoldInfo, type OrderRow } from "@/components/orders-browser";
 import { COLUMNS } from "@/lib/columns";
 import { getHiddenColumns } from "@/lib/column-prefs";
-import { ordersCards, pvineIds } from "@/lib/company-orders";
+import { adornetIds, ordersCards, pvineIds } from "@/lib/company-orders";
 
 export const metadata: Metadata = { title: "Orders" };
 const SORTS = ["sr_no", "order_date", "style_no", "in_ct", "sale_price", "date_sold"] as const;
@@ -39,7 +39,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
 
   // Everything is asked for at the same time, once. After this, searching never calls the server.
-  const [orders, costs, kRes, stockRes, hidden, holdRes, pv] = await Promise.all([
+  const [orders, costs, kRes, stockRes, hidden, holdRes, pv, ad] = await Promise.all([
     fetchAll(supabase, "order_overview", "sr_no"),
     owner ? fetchAll(supabase, "order_costs", "order_id") : Promise.resolve({ rows: [] as Record<string, unknown>[], failed: false }),
     Promise.resolve(supabase.from("company_orders_kpi").select("*").eq("company", "vinere").maybeSingle()),
@@ -47,9 +47,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     getHiddenColumns(supabase, "orders"),
     Promise.resolve(supabase.from("held_pieces").select("piece_id,held_by,memo_no,memo_id").eq("kind", "Order").limit(5000)),   // pieces out with a customer
     pvineIds(supabase),
+    adornetIds(supabase),
   ]);
-  // P-Vinere pieces have their own tab; this list is Vinere only.
-  const rows = (orders.rows as unknown as OrderRow[]).filter((r) => !pv.has(String(r.id)));
+  // P-Vinere and ADORNET pieces have their own tabs; this list is Vinere only.
+  const rows = (orders.rows as unknown as OrderRow[]).filter((r) => !pv.has(String(r.id)) && !ad.has(String(r.id)));
   const holds: Record<string, HoldInfo> = {};
   (holdRes.data ?? []).forEach((h) => { holds[String(h.piece_id)] = { held_by: String(h.held_by), memo_no: h.memo_no ? String(h.memo_no) : null, memo_id: h.memo_id ? String(h.memo_id) : null }; });
 
