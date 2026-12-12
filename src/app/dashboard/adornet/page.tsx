@@ -12,7 +12,7 @@ import { adornetIds, ordersCards } from "@/lib/company-orders";
 import { AdornetBrowser, type AdornetRow } from "@/components/adornet-browser";
 import type { HoldInfo } from "@/components/orders-browser";
 
-export const metadata: Metadata = { title: "ADORNET Jewels.in" };
+export const metadata: Metadata = { title: "ADORNET Jewels" };
 const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 
 export default async function AdornetPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
@@ -42,7 +42,7 @@ export default async function AdornetPage({ searchParams }: { searchParams: Prom
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl text-forest">ADORNET Jewels.in</h1>
+          <h1 className="font-display text-3xl text-forest">ADORNET Jewels</h1>
           <p className="text-ink-soft">Pieces of ADORNET. They can share a memo with the other tabs.</p>
         </div>
         {can(session.role, "orders.edit") && (
