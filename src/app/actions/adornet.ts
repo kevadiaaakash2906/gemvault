@@ -13,7 +13,7 @@ function friendly(error: { code?: string; message: string }): string {
   return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
 }
 
-/** Adds or edits an ADORNET Jewels.in piece (owner and staff). */
+/** Adds or edits an ADORNET Jewels piece (owner and staff). */
 export async function saveAdornet(values: unknown): Promise<SaveResult> {
   await requirePermission("orders.edit");
   const parsed = adornetSchema.safeParse(values);
