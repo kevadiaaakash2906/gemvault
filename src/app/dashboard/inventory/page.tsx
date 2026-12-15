@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { buildInventory, totalPieces, type StockOrder, type StockTrade } from "@/lib/inventory";
 import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-browser";
+import { SharePanel, type ShareLink } from "@/components/share-panel";
 
 export const metadata: Metadata = { title: "Inventory" };
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -25,19 +26,27 @@ async function unsold<T>(supabase: Client, table: string, columns: string): Prom
 export default async function InventoryPage() {
   const session = await requirePermission("orders.view");
   if (session.role === "pv_staff") redirect("/dashboard");
+  const canShare = can(session.role, "share.manage");
   const supabase = await createClient();
 
-  const [orders, trades, heldRes, styles] = await Promise.all([
+  const [orders, trades, heldRes, styles, priceRes, linkRes] = await Promise.all([
     unsold<StockOrder>(supabase, "orders", "id,style_no,jewelry_type,diamond_shape,in_ct"),
     can(session.role, "trades.view") ? unsold<StockTrade>(supabase, "trades", "id,item") : Promise.resolve([] as StockTrade[]),
     supabase.from("held_pieces").select("piece_id").limit(5000),
     fetchAllRows(supabase, "styles", "style_key", true),
+    Promise.resolve(supabase.from("style_prices").select("style_id,list_price").limit(5000)),   // empty if the database update has not been run
+    canShare
+      ? Promise.resolve(supabase.from("share_links").select("id,token,label,show_prices,expires_at,revoked_at,created_at").order("created_at", { ascending: false }).limit(50))
+      : Promise.resolve({ data: null }),
   ]);
   const held = new Set((heldRes.data ?? []).map((h) => String(h.piece_id)));
   const items = buildInventory(orders, trades, held);
 
-  // One photo per style, signed for an hour.
+  const priceById = new Map((priceRes.data ?? []).map((p) => [String(p.style_id), Number(p.list_price)]));
   const photoOf = new Map(styles.rows.map((s) => [String(s.style_key), (s.photo_path ?? s.thumb_path) as string | null]));
+  const priceOf = new Map(styles.rows.map((s) => [String(s.style_key), priceById.get(String(s.id)) ?? null]));
+
+  // One photo per style, signed for an hour.
   const paths = [...new Set(items.map((i) => (i.styleKey ? photoOf.get(i.styleKey) : null)).filter((p): p is string => !!p))];
   const urls: Record<string, string> = {};
   for (let i = 0; i < paths.length; i += 200) {
@@ -46,15 +55,16 @@ export default async function InventoryPage() {
   }
   const catalogue: CatalogueItem[] = items.map((i) => {
     const p = i.styleKey ? photoOf.get(i.styleKey) : null;
-    return { ...i, imageUrl: p ? urls[p] ?? null : null };
+    return { ...i, imageUrl: p ? urls[p] ?? null : null, price: i.styleKey ? priceOf.get(i.styleKey) ?? null : null };
   });
 
   return (
     <div className="space-y-6">
       <div className="print:hidden">
         <h1 className="font-display text-3xl text-forest">Inventory</h1>
-        <p className="text-ink-soft">{catalogue.length} designs · {totalPieces(items)} pieces in stock. Pieces out with a customer are not counted. Show this page to buyers or print it as a PDF.</p>
+        <p className="text-ink-soft">{catalogue.length} designs · {totalPieces(items)} pieces in stock. Pieces out with a customer are not counted. Set each style&apos;s price on the Styles page.</p>
       </div>
+      {canShare && <SharePanel links={(linkRes.data ?? []) as ShareLink[]} site={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       <InventoryBrowser items={catalogue} />
     </div>
   );
