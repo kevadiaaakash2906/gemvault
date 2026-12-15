@@ -8,7 +8,8 @@ import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-bro
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue" };
 
-type Raw = { title: string; kind: "Order" | "Trading"; type: string | null; shapes: string[]; ct_min: number | null; ct_max: number | null; in_stock: number; price: number | null; photo: string | null };
+type Range = [number | null, number | null];
+type Raw = { title: string; kind: "Order" | "Trading"; type: string | null; shapes: string[]; ct_min: number | null; ct_max: number | null; in_stock: number; price: number | null; photo: string | null; added?: string | null; specs?: { gross: Range; net: Range; dia: Range; colour: Range } };
 type Payload = { label: string; show_prices: boolean; items: Raw[] } | null;
 
 export default async function CataloguePage({ params }: { params: Promise<{ token: string }> }) {
@@ -38,7 +39,8 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
   const items: CatalogueItem[] = cat.items
     .map((i) => ({
       key: `${i.kind}:${i.title.toUpperCase()}`, kind: i.kind, title: i.title, type: i.type, shapes: i.shapes ?? [],
-      ctMin: i.ct_min, ctMax: i.ct_max, count: i.in_stock, styleKey: null,
+      ctMin: i.ct_min, ctMax: i.ct_max, count: i.in_stock, styleKey: null, added: i.added ?? null,
+      specs: i.specs ?? { gross: [null, null], net: [null, null], dia: [null, null], colour: [null, null] },
       imageUrl: i.photo ? urls[i.photo] ?? null : null, price: i.price,
     }))
     .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
