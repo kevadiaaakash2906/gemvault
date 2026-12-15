@@ -9,6 +9,7 @@ import { fetchAllRows } from "@/lib/fetch-all";
 import { parsePage } from "@/lib/ledger";
 import { StyleEditor } from "./style-editor";
 import { StylesBrowser, type StyleRow } from "@/components/styles-browser";
+import { StylePricePanel } from "@/components/style-price-panel";
 
 export const metadata: Metadata = { title: "Styles" };
 const s = (v: unknown) => (v === null || v === undefined ? "" : String(v));
@@ -37,11 +38,13 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
       const { data: signed } = await supabase.storage.from("style-photos").createSignedUrl(st.photo_path, 3600);
       photoUrl = signed?.signedUrl ?? null;
     }
+    const { data: pr } = await supabase.from("style_prices").select("list_price").eq("style_id", st.id).maybeSingle();
     return (
       <div className="space-y-6">
         <h1 className="font-display text-3xl text-forest">Style {st.style_no}</h1>
         <StyleEditor initial={{ id: st.id, style_no: st.style_no, jewelry_type: s(st.jewelry_type), diamond_shape: s(st.diamond_shape) }}
           isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} />
+        {canEdit && <StylePricePanel styleId={st.id} initial={pr?.list_price != null ? String(pr.list_price) : ""} />}
       </div>
     );
   }
