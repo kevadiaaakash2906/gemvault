@@ -13,6 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
     if (can(session.role, "pvexpenses.manage")) items.push({ href: "/dashboard/pv-expenses", label: "My expenses", icon: "expenses" });
   } else {
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/inventory", label: "Inventory", icon: "inventory" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/orders", label: "Orders", icon: "orders" });
     if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
     if (can(session.role, "trades.view")) items.push({ href: "/dashboard/trading", label: "Trading", icon: "trading" });
