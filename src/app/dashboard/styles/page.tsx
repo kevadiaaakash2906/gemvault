@@ -66,9 +66,11 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
           <p className="text-ink-soft">Each has one photo, used by every order with that style number.</p>
         </div>
         {canEdit && (
-          <Link href="/dashboard/styles?new=1" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add style</Link>
-        )}
-      </div>
+  <div className="flex flex-wrap gap-2">
+    <Link href="/dashboard/styles/prices" className="inline-flex min-h-11 items-center rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment">Set prices</Link>
+    <Link href="/dashboard/styles?new=1" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add style</Link>
+  </div>
+)}
       {list.failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load styles. Please refresh the page.</p>}
       <StylesBrowser rows={rows} urls={urls} initial={{ q: (sp.q ?? "").slice(0, 80), page: parsePage(sp.page) }} />
     </div>
