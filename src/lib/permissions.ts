@@ -58,7 +58,7 @@ export function can(role: Role | null | undefined, permission: Permission): bool
   return (PERMISSIONS[permission] as readonly Role[]).includes(role);
 }
 
-const PUBLIC_PREFIXES = ["/login", "/forgot-password", "/reset-password", "/auth"];
+const PUBLIC_PREFIXES = ["/login", "/forgot-password", "/reset-password", "/auth", "/catalogue"];
 
 export function isPublicPath(path: string): boolean {
   return PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
