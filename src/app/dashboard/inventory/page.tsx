@@ -30,8 +30,8 @@ export default async function InventoryPage() {
   const supabase = await createClient();
 
   const [orders, trades, heldRes, styles, priceRes, linkRes] = await Promise.all([
-    unsold<StockOrder>(supabase, "orders", "id,style_no,jewelry_type,diamond_shape,in_ct"),
-    can(session.role, "trades.view") ? unsold<StockTrade>(supabase, "trades", "id,item") : Promise.resolve([] as StockTrade[]),
+    unsold<StockOrder>(supabase, "orders", "id,style_no,jewelry_type,diamond_shape,in_ct,gross_wt,net_wt,dia_qty,colour_stone,created_at"),
+    can(session.role, "trades.view") ? unsold<StockTrade>(supabase, "trades", "id,item,created_at") : Promise.resolve([] as StockTrade[]),
     supabase.from("held_pieces").select("piece_id").limit(5000),
     fetchAllRows(supabase, "styles", "style_key", true),
     Promise.resolve(supabase.from("style_prices").select("style_id,list_price").limit(5000)),   // empty if the database update has not been run
