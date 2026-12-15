@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { shareIdSchema, shareLinkSchema, stylePriceSchema } from "@/lib/share";
+import { bulkPricesSchema, shareIdSchema, shareLinkSchema, stylePriceSchema } from "@/lib/share";
 import type { ActionResult } from "@/app/actions/auth";
 
 function friendly(error: { code?: string; message: string }): string {
@@ -44,4 +44,27 @@ export async function setStylePrice(values: unknown): Promise<ActionResult> {
   if (error) return { error: friendly(error) };
   revalidatePath("/dashboard", "layout");
   return { success: p.data.price ? "Price saved." : "Price removed." };
+}
+
+/** Removes a link that is switched off or expired. */
+export async function deleteShareLink(values: unknown): Promise<ActionResult> {
+  await requirePermission("share.manage");
+  const p = shareIdSchema.safeParse(values);
+  if (!p.success) return { error: "Invalid request." };
+  const { error } = await (await createClient()).rpc("delete_share_link", { p_id: p.data.id });
+  if (error) return { error: friendly(error) };
+  revalidatePath("/dashboard/inventory");
+  return { success: "Link deleted." };
+}
+
+/** Saves many style prices at once (all or nothing). An empty price removes it. */
+export async function setStylePrices(values: unknown): Promise<ActionResult> {
+  await requirePermission("styles.edit");
+  const p = bulkPricesSchema.safeParse(values);
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Check the prices and try again." };
+  const { data, error } = await (await createClient()).rpc("set_style_prices", { p_items: p.data.items });
+  if (error) return { error: friendly(error) };
+  revalidatePath("/dashboard", "layout");
+  const n = Number(data);
+  return { success: `Saved ${n} ${n === 1 ? "price" : "prices"}.` };
 }
