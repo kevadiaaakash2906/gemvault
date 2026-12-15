@@ -21,3 +21,9 @@ export function linkStatus(l: { revoked_at: string | null; expires_at: string | 
 }
 
 export const catalogueUrl = (base: string, token: string) => `${base.replace(/\/$/, "")}/catalogue/${token}`;
+export const bulkPricesSchema = z.object({
+  items: z.array(z.object({
+    style_id: z.uuid(),
+    price: z.string().trim().refine((v) => v === "" || (/^\d{1,12}(\.\d{1,2})?$/.test(v) && Number(v) > 0), "Prices: a number above zero like 1200 or 1200.50, or leave empty to remove it."),
+  })).min(1, "Change at least one price first.").max(500, "Too many styles at once (500 at most)."),
+});
