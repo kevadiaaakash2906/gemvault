@@ -5,9 +5,10 @@ import clsx from "clsx";
 import { Gem, X } from "lucide-react";
 import { matchText } from "@/lib/order-search";
 import { caratLabel, type InventoryItem } from "@/lib/inventory";
+import { usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 
-export type CatalogueItem = InventoryItem & { imageUrl: string | null };
+export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: number | null };
 const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
 const stockText = (n: number) => (n === 1 ? "Last piece" : `${n} in stock`);
 
@@ -67,6 +68,7 @@ export function InventoryBrowser({ items }: { items: CatalogueItem[] }) {
                 <p className="truncate font-display text-lg text-forest">{i.title}</p>
                 <p className="truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : "—")}</p>
                 {caratLabel(i) && <p className="text-xs text-gold-deep">{caratLabel(i)}</p>}
+                {i.price != null && <p className="pt-1 font-semibold text-forest">{usd.format(i.price)}</p>}
               </div>
             </button>
           </li>
@@ -87,6 +89,7 @@ export function InventoryBrowser({ items }: { items: CatalogueItem[] }) {
                 {open.shapes.length > 0 && <div className="col-span-2"><dt className="text-ink-soft">Diamond shape</dt><dd className="font-medium">{open.shapes.join(", ")}</dd></div>}
                 {caratLabel(open) && <div><dt className="text-ink-soft">Carat weight</dt><dd className="font-medium">{caratLabel(open)}</dd></div>}
                 <div><dt className="text-ink-soft">Available</dt><dd className="font-medium">{open.count} {open.count === 1 ? "piece" : "pieces"}</dd></div>
+                {open.price != null && <div><dt className="text-ink-soft">Price</dt><dd className="font-medium">{usd.format(open.price)} each</dd></div>}
               </dl>
             </div>
           </div>
