@@ -20,6 +20,7 @@ export const PERMISSIONS = {
   "styles.view": ["owner", "staff", "seller", "pv_staff"],
   "styles.edit": ["owner", "staff"],
   "styles.delete": ["owner", "staff"],
+  "share.manage": ["owner", "staff"],   // private catalogue links for buyers
   "orders.view": ["owner", "staff", "seller", "pv_staff"],
   "orders.edit": ["owner", "staff"],
   "pvinere.edit": ["owner", "staff", "pv_staff"],   // add and edit P-Vinere pieces
