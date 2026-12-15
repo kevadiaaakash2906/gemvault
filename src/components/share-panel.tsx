@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { Copy, ExternalLink } from "lucide-react";
-import { createShareLink, revokeShareLink } from "@/app/actions/share";
+import { createShareLink, deleteShareLink, revokeShareLink } from "@/app/actions/share";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { fmtDate } from "@/lib/ledger";
@@ -46,6 +46,13 @@ export function SharePanel({ links, site }: { links: ShareLink[]; site: string }
       if (r.error) toast.error(r.error); else { toast.success(r.success ?? "Revoked."); router.refresh(); }
     });
   };
+  const remove = (l: ShareLink) => {
+    if (!window.confirm(`Delete the link "${l.label}" for good? It disappears from this list. A record is kept in the audit log.`)) return;
+    start(async () => {
+      const r = await deleteShareLink({ id: l.id });
+      if (r.error) toast.error(r.error); else { toast.success(r.success ?? "Deleted."); router.refresh(); }
+    });
+  };
 
   return (
     <details className="rounded-md border border-gold-soft bg-white print:hidden">
@@ -75,6 +82,7 @@ export function SharePanel({ links, site }: { links: ShareLink[]; site: string }
                     <Button type="button" variant="ghost" className="md:min-h-9 md:px-3" loading={pending} onClick={() => revoke(l)}>Switch off</Button>
                   </div>
                 )}
+                {st !== "active" && <Button type="button" variant="danger" className="md:min-h-9 md:px-3" loading={pending} onClick={() => remove(l)}>Delete</Button>}
               </li>
             );
           })}
