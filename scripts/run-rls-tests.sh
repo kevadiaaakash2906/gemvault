@@ -35,5 +35,6 @@ run_sql_test supabase/tests/memo_list.test.sql
 run_sql_test supabase/tests/adornet.test.sql
 run_sql_test supabase/tests/share.test.sql
 run_sql_test supabase/tests/share_more.test.sql
+run_sql_test supabase/tests/buyer_accounts.test.sql
 bash scripts/concurrency-test.sh "$DB"
 echo "Security tests finished: all passed."
