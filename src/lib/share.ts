@@ -21,6 +21,7 @@ export function linkStatus(l: { revoked_at: string | null; expires_at: string | 
 }
 
 export const catalogueUrl = (base: string, token: string) => `${base.replace(/\/$/, "")}/catalogue/${token}`;
+
 export const bulkPricesSchema = z.object({
   items: z.array(z.object({
     style_id: z.uuid(),
