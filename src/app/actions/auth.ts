@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, newPasswordSchema, resetRequestSchema } from "@/lib/validation";
+import { registerBuyerSchema } from "@/lib/buyer-access";
 
 export type ActionResult = { error?: string; success?: string };
 
@@ -58,4 +59,21 @@ export async function updatePassword(values: unknown): Promise<ActionResult> {
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: "We could not change the password. Choose a different one and try again." };
   redirect("/dashboard");
+}
+
+/** A buyer asks for catalogue access. The account has no access until the owner approves it. */
+export async function registerBuyer(values: unknown): Promise<ActionResult> {
+  const parsed = registerBuyerSchema.safeParse(values);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    // "Buyer: " keeps the name from clashing with the names the owner gives to staff.
+    options: { data: { full_name: `Buyer: ${parsed.data.company}` }, emailRedirectTo: `${await siteUrl()}/auth/callback?next=/portal` },
+  });
+  if (error) return { error: "We could not create the account. If you already have one, sign in instead." };
+  if (data.session) redirect("/portal");   // email confirmation is switched off in Supabase
+  return { success: "Almost done. Open the confirmation email we sent you. After that, we will review your request and let you know once you are approved." };
 }
