@@ -7,7 +7,7 @@ import { bulkPricesSchema, shareIdSchema, shareLinkSchema, stylePriceSchema } fr
 import type { ActionResult } from "@/app/actions/auth";
 
 function friendly(error: { code?: string; message: string }): string {
-  if (error.code === "42883" || error.code === "PGRST202" || error.code === "42P01") return "This feature needs its database update first (supabase/migrations/20261212000025_share_and_prices.sql).";
+  if (error.code === "42883" || error.code === "PGRST202" || error.code === "42P01") return "This feature needs its database update first (supabase/migrations/20261212000025_share_and_prices.sql, then 20261213000026_share_more.sql).";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
   return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
 }
