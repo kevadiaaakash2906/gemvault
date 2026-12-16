@@ -81,7 +81,10 @@ export async function registerBuyer(values: unknown): Promise<ActionResult> {
       return { error: "Too many emails were sent just now. Please try again in an hour." };
     if (error.code === "weak_password" || m.includes("password"))
       return { error: "That password was refused. Choose a longer, less common one." };
-    return { error: "We could not create the account. If you already have one, sign in instead." };
+    if (error.code === "user_already_exists" || m.includes("already registered"))
+      return { error: "An account with this email already exists. Sign in instead." };
+    // Temporary: show the real reason so it can be fixed. Remove the detail once sign-up works.
+    return { error: `We could not create the account (${error.code ?? error.status ?? "error"}: ${error.message}).` };
   }
   if (data.user && data.user.identities?.length === 0) return { error: "An account with this email already exists. Sign in instead." };
   if (data.session) redirect("/portal");   // email confirmation is switched off in Supabase
