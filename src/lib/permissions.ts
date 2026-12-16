@@ -12,6 +12,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const PERMISSIONS = {
   // Owner: everything. Staff: everything except Team. Seller: sees what staff see (except Rates), records sales on orders, marks pieces out with customers, and adds and edits Trading.
   // P-Vinere staff: only the P-Vinere pieces (the database hides everything else from them).
+  // Buyers are not a role at all: an approved buyer has no role and only reads the catalogue through buyer_catalogue().
   "team.manage": ["owner"],
   "settings.edit": ["owner", "staff"],   // the Rates tab
   "audit.view": ["owner"],
@@ -58,7 +59,7 @@ export function can(role: Role | null | undefined, permission: Permission): bool
   return (PERMISSIONS[permission] as readonly Role[]).includes(role);
 }
 
-const PUBLIC_PREFIXES = ["/login", "/forgot-password", "/reset-password", "/auth", "/catalogue"];
+const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/reset-password", "/auth", "/catalogue"];
 
 export function isPublicPath(path: string): boolean {
   return PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
