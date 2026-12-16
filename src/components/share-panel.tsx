@@ -13,7 +13,7 @@ import { catalogueUrl, linkStatus } from "@/lib/share";
 export type ShareLink = { id: string; token: string; label: string; show_prices: boolean; expires_at: string | null; revoked_at: string | null; created_at: string };
 const TONE = { active: "bg-emerald-100 text-emerald-900", expired: "bg-parchment text-ink-soft", revoked: "bg-red-50 text-danger" } as const;
 
-/** Owner and staff: make private links for buyers, copy them, and switch them off. */
+/** Owner and staff: make private links for buyers, copy them, switch them off, and delete the ones that are off. */
 export function SharePanel({ links, site }: { links: ShareLink[]; site: string }) {
   const router = useRouter();
   const toast = useToast();
@@ -82,7 +82,9 @@ export function SharePanel({ links, site }: { links: ShareLink[]; site: string }
                     <Button type="button" variant="ghost" className="md:min-h-9 md:px-3" loading={pending} onClick={() => revoke(l)}>Switch off</Button>
                   </div>
                 )}
-                {st !== "active" && <Button type="button" variant="danger" className="md:min-h-9 md:px-3" loading={pending} onClick={() => remove(l)}>Delete</Button>}
+                {st !== "active" && (
+                  <Button type="button" variant="danger" className="md:min-h-9 md:px-3" loading={pending} onClick={() => remove(l)}>Delete</Button>
+                )}
               </li>
             );
           })}
