@@ -14,6 +14,12 @@ export default function LoginPage() {
           Forgot your password?
         </Link>
       </p>
+      <p className="mt-3 text-sm text-ink-soft">
+        A buyer who wants to see our catalogue?{" "}
+        <Link href="/register" className="font-medium text-gold-deep underline underline-offset-4">
+          Request access
+        </Link>
+      </p>
     </AuthShell>
   );
 }
