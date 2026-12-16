@@ -73,7 +73,17 @@ export async function registerBuyer(values: unknown): Promise<ActionResult> {
     // "Buyer: " keeps the name from clashing with the names the owner gives to staff.
     options: { data: { full_name: `Buyer: ${parsed.data.company}` }, emailRedirectTo: `${await siteUrl()}/auth/callback?next=/portal` },
   });
-  if (error) return { error: "We could not create the account. If you already have one, sign in instead." };
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (error.code === "signup_disabled" || m.includes("signups not allowed") || m.includes("signup is disabled"))
+      return { error: "New sign-ups are switched off. The owner must turn on “Allow new users to sign up” in Supabase (Authentication, Sign In / Providers, Email)." };
+    if (error.code === "over_email_send_rate_limit" || m.includes("rate limit"))
+      return { error: "Too many emails were sent just now. Please try again in an hour." };
+    if (error.code === "weak_password" || m.includes("password"))
+      return { error: "That password was refused. Choose a longer, less common one." };
+    return { error: "We could not create the account. If you already have one, sign in instead." };
+  }
+  if (data.user && data.user.identities?.length === 0) return { error: "An account with this email already exists. Sign in instead." };
   if (data.session) redirect("/portal");   // email confirmation is switched off in Supabase
   return { success: "Almost done. Open the confirmation email we sent you. After that, we will review your request and let you know once you are approved." };
 }
