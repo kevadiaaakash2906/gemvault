@@ -1,10 +1,18 @@
+import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { can, ROLE_LABEL } from "@/lib/permissions";
+import { createClient } from "@/lib/supabase/server";
 import { Sidebar, type NavItem } from "@/components/sidebar";
 import { ToastProvider } from "@/components/toast";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
+
+  // An approved buyer has no role. They belong in the catalogue, never in the dashboard.
+  if (!session.role) {
+    const { data } = await (await createClient()).rpc("is_approved_buyer");
+    if (data === true) redirect("/portal");
+  }
 
   const items: NavItem[] = [{ href: "/dashboard", label: "Overview", icon: "overview" }];
   if (session.role === "pv_staff") {
@@ -29,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (can(session.role, "reports.profit")) items.push({ href: "/dashboard/profit", label: "Profit", icon: "profit" });
     if (can(session.role, "settings.edit")) items.push({ href: "/dashboard/settings", label: "Rates", icon: "settings" });
     if (can(session.role, "team.manage")) items.push({ href: "/dashboard/team", label: "Team", icon: "team" });
+    if (can(session.role, "team.manage")) items.push({ href: "/dashboard/buyer-access", label: "Buyer access", icon: "buyers" });
   }
 
   return (
