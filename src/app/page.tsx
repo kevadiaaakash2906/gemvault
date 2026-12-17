@@ -1,6 +1,5 @@
 import { Fragment, type CSSProperties } from "react";
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Gem, Layers, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Sparkles as SparkleIcon, Truck } from "lucide-react";
@@ -9,10 +8,8 @@ import { BigDiamond, Jewel, type JewelKind, type Metal } from "@/components/site
 import { ShapeExplorer } from "@/components/site/shape-explorer";
 import { SiteMotion } from "@/components/site/site-motion";
 import { Sparkles } from "@/components/site/sparkles";
+import { LUX } from "@/lib/lux-theme";
 import { SITE, whatsappLink } from "@/lib/site";
-
-const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
-const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-jost", display: "swap" });
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -69,15 +66,10 @@ const FAQ = [
 /** Delay for a staggered animation, in milliseconds. */
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-const fonts = {
-  "--font-display": "var(--font-cormorant), Georgia, serif",
-  "--font-sans": "var(--font-jost), system-ui, sans-serif",
-} as CSSProperties;
-
 export default function Home() {
   const wa = whatsappLink();
   return (
-    <div className={`${display.variable} ${sans.variable} overflow-x-clip bg-pearl font-sans text-noir`} style={fonts}>
+    <div className={`${LUX} overflow-x-clip bg-pearl text-noir`}>
       <SiteMotion />
       <div className="scroll-progress" aria-hidden />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-5 focus:py-2">Skip to content</a>
