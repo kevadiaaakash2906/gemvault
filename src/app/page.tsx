@@ -1,15 +1,18 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Gem, Layers, Lock, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Sparkles as SparkleIcon, Truck } from "lucide-react";
-import { GemMark } from "@/components/gem-mark";
-import { HeroDiamond } from "@/components/site/hero-diamond";
+import { ArrowRight, BadgeCheck, Gem, Layers, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Sparkles as SparkleIcon, Truck } from "lucide-react";
+import { HeroSlides } from "@/components/site/hero-slides";
+import { BigDiamond, Jewel, type JewelKind, type Metal } from "@/components/site/jewels";
 import { ShapeExplorer } from "@/components/site/shape-explorer";
-import { ShapeIcon } from "@/components/site/shape-icon";
 import { SiteMotion } from "@/components/site/site-motion";
 import { Sparkles } from "@/components/site/sparkles";
 import { SITE, whatsappLink } from "@/lib/site";
+
+const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
+const sans = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-jost", display: "swap" });
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -19,20 +22,24 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "#collections", label: "Collections" },
+  { href: "#bridal", label: "Bridal" },
   { href: "#why", label: "Why Vinere" },
   { href: "#how", label: "How to buy" },
   { href: "#faq", label: "FAQ" },
   { href: "#contact", label: "Contact" },
 ];
 
-const COLLECTIONS = [
-  { name: "Rings", text: "Solitaires, halos, bands and cocktail rings.", shape: "Round" },
-  { name: "Earrings", text: "Studs, hoops, drops and huggies.", shape: "Pear" },
-  { name: "Pendants", text: "Solitaire, cluster and fancy-shape pendants.", shape: "Heart" },
-  { name: "Bracelets", text: "Tennis, bangle and chain bracelets.", shape: "Oval" },
-  { name: "Necklaces", text: "Riviera, station and statement necklaces.", shape: "Emerald" },
-  { name: "Bridal", text: "Engagement rings and matching wedding bands.", shape: "Cushion" },
-] as const;
+const COLLECTIONS: { name: string; text: string; kind: JewelKind; metal: Metal; tile: string }[] = [
+  { name: "Rings", text: "Solitaires, halos, bands and cocktail rings.", kind: "ring", metal: "gold", tile: "from-[#fbe9e3] to-[#f3d3c8]" },
+  { name: "Earrings", text: "Studs, hoops, drops and huggies.", kind: "earrings", metal: "rose", tile: "from-[#f7efe2] to-[#ecdcc0]" },
+  { name: "Pendants", text: "Solitaire, cluster and fancy-shape pendants.", kind: "pendant", metal: "rose", tile: "from-[#f3e8f2] to-[#e3d0e4]" },
+  { name: "Bracelets", text: "Tennis, bangle and chain bracelets.", kind: "bracelet", metal: "gold", tile: "from-[#e9f0f6] to-[#d2e0ec]" },
+  { name: "Necklaces", text: "Riviera, station and statement necklaces.", kind: "necklace", metal: "white", tile: "from-[#eef2ec] to-[#d9e4d6]" },
+  { name: "Bridal", text: "Engagement rings and matching wedding bands.", kind: "bridal", metal: "gold", tile: "from-[#fdf3e7] to-[#f5dfc6]" },
+];
+
+const WORDS = ["Rings", "Earrings", "Pendants", "Bracelets", "Necklaces", "Bridal", "Solitaires", "Tennis", "Halos", "Studs"];
+const TRUST = ["Natural diamonds", "Hallmarked gold", "Live stock catalogue", "Insured delivery", "Certificates on request", "Made to order"];
 
 const WHY = [
   { icon: Search, title: "Live stock, not a brochure", text: "Our buyer catalogue shows what is in stock today, updated as pieces are made and sold." },
@@ -59,45 +66,45 @@ const FAQ = [
   { q: "How do payment and delivery work?", a: "Once you confirm your order we send an invoice. Approved buyers can also take pieces on memo. Delivery is insured, or you can collect from our office." },
 ];
 
-const TRUST = ["Natural diamonds", "Hallmarked gold", "Live stock catalogue", "Insured delivery", "Certificates on request", "Made to order"];
-
-const btnBase = "shine min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-sm font-semibold transition-colors";
-
 /** Delay for a staggered animation, in milliseconds. */
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-const btn = `inline-flex ${btnBase}`;
+
+const fonts = {
+  "--font-display": "var(--font-cormorant), Georgia, serif",
+  "--font-sans": "var(--font-jost), system-ui, sans-serif",
+} as CSSProperties;
 
 export default function Home() {
   const wa = whatsappLink();
   return (
-    <div className="bg-ivory text-charcoal">
+    <div className={`${display.variable} ${sans.variable} overflow-x-clip bg-pearl font-sans text-noir`} style={fonts}>
       <SiteMotion />
       <div className="scroll-progress" aria-hidden />
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-white focus:px-5 focus:py-2">Skip to content</a>
 
-      {/* Header */}
-      <header className="site-header sticky top-0 z-40 border-b border-white/10 bg-forest/95 backdrop-blur supports-[backdrop-filter]:bg-forest/85">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      {/* Header: clear over the slideshow, solid once the page scrolls */}
+      <header className="site-header fixed inset-x-0 top-0 z-40">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
           <Link href="/" aria-label={`${SITE.name} home`}>
             <Image src="/vinere-logo-white.png" alt={SITE.name} width={212} height={92} priority className="site-logo h-11 w-auto" />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center lg:flex">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="rounded-md px-3 py-2 text-sm text-ivory/85 hover:bg-white/10 hover:text-ivory">{n.label}</a>
+              <a key={n.href} href={n.href} className="nav-link px-3 py-2 text-[0.72rem] font-medium uppercase tracking-[0.2em] text-white/85 hover:text-white">{n.label}</a>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/login" className={`${btnBase} hidden px-3 text-gold-soft hover:bg-white/10 sm:inline-flex`}>Sign in</Link>
-            <Link href="/register" className={`${btn} bg-gold text-forest-deep hover:bg-gold-soft`}>Request access</Link>
+            <Link href="/login" className="hidden px-3 py-2 text-[0.72rem] font-medium uppercase tracking-[0.2em] text-rose-soft hover:text-white sm:inline-flex">Sign in</Link>
+            <Link href="/register" className="btn-lux shine min-h-11 bg-white px-5 text-noir hover:bg-blush">Request access</Link>
             <details className="group relative lg:hidden">
-              <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md text-ivory hover:bg-white/10 [&::-webkit-details-marker]:hidden" aria-label="Menu">
-                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden" aria-label="Menu">
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M4 8h16M4 16h16" /></svg>
               </summary>
-              <div className="pop-in absolute right-0 mt-2 w-56 rounded-lg border border-gold-soft/40 bg-forest-deep p-2 shadow-xl">
+              <div className="pop-in absolute right-0 mt-3 w-60 rounded-2xl border border-white/10 bg-noir/95 p-2 shadow-2xl backdrop-blur">
                 {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="block rounded-md px-3 py-2.5 text-ivory hover:bg-white/10">{n.label}</a>
+                  <a key={n.href} href={n.href} className="block rounded-xl px-4 py-3 text-sm uppercase tracking-[0.18em] text-white/90 hover:bg-white/10">{n.label}</a>
                 ))}
-                <Link href="/login" className="block rounded-md px-3 py-2.5 text-gold-soft hover:bg-white/10 sm:hidden">Sign in</Link>
+                <Link href="/login" className="block rounded-xl px-4 py-3 text-sm uppercase tracking-[0.18em] text-rose-soft hover:bg-white/10 sm:hidden">Sign in</Link>
               </div>
             </details>
           </div>
@@ -105,97 +112,105 @@ export default function Home() {
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section data-spotlight className="relative overflow-hidden bg-forest text-ivory">
-          <GemMark className="spin-slow pointer-events-none absolute -right-24 top-1/2 size-[34rem] -translate-y-1/2 text-gold/15 sm:-right-10" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(176,141,60,0.18),transparent_60%)]" />
-          <div className="spotlight" aria-hidden />
-          <Sparkles />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.25fr_1fr] lg:py-32">
-            <div>
-              <p className="rise text-xs font-semibold uppercase tracking-[0.25em] text-gold-soft">For retailers and wholesale buyers</p>
-              <h1 className="mt-5 max-w-3xl font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">
-                <span className="rise inline-block" style={d(120)}>Fine diamond jewellery,</span>{" "}
-                <span className="rise gold-text inline-block" style={d(260)}>made for the trade.</span>
-              </h1>
-              <p className="rise mt-6 max-w-xl text-lg text-ivory/80" style={d(400)}>
-                Browse our live stock of rings, earrings, pendants and more. See every shape, carat weight and price in one place, then order directly from the maker.
-              </p>
-              <div className="rise mt-10 flex flex-wrap gap-3" style={d(540)}>
-                <Link href="/register" className={`${btn} bg-gold px-6 text-forest-deep hover:bg-gold-soft`}>
-                  Request trade access <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                <Link href="/login" className={`${btn} border border-gold-soft/50 px-6 text-ivory hover:bg-white/10`}>
-                  <Lock className="size-4" aria-hidden /> Sign in to the catalogue
-                </Link>
-              </div>
-            </div>
-            <div className="rise relative mx-auto w-56 sm:w-72 lg:w-full lg:max-w-sm" style={d(300)}>
-              <div className="pointer-events-none absolute inset-[-15%] rounded-full bg-[radial-gradient(circle,rgba(228,211,163,0.28),transparent_65%)]" aria-hidden />
-              <div className="float relative">
-                <HeroDiamond className="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]" />
-              </div>
+        <HeroSlides />
+
+        {/* Two strips of words moving in opposite directions */}
+        <section aria-label="What we make" className="overflow-hidden border-b border-rose-soft/60 bg-blush py-6">
+          <div className="marquee-wrap">
+            <div className="marquee">
+              {[0, 1].map((copy) => (
+                <ul key={copy} className="flex shrink-0 items-center gap-8 pr-8 font-display text-3xl font-light italic text-rose-deep sm:text-4xl" aria-hidden={copy === 1 ? true : undefined}>
+                  {WORDS.map((w) => (
+                    <li key={w} className="flex items-center gap-8 whitespace-nowrap">{w}<Gem className="size-4 shrink-0 text-rose" aria-hidden /></li>
+                  ))}
+                </ul>
+              ))}
             </div>
           </div>
-          <div className="relative border-t border-white/10 bg-forest-deep/60 py-5 text-sm text-ivory/80">
-            <div className="marquee-wrap">
-              <div className="marquee">
-                {[0, 1].map((copy) => (
-                  <ul key={copy} className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={copy === 1 ? true : undefined}>
-                    {TRUST.map((t) => (
-                      <li key={t} className="flex items-center gap-2 whitespace-nowrap"><Gem className="size-4 shrink-0 text-gold" aria-hidden />{t}</li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
+          <div className="marquee-wrap mt-3">
+            <div className="marquee marquee-rev">
+              {[0, 1].map((copy) => (
+                <ul key={copy} className="flex shrink-0 items-center gap-8 pr-8 text-[0.7rem] font-medium uppercase tracking-[0.3em] text-mauve" aria-hidden={copy === 1 ? true : undefined}>
+                  {TRUST.map((t) => (
+                    <li key={t} className="flex items-center gap-8 whitespace-nowrap">{t}<span className="size-1 rounded-full bg-rose" aria-hidden /></li>
+                  ))}
+                </ul>
+              ))}
             </div>
           </div>
         </section>
 
         {/* Collections */}
-        <section id="collections" className="scroll-mt-20 py-20 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div data-reveal><SectionHead eyebrow="Collections" title="Designs for every counter" text="From everyday diamond studs to bridal statement pieces. Approved buyers see each design with its live stock and specifications." /></div>
-            <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        <section id="collections" className="scroll-mt-20 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <SectionHead eyebrow="Collections" title="Designs for every counter" text="From everyday diamond studs to bridal statement pieces. Approved buyers see each design with its live stock and specifications." center />
+            <div className="mt-14 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
               {COLLECTIONS.map((c, i) => (
-                <div key={c.name} data-reveal style={d((i % 3) * 110)}>
-                <Link href="/register" data-tilt className="tilt shine group relative block h-full overflow-hidden rounded-xl border border-gold-soft/60 bg-white p-3 sm:p-6 hover:border-gold hover:shadow-[0_24px_50px_-24px_rgba(18,57,43,0.5)]">
-                  <span className="glare" aria-hidden />
-                  <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-parchment to-ivory">
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,rgba(176,141,60,0.22),transparent_60%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
-                    <div className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"><Sparkles className="text-gold" points={[[18, 22, 0.7, 0], [78, 30, 0.9, 0.6], [66, 74, 0.6, 1.2]]} /></div>
-                    <ShapeIcon shape={c.shape} className="relative size-14 text-gold-deep transition-transform duration-700 ease-out group-hover:rotate-[10deg] group-hover:scale-110 sm:size-24" />
-                  </div>
-                  <h3 className="mt-3 font-display text-xl text-forest sm:mt-5 sm:text-2xl">{c.name}</h3>
-                  <p className="mt-1 text-sm text-ink-soft sm:text-base">{c.text}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold-deep">
-                    View stock <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                  </span>
-                </Link>
+                <div key={c.name} data-reveal="zoom" style={d((i % 3) * 120)}>
+                  <Link href="/register" data-tilt className="tilt group relative block h-full overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-30px_rgba(58,20,38,0.35)] hover:shadow-[0_34px_70px_-30px_rgba(58,20,38,0.55)]">
+                    <span className="glare" aria-hidden />
+                    <div className={`relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br ${c.tile}`}>
+                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.9),transparent_60%)]" aria-hidden />
+                      <Jewel kind={c.kind} metal={c.metal} className="zoom-art relative w-[78%]" />
+                    </div>
+                    <div className="p-4 sm:p-6">
+                      <h3 className="font-display text-2xl font-medium sm:text-3xl">{c.name}</h3>
+                      <p className="mt-1 text-sm font-light text-mauve sm:text-base">{c.text}</p>
+                      <span className="card-more mt-3 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-rose-deep">
+                        View stock <ArrowRight className="size-3.5" aria-hidden />
+                      </span>
+                    </div>
+                  </Link>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
+        {/* Bridal feature */}
+        <section id="bridal" data-spotlight data-sparkle-trail className="relative scroll-mt-20 overflow-hidden bg-[linear-gradient(135deg,#3a1426,#1c0b14_60%,#2d1020)] text-white">
+          <div className="spotlight" aria-hidden />
+          <Sparkles className="text-rose-soft" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+            <div data-reveal="left" className="relative mx-auto w-full max-w-md">
+              <div className="halo pointer-events-none absolute inset-[-10%] rounded-full" aria-hidden />
+              <div data-parallax="0.12">
+                <div className="float"><Jewel kind="bridal" metal="rose" className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.5)]" /></div>
+              </div>
+            </div>
+            <div data-reveal="right" style={d(150)}>
+              <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-soft">The bridal edit</p>
+              <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">
+                For the moment they <em className="rose-text">say yes.</em>
+              </h2>
+              <p className="mt-6 max-w-lg font-light text-white/80 sm:text-lg">
+                Engagement rings in every shape, with matching wedding bands in yellow, white and rose gold. Ask us for sets made to your customer&apos;s size and stone.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/register" className="btn-lux shine bg-rose-soft text-noir hover:bg-white">See bridal stock <ArrowRight className="size-4" aria-hidden /></Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Shapes */}
-        <section className="border-y border-gold-soft/60 bg-parchment/60 py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div data-reveal><SectionHead eyebrow="Diamond shapes" title="Search by the shape your customer wants" text="Tap a shape to see what it is best for." center /></div>
-            <div data-reveal style={d(150)}><ShapeExplorer /></div>
+        <section className="bg-champagne py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <SectionHead eyebrow="Diamond shapes" title="Search by the shape your customer wants" text="Tap a shape to see what it is best for." center />
+            <div data-reveal="zoom-out" style={d(150)}><ShapeExplorer /></div>
           </div>
         </section>
 
         {/* Why */}
-        <section id="why" className="scroll-mt-20 py-20 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div data-reveal><SectionHead eyebrow="Why Vinere" title="Buying made simple for the trade" text="We built our buyer catalogue so you can find the right piece quickly, with no back-and-forth over basic details." /></div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="why" className="scroll-mt-20 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <SectionHead eyebrow="Why Vinere" title="Buying made simple for the trade" text="We built our buyer catalogue so you can find the right piece quickly, with no back-and-forth over basic details." center />
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {WHY.map(({ icon: Icon, title, text }, i) => (
-                <div key={title} data-reveal style={d((i % 3) * 110)} className="group rounded-xl border border-transparent p-4 transition-colors duration-300 hover:border-gold-soft/70 hover:bg-white sm:p-5">
-                  <span className="flex size-12 items-center justify-center rounded-lg bg-forest text-gold-soft transition-all duration-500 group-hover:-translate-y-1 group-hover:rotate-[8deg] group-hover:shadow-[0_12px_28px_-10px_rgba(176,141,60,0.8)]"><Icon className="size-6" aria-hidden /></span>
-                  <h3 className="mt-4 font-display text-xl text-forest">{title}</h3>
-                  <p className="mt-2 text-ink-soft">{text}</p>
+                <div key={title} data-reveal style={d((i % 3) * 120)} className="group rounded-3xl border border-rose-soft/70 bg-white p-6 transition-all duration-500 hover:-translate-y-2 hover:border-rose hover:shadow-[0_30px_60px_-34px_rgba(154,90,71,0.6)] sm:p-7">
+                  <span className="flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-rose-soft to-blush text-rose-deep transition-transform duration-700 group-hover:rotate-[360deg] group-hover:scale-110"><Icon className="size-6" aria-hidden /></span>
+                  <h3 className="mt-5 font-display text-2xl font-medium">{title}</h3>
+                  <p className="mt-2 font-light text-mauve">{text}</p>
                 </div>
               ))}
             </div>
@@ -203,24 +218,24 @@ export default function Home() {
         </section>
 
         {/* Craft */}
-        <section className="bg-forest-deep text-ivory">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-24">
-            <div data-reveal className="relative mx-auto aspect-square w-full max-w-md">
-              <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(176,141,60,0.35),transparent_65%)]" />
-              <Sparkles />
-              <div className="spin-slow relative size-full">
-                <GemMark className="gem-draw size-full text-gold-soft" />
+        <section data-sparkle-trail className="relative overflow-hidden bg-noir text-white">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(196,132,111,0.3),transparent_55%)]" aria-hidden />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
+            <div data-reveal="zoom" className="relative mx-auto aspect-square w-full max-w-md">
+              <Sparkles className="text-white/80" />
+              <div data-parallax="0.08" className="size-full">
+                <div className="spin-slow size-full"><BigDiamond className="size-full drop-shadow-[0_0_40px_rgba(240,207,194,0.35)]" /></div>
               </div>
             </div>
-            <div data-reveal style={d(150)}>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-soft">Our craft</p>
-              <h2 className="mt-3 font-display text-3xl sm:text-4xl">Every piece checked by hand before it reaches you</h2>
-              <p className="mt-5 text-ivory/80">
+            <div data-reveal="right" style={d(150)}>
+              <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-soft">Our craft</p>
+              <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">Every piece checked <em className="rose-text">by hand</em> before it reaches you</h2>
+              <p className="mt-6 font-light text-white/80 sm:text-lg">
                 Each design is made by experienced craftsmen and set with carefully matched diamonds. Before a piece goes into stock we check the setting, the finish and the weights, so the details you see in the catalogue match the piece in your hand.
               </p>
-              <ul className="mt-8 space-y-3">
+              <ul className="mt-8 space-y-4">
                 {["Diamonds matched for colour and clarity across a piece", "Gross, net and diamond weights recorded for every item", "Polishing and setting inspected before dispatch"].map((t, i) => (
-                  <li key={t} data-reveal style={d(300 + i * 140)} className="flex gap-3"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden /><span>{t}</span></li>
+                  <li key={t} data-reveal="left" style={d(300 + i * 150)} className="flex gap-3 font-light"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-rose-soft" aria-hidden /><span>{t}</span></li>
                 ))}
               </ul>
             </div>
@@ -228,23 +243,23 @@ export default function Home() {
         </section>
 
         {/* How */}
-        <section id="how" className="scroll-mt-20 py-20 sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div data-reveal><SectionHead eyebrow="How to buy" title="From sign-up to delivery in four steps" center /></div>
-            <div data-reveal className="relative mt-12">
-            <div className="step-line pointer-events-none absolute left-[12.5%] right-[12.5%] top-[3.25rem] hidden h-px bg-gradient-to-r from-gold-soft via-gold to-gold-soft lg:block" aria-hidden />
-            <ol className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s, i) => (
-                <li key={s.title} data-reveal style={d(i * 160)} className="group relative rounded-xl border border-gold-soft/60 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-[0_20px_40px_-24px_rgba(18,57,43,0.45)]">
-                  <span className="relative flex size-14 items-center justify-center rounded-full border border-gold bg-ivory font-display text-2xl text-gold-deep transition-colors duration-300 group-hover:bg-forest group-hover:text-gold-soft">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-3 font-display text-xl text-forest">{s.title}</h3>
-                  <p className="mt-2 text-ink-soft">{s.text}</p>
-                </li>
-              ))}
-            </ol>
+        <section id="how" className="scroll-mt-20 bg-blush/60 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <SectionHead eyebrow="How to buy" title="From sign-up to delivery in four steps" center />
+            <div data-reveal="fade" className="relative mt-14">
+              <div className="step-line pointer-events-none absolute left-[12.5%] right-[12.5%] top-[3.6rem] hidden h-px bg-gradient-to-r from-rose-soft via-rose to-rose-soft lg:block" aria-hidden />
+              <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {STEPS.map((s, i) => (
+                  <li key={s.title} data-reveal="zoom" style={d(i * 160)} className="group relative rounded-3xl bg-white p-7 text-center shadow-[0_20px_40px_-30px_rgba(58,20,38,0.4)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_30px_60px_-30px_rgba(58,20,38,0.55)]">
+                    <span className="relative mx-auto flex size-16 items-center justify-center rounded-full border border-rose-soft bg-pearl font-display text-3xl italic text-rose-deep transition-all duration-500 group-hover:scale-110 group-hover:bg-noir group-hover:text-rose-soft">{i + 1}</span>
+                    <h3 className="mt-4 font-display text-2xl font-medium">{s.title}</h3>
+                    <p className="mt-2 font-light text-mauve">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className="mt-10 text-center">
-              <Link href="/register" className={`${btn} bg-forest px-6 text-ivory hover:bg-forest-deep`}>
+            <div className="mt-12 text-center" data-reveal="zoom">
+              <Link href="/register" className="btn-lux shine bg-noir text-white hover:bg-wine">
                 Start with step one <ArrowRight className="size-4" aria-hidden />
               </Link>
             </div>
@@ -252,81 +267,89 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 border-t border-gold-soft/60 bg-parchment/40 py-20 sm:py-24">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <div data-reveal><SectionHead eyebrow="FAQ" title="Questions buyers ask us" center /></div>
-            <div data-reveal style={d(120)} className="faq mt-10 divide-y divide-gold-soft/70 rounded-xl border border-gold-soft/70 bg-white">
+        <section id="faq" className="scroll-mt-20 py-20 sm:py-28">
+          <div className="mx-auto max-w-3xl px-5 sm:px-6">
+            <SectionHead eyebrow="FAQ" title="Questions buyers ask us" center />
+            <div data-reveal="blur" style={d(120)} className="faq mt-12 divide-y divide-rose-soft/70 overflow-hidden rounded-3xl border border-rose-soft/70 bg-white">
               {FAQ.map((f) => (
-                <details key={f.q} className="group px-5 py-1 transition-colors open:bg-parchment/30">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium text-forest [&::-webkit-details-marker]:hidden">
+                <details key={f.q} className="group px-6 py-1 transition-colors duration-300 open:bg-blush/50">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">
                     {f.q}
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-gold-soft text-lg text-gold transition-all duration-300 group-open:rotate-45 group-open:bg-forest group-open:text-gold-soft" aria-hidden>+</span>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-rose-soft font-sans text-lg text-rose transition-all duration-500 group-open:rotate-[135deg] group-open:bg-noir group-open:text-rose-soft" aria-hidden>+</span>
                   </summary>
-                  <p className="pb-5 text-ink-soft">{f.a}</p>
+                  <p className="pb-6 font-light text-mauve">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Contact / CTA */}
-        <section id="contact" data-spotlight className="relative scroll-mt-20 overflow-hidden bg-forest text-ivory">
+        {/* Contact */}
+        <section id="contact" data-spotlight data-sparkle-trail className="relative scroll-mt-20 overflow-hidden bg-[linear-gradient(160deg,#22131b,#120b10_60%,#24121a)] text-white">
           <div className="spotlight" aria-hidden />
-          <Sparkles />
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-24">
-            <div data-reveal>
-              <h2 className="font-display text-3xl sm:text-4xl">Ready to see what is <span className="gold-text">in stock?</span></h2>
-              <p className="mt-4 max-w-lg text-ivory/80">Request trade access today. Once approved, you can browse our full catalogue from your phone or computer, any time.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/register" className={`${btn} bg-gold px-6 text-forest-deep hover:bg-gold-soft`}>Request trade access</Link>
-                <Link href="/login" className={`${btn} border border-gold-soft/50 px-6 hover:bg-white/10`}>I already have access</Link>
+          <div className="pointer-events-none absolute -right-40 top-1/2 hidden w-[30rem] -translate-y-1/2 opacity-[0.12] lg:block" aria-hidden>
+            <div className="spin-slow"><BigDiamond className="w-full" /></div>
+          </div>
+          <Sparkles className="text-rose-soft" />
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-28">
+            <div data-reveal="left">
+              <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">Ready to see what is <em className="rose-text">in stock?</em></h2>
+              <p className="mt-5 max-w-lg font-light text-white/80 sm:text-lg">Request trade access today. Once approved, you can browse our full catalogue from your phone or computer, any time.</p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/register" className="btn-lux shine bg-white text-noir hover:bg-blush">Request trade access</Link>
+                <Link href="/login" className="btn-lux shine border border-white/40 hover:border-white hover:bg-white/10">I already have access</Link>
               </div>
             </div>
-            <div data-reveal style={d(150)} className="rounded-xl border border-white/15 bg-white/5 p-6 backdrop-blur-sm transition-colors duration-300 hover:border-gold-soft/40">
-              <h3 className="font-display text-xl text-gold-soft">Talk to us</h3>
-              <ul className="mt-4 space-y-4">
+            <div data-reveal="right" style={d(150)} className="rounded-3xl border border-white/15 bg-white/5 p-7 backdrop-blur-md transition-colors duration-500 hover:border-rose-soft/50">
+              <h3 className="font-display text-3xl font-light text-rose-soft">Talk to us</h3>
+              <ul className="mt-5 space-y-4 font-light">
                 {wa && (
-                  <li><a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-gold-soft"><MessageCircle className="size-5 text-gold" aria-hidden />Message us on WhatsApp</a></li>
+                  <li><a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-rose-soft"><MessageCircle className="size-5 text-rose" aria-hidden />Message us on WhatsApp</a></li>
                 )}
                 {SITE.phone && (
-                  <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:text-gold-soft"><Phone className="size-5 text-gold" aria-hidden />{SITE.phone}</a></li>
+                  <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:text-rose-soft"><Phone className="size-5 text-rose" aria-hidden />{SITE.phone}</a></li>
                 )}
                 {SITE.email && (
-                  <li><a href={`mailto:${SITE.email}`} className="flex items-center gap-3 hover:text-gold-soft"><Mail className="size-5 text-gold" aria-hidden />{SITE.email}</a></li>
+                  <li><a href={`mailto:${SITE.email}`} className="flex items-center gap-3 break-all hover:text-rose-soft"><Mail className="size-5 shrink-0 text-rose" aria-hidden />{SITE.email}</a></li>
                 )}
                 {SITE.address && (
-                  <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden />{SITE.address}</li>
+                  <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-5 shrink-0 text-rose" aria-hidden />{SITE.address}</li>
                 )}
                 {!wa && !SITE.phone && !SITE.email && (
-                  <li className="text-ivory/80">Request access and our team will get in touch with you.</li>
+                  <li className="text-white/80">Request access and our team will get in touch with you.</li>
                 )}
               </ul>
-              {SITE.hours && <p className="mt-6 border-t border-white/10 pt-4 text-sm text-ivory/60">{SITE.hours}</p>}
+              {SITE.hours && <p className="mt-6 border-t border-white/10 pt-4 text-sm text-white/60">{SITE.hours}</p>}
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-forest-deep text-ivory/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="bg-noir text-white/70">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <Image src="/vinere-logo-white.png" alt={SITE.name} width={212} height={92} className="h-10 w-auto" />
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {NAV.map((n) => <a key={n.href} href={n.href} className="hover:text-gold-soft">{n.label}</a>)}
-            <Link href="/login" className="hover:text-gold-soft">Sign in</Link>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-[0.7rem] uppercase tracking-[0.2em]">
+            {NAV.map((n) => <a key={n.href} href={n.href} className="hover:text-rose-soft">{n.label}</a>)}
+            <Link href="/login" className="hover:text-rose-soft">Sign in</Link>
           </nav>
         </div>
-        <p className="border-t border-white/10 px-4 py-5 text-center text-xs text-ivory/50">© {new Date().getFullYear()} {SITE.name}. For trade buyers only.</p>
+        <p className="border-t border-white/10 px-5 py-6 text-center text-xs text-white/45">© {new Date().getFullYear()} {SITE.name}. For trade buyers only.</p>
       </footer>
     </div>
   );
 }
 
+/** A section heading whose words rise in one after another. */
 function SectionHead({ eyebrow, title, text, center }: { eyebrow: string; title: string; text?: string; center?: boolean }) {
   return (
-    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-deep">{eyebrow}</p>
-      <h2 className="mt-3 font-display text-3xl text-forest sm:text-4xl">{title}</h2>
-      {text && <p className="mt-4 text-lg text-ink-soft">{text}</p>}
+    <div data-reveal="fade" className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-deep">{eyebrow}</p>
+      <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">
+        {title.split(" ").map((w, i) => (
+          <Fragment key={i}><span className="w" style={{ "--i": i } as CSSProperties}>{w}</span>{" "}</Fragment>
+        ))}
+      </h2>
+      {text && <p className="mt-5 font-light text-mauve sm:text-lg">{text}</p>}
     </div>
   );
 }

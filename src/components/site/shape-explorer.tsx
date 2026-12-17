@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GemMark } from "@/components/gem-mark";
 import { SHAPE_NAMES, ShapeIcon, type ShapeName } from "./shape-icon";
 import { Sparkles } from "./sparkles";
 
@@ -44,16 +43,16 @@ export function ShapeExplorer() {
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setAuto(false)}
     >
-      <div className="relative flex min-h-80 items-center justify-center overflow-hidden rounded-2xl bg-forest p-8 text-ivory shadow-[0_30px_60px_-30px_rgba(11,37,28,0.7)]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(176,141,60,0.35),transparent_60%)]" aria-hidden />
-        <GemMark className="spin-slow pointer-events-none absolute left-1/2 top-[40%] size-[22rem] -translate-x-1/2 -translate-y-1/2 text-gold/15" />
-        <Sparkles />
+      <div className="relative flex min-h-80 items-center justify-center overflow-hidden rounded-3xl bg-noir p-8 text-white shadow-[0_40px_80px_-40px_rgba(58,20,38,0.8)]">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(214,150,128,0.45),transparent_62%)]" aria-hidden />
+        <div className="spin-slow pointer-events-none absolute left-1/2 top-[40%] size-[20rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-rose-soft/25" aria-hidden />
+        <Sparkles className="text-white/80" />
         <div key={active} className="shape-pop relative flex flex-col items-center text-center" aria-live={auto ? "off" : "polite"}>
-          <ShapeIcon shape={active} className="size-32 text-gold-soft drop-shadow-[0_0_18px_rgba(228,211,163,0.45)] sm:size-40" />
-          <h3 className="mt-5 font-display text-3xl">{active}</h3>
-          <p className="mt-2 max-w-xs text-ivory/80">{info.note}</p>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold-soft">Best for</p>
-          <p className="mt-1 text-sm text-ivory/90">{info.bestFor}</p>
+          <ShapeIcon shape={active} className="size-32 text-rose-soft drop-shadow-[0_0_22px_rgba(240,207,194,0.6)] sm:size-40" />
+          <h3 className="mt-5 font-display text-4xl font-light">{active}</h3>
+          <p className="mt-2 max-w-xs font-light text-white/80">{info.note}</p>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.28em] text-rose-soft">Best for</p>
+          <p className="mt-1 text-sm text-white/90">{info.bestFor}</p>
         </div>
       </div>
 
@@ -66,15 +65,15 @@ export function ShapeExplorer() {
                 type="button"
                 onClick={() => pick(s)}
                 aria-pressed={on}
-                className={`group flex h-full min-h-28 w-full flex-col items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-all duration-300 ${
+                className={`group flex h-full min-h-28 w-full flex-col items-center justify-center gap-2 rounded-2xl border p-3 text-sm font-medium transition-all duration-300 ${
                   on
-                    ? "border-gold bg-white text-forest shadow-[0_12px_30px_-14px_rgba(125,95,28,0.6)]"
-                    : "border-gold-soft/70 bg-white/60 text-charcoal hover:-translate-y-0.5 hover:border-gold hover:bg-white"
+                    ? "border-rose bg-white text-noir shadow-[0_16px_34px_-16px_rgba(154,90,71,0.7)]"
+                    : "border-rose-soft bg-white/60 text-noir/80 hover:-translate-y-1 hover:border-rose hover:bg-white"
                 }`}
               >
                 <span
                   className={`flex size-14 items-center justify-center rounded-full border transition-colors duration-300 ${
-                    on ? "border-gold bg-forest text-gold-soft" : "border-gold-soft bg-white text-forest group-hover:text-gold-deep"
+                    on ? "border-rose bg-noir text-rose-soft" : "border-rose-soft bg-white text-rose-deep group-hover:text-rose"
                   }`}
                 >
                   <ShapeIcon shape={s} className={`size-8 transition-transform duration-500 ${on ? "rotate-[360deg]" : "group-hover:scale-110"}`} />
