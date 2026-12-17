@@ -57,11 +57,11 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   ];
 
   // Payment timeline: each received payment shows what was still owed after it.
-  let running = bill;
-  const timeline = (pays ?? []).map((p) => {
-    if (!p.voided_at) running = round2(running - num(p.amount));
-    return { p, after: running };
-  });
+  const timeline = (pays ?? []).reduce<{ p: NonNullable<typeof pays>[number]; after: number }[]>((acc, p) => {
+    const before = acc.length ? acc[acc.length - 1].after : bill;
+    acc.push({ p, after: p.voided_at ? before : round2(before - num(p.amount)) });
+    return acc;
+  }, []);
   const received = timeline.filter((x) => !x.p.voided_at).length;
 
   return (

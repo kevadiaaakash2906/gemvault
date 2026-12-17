@@ -29,6 +29,11 @@ Click the **Actions** tab to watch the automatic checks run. A green tick means 
 3. Click **Run**. You should see "Success. No rows returned".
    Run it only once. If you run it twice you will see "already exists" errors, which are harmless.
 
+   **Setting up a brand-new database?** Run every file in `supabase/migrations` this way, one at a time, in name order
+   (the date at the start of each name). The later steps in this guide explain what each one adds.
+   `20261207000020_styles.sql` and `20261215000028_match_live_database.sql` have no step of their own: run them in their place in that order too.
+   If your database is already running, it already has everything in them and you can skip them.
+
 ## Step 4. Find your two project values (nothing secret)
 
 1. In Supabase click **Project Settings** (gear icon), then **API Keys**.
