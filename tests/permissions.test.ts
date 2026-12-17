@@ -46,6 +46,8 @@ describe("route helpers", () => {
     expect(isPublicPath("/dashboard/team")).toBe(false);
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/loginevil")).toBe(false);
+    expect(isPublicPath("/")).toBe(true);
+    expect(isPublicPath("//dashboard")).toBe(false);
   });
   it("blocks redirects to other websites", () => {
     expect(safeNextPath("/reset-password")).toBe("/reset-password");

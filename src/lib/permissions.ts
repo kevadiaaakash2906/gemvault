@@ -62,6 +62,7 @@ export function can(role: Role | null | undefined, permission: Permission): bool
 const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/reset-password", "/auth", "/catalogue"];
 
 export function isPublicPath(path: string): boolean {
+  if (path === "/") return true;                 // the public website's home page
   return PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
 }
 
