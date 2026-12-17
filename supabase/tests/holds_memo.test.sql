@@ -31,16 +31,16 @@ begin
   perform public.set_order_hold(b, '  cali ', null, null, 'H1');
   perform t.ok('the same customer can put more pieces on it, under the buyer''s own spelling',
     (select count(*) from public.order_holds where memo_no = 'H1' and held_by = 'CALI') = 2 and (select count(*) from public.memos where memo_no = 'H1') = 1);
-  perform t.denied('another customer cannot use that memo number', format($q$select public.set_order_hold(%L, 'ZED', null, null, 'H1')$q$, c), 'different buyer');
+  perform t.denied('another customer cannot use that memo number', format($q$select public.set_order_hold(%L, 'ZED', null, null, 'H1')$q$, c), 'already used for pieces out');
   perform t.denied('a bad memo number is refused', format($q$select public.set_order_hold(%L, 'ZED', null, null, 'bad memo!')$q$, c), 'letters, numbers');
   perform public.set_trade_hold(tr, 'CALI', null, 'trade note', 'H1');
   perform t.ok('a trading item can go out on the same memo', (select memo_no = 'H1' from public.trade_holds where trade_id = tr));
-  perform t.denied('another customer cannot take it for a trade', format($q$select public.set_trade_hold(%L, 'ZED', null, null, 'H1')$q$, tr2), 'different buyer');
+  perform t.denied('another customer cannot take it for a trade', format($q$select public.set_trade_hold(%L, 'ZED', null, null, 'H1')$q$, tr2), 'already used for pieces out');
   perform t.denied('a sold order cannot be put out', format($q$select public.set_order_hold(%L, 'X', null, null, 'Q1')$q$, sold1), 'already sold');
   perform t.denied('a sold trade cannot be put out', format($q$select public.set_trade_hold(%L, 'X', null, null, 'Q1')$q$, sold_tr), 'already sold');
   perform t.as_user(owner_id);
   perform t.denied('a sale to another buyer cannot use that memo number',
-    $q$select public.save_order('{"style_no":"HX","sold_to":"ZED","memo_no":"H1","sale_price":"10"}'::jsonb)$q$, 'different buyer');
+    $q$select public.save_order('{"style_no":"HX","sold_to":"ZED","memo_no":"H1","sale_price":"10"}'::jsonb)$q$, 'already used for pieces out');
 
   -- ===== The buyer keeps a piece: it is sold on the memo =====
   perform t.as_user(seller_id);
