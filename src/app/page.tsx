@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Gem, Layers, Mail, MapPin, MessageCircle, Phone, Search, ShieldCheck, Sparkles as SparkleIcon, Truck } from "lucide-react";
 import { HeroSlides } from "@/components/site/hero-slides";
-import { BigDiamond, Jewel, type JewelKind, type Metal } from "@/components/site/jewels";
+import { BigDiamond, Jewel } from "@/components/site/jewels";
+import { LoopVideo } from "@/components/site/loop-video";
 import { ShapeExplorer } from "@/components/site/shape-explorer";
 import { SiteMotion } from "@/components/site/site-motion";
 import { Sparkles } from "@/components/site/sparkles";
 import { LUX } from "@/lib/lux-theme";
 import { SITE, whatsappLink } from "@/lib/site";
+import { CATEGORIES } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -26,14 +28,6 @@ const NAV = [
   { href: "#contact", label: "Contact" },
 ];
 
-const COLLECTIONS: { name: string; text: string; kind: JewelKind; metal: Metal; tile: string }[] = [
-  { name: "Rings", text: "Solitaires, halos, bands and cocktail rings.", kind: "ring", metal: "gold", tile: "from-[#fbe9e3] to-[#f3d3c8]" },
-  { name: "Earrings", text: "Studs, hoops, drops and huggies.", kind: "earrings", metal: "rose", tile: "from-[#f7efe2] to-[#ecdcc0]" },
-  { name: "Pendants", text: "Solitaire, cluster and fancy-shape pendants.", kind: "pendant", metal: "rose", tile: "from-[#f3e8f2] to-[#e3d0e4]" },
-  { name: "Bracelets", text: "Tennis, bangle and chain bracelets.", kind: "bracelet", metal: "gold", tile: "from-[#e9f0f6] to-[#d2e0ec]" },
-  { name: "Necklaces", text: "Riviera, station and statement necklaces.", kind: "necklace", metal: "white", tile: "from-[#eef2ec] to-[#d9e4d6]" },
-  { name: "Bridal", text: "Engagement rings and matching wedding bands.", kind: "bridal", metal: "gold", tile: "from-[#fdf3e7] to-[#f5dfc6]" },
-];
 
 const WORDS = ["Rings", "Earrings", "Pendants", "Bracelets", "Necklaces", "Bridal", "Solitaires", "Tennis", "Halos", "Studs"];
 const TRUST = ["Natural diamonds", "Hallmarked gold", "Live stock catalogue", "Insured delivery", "Certificates on request", "Made to order"];
@@ -132,30 +126,35 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Collections */}
+        {/* Shop by category: a row of square tiles, each a video loop or a drawing of the piece */}
         <section id="collections" className="scroll-mt-20 py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
-            <SectionHead eyebrow="Collections" title="Designs for every counter" text="From everyday diamond studs to bridal statement pieces. Approved buyers see each design with its live stock and specifications." center />
-            <div className="mt-14 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-              {COLLECTIONS.map((c, i) => (
-                <div key={c.name} data-reveal="zoom" style={d((i % 3) * 120)}>
-                  <Link href="/register" data-tilt className="tilt group relative block h-full overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-30px_rgba(58,20,38,0.35)] hover:shadow-[0_34px_70px_-30px_rgba(58,20,38,0.55)]">
-                    <span className="glare" aria-hidden />
-                    <div className={`relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br ${c.tile}`}>
-                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.9),transparent_60%)]" aria-hidden />
-                      <Jewel kind={c.kind} metal={c.metal} className="zoom-art relative w-[78%]" />
-                    </div>
-                    <div className="p-4 sm:p-6">
-                      <h3 className="font-display text-2xl font-medium sm:text-3xl">{c.name}</h3>
-                      <p className="mt-1 text-sm font-light text-mauve sm:text-base">{c.text}</p>
-                      <span className="card-more mt-3 inline-flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-rose-deep">
-                        View stock <ArrowRight className="size-3.5" aria-hidden />
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-              ))}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHead eyebrow="Collections" title="Shop by category" text="From everyday diamond studs to bridal statement pieces. Approved buyers see each design with its live stock and specifications." />
+              <Link href="/register" data-reveal="fade" className="group inline-flex min-h-11 items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-rose-deep hover:text-noir">
+                See full catalogue <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
+              </Link>
             </div>
+            <ul className="cat-row -mx-5 mt-12 grid scroll-px-5 snap-x snap-mandatory auto-cols-[44%] grid-flow-col gap-4 overflow-x-auto px-5 pb-4 sm:auto-cols-[30%] sm:gap-5 lg:mx-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-6 lg:overflow-visible lg:px-0">
+              {CATEGORIES.map((c, i) => (
+                <li key={c.name} data-reveal="zoom" style={d(i * 90)} className="snap-start">
+                  <Link href="/register" className="group block">
+                    <div className="cat-tile relative aspect-square overflow-hidden rounded-2xl bg-black">
+                      {c.video ? (
+                        <LoopVideo src={c.video} poster={c.poster} className="zoom-media size-full object-cover" />
+                      ) : (
+                        <div className="zoom-media flex size-full items-center justify-center bg-[radial-gradient(circle_at_50%_45%,#2b2026,#000_70%)]">
+                          <Jewel kind={c.kind} metal={c.metal} className="w-[82%]" />
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-4 font-display text-xl font-medium sm:text-2xl">
+                      <span className="cat-label">{c.name}</span>
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

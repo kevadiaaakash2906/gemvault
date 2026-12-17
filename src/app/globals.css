@@ -243,12 +243,15 @@ html[data-scrolled] .site-logo { height: 2.25rem; }
   transition: opacity 300ms ease;
 }
 .tilt:hover .glare { opacity: 1; }
-.zoom-art { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease; }
-.group:hover .zoom-art, .group:focus-visible .zoom-art { transform: scale(1.14) rotate(-3deg); filter: drop-shadow(0 18px 24px rgb(154 90 71 / 0.35)); }
-.card-more { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 400ms ease; }
-.group:hover .card-more, .group:focus-visible .card-more { opacity: 1; transform: none; }
-@media (hover: none) { .card-more { opacity: 1; transform: none; } }
-
+/* "Shop by category" tiles: the picture zooms gently and the name is underlined on hover. */
+.cat-row { scrollbar-width: none; }
+.cat-row::-webkit-scrollbar { display: none; }
+.cat-tile { outline: 1px solid transparent; outline-offset: 3px; transition: outline-color 400ms ease, box-shadow 400ms ease; }
+.group:hover .cat-tile, .group:focus-visible .cat-tile { outline-color: var(--color-rose); box-shadow: 0 24px 50px -26px rgb(58 20 38 / 0.6); }
+.zoom-media { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.group:hover .zoom-media, .group:focus-visible .zoom-media { transform: scale(1.08); }
+.cat-label { background: linear-gradient(var(--color-rose), var(--color-rose)) left bottom / 0 1px no-repeat; transition: background-size 450ms ease, color 300ms ease; padding-bottom: 2px; }
+.group:hover .cat-label, .group:focus-visible .cat-label { background-size: 100% 1px; color: var(--color-rose-deep); }
 /* Soft light that follows the pointer (position set by the page script). */
 .spotlight { pointer-events: none; position: absolute; inset: 0; background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 35%), rgb(240 207 194 / 0.16), transparent 60%); }
 
@@ -292,5 +295,4 @@ html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: sc
   .marquee [aria-hidden="true"] { display: none; }
   .marquee-wrap { mask-image: none; }
   .tilt, [data-parallax] { transform: none; }
-  .card-more { opacity: 1; transform: none; }
 }
