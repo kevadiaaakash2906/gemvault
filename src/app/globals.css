@@ -50,3 +50,139 @@ body { font-family: var(--font-sans); min-height: 100dvh; }
   .check-draw { stroke-dashoffset: 0; }
   .countup-pending { visibility: visible; }
 }
+
+/* ---------- Public home page motion ----------
+   Everything here is decoration on top of content that is already visible.
+   Scroll reveals only hide things once the page script has switched them on (html[data-motion="on"]),
+   and the script never does that for people who ask for reduced motion. */
+
+:root { interpolate-size: allow-keywords; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+@keyframes gold-shimmer { to { background-position: -200% 50%; } }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes glint { 0%, 55% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(330px); } }
+@keyframes shine-sweep { 0% { opacity: 0; left: -60%; } 25% { opacity: 1; } 100% { opacity: 0; left: 130%; } }
+@keyframes shape-pop { from { opacity: 0; transform: scale(0.85) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.rise { animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+
+/* Gold text with a slow band of light moving through it. */
+.gold-text {
+  background: linear-gradient(100deg, #e4d3a3 0%, #e4d3a3 35%, #fff6da 45%, #c9a24f 55%, #e4d3a3 65%, #e4d3a3 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gold-shimmer 7s linear infinite;
+}
+
+.sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: twinkle var(--t, 3.2s) ease-in-out var(--d, 0s) infinite; }
+.spin-slow { animation: spin 90s linear infinite; }
+.float { animation: float 6s ease-in-out infinite; }
+.glint { transform-box: view-box; animation: glint 5s ease-in-out 1.2s infinite; }
+.shape-pop { animation: shape-pop 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Soft gold light that follows the pointer (position set by the page script). */
+.spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at var(--mx, 75%) var(--my, 35%), rgb(228 211 163 / 0.13), transparent 60%);
+}
+
+/* A band of light that sweeps across buttons and cards on hover. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transform: skewX(-20deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.shine:hover::after, .shine:focus-visible::after { animation: shine-sweep 900ms ease-out; }
+
+/* Cards that lean towards the pointer, with a glare spot (angles set by the page script). */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease;
+}
+.tilt:hover { transition-duration: 120ms, 300ms, 300ms; }
+.glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.6), transparent 55%);
+  mix-blend-mode: soft-light;
+  transition: opacity 300ms ease;
+}
+.tilt:hover .glare { opacity: 1; }
+
+/* Header tightens once the page has scrolled. */
+.site-header { transition: background-color 300ms ease, box-shadow 300ms ease; }
+.site-logo { transition: height 300ms ease; }
+html[data-scrolled] .site-header { background-color: rgb(11 37 28 / 0.94); box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.55); }
+html[data-scrolled] .site-logo { height: 2.25rem; }
+
+/* Thin gold reading-progress bar, in browsers that support scroll-linked animation. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--color-gold-deep), var(--color-gold-soft), var(--color-gold));
+    animation: bar-grow auto linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Endless strip of trust points. */
+.marquee-wrap { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee { display: flex; width: max-content; animation: marquee 36s linear infinite; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+
+/* Scroll reveals. */
+html[data-motion="on"] [data-reveal] {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+html[data-motion="on"] [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* The craft diamond draws itself when it comes into view. */
+html[data-motion="on"] .gem-draw :is(polygon, line) { stroke-dasharray: 600; stroke-dashoffset: 600; }
+html[data-motion="on"] .is-visible .gem-draw :is(polygon, line) { animation: draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards; }
+
+/* The line joining the four buying steps grows across. */
+.step-line { transform-origin: left; transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 300ms; }
+html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: scaleX(0); }
+
+/* FAQ answers slide open (browsers without support simply open them at once). */
+.faq details::details-content { height: 0; overflow: clip; transition: height 350ms ease, content-visibility 350ms allow-discrete; }
+.faq details[open]::details-content { height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkle { opacity: 0.6; }
+  .gold-text { background-position: 0 50%; }
+  .marquee { flex-wrap: wrap; justify-content: center; width: auto; }
+  .marquee [aria-hidden="true"] { display: none; }
+  .marquee-wrap { mask-image: none; }
+  .tilt { transform: none; }
+}
