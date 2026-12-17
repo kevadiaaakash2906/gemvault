@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/auth";
 import { logout } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-browser";
+import { LUX } from "@/lib/lux-theme";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue" };
@@ -15,10 +16,10 @@ type Payload = { label: string; show_prices: boolean; items: Raw[] } | null;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-ivory">
-      <header className="flex items-center justify-between bg-forest px-5 py-4 print:hidden">
-        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-14 w-auto" />
-        <form action={logout}><button type="submit" className="min-h-11 rounded-md px-3 text-sm font-medium text-gold-soft hover:bg-white/10">Sign out</button></form>
+    <div className={`${LUX} min-h-dvh bg-pearl`}>
+      <header className="lux-bar flex items-center justify-between px-5 py-4 print:hidden">
+        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-12 w-auto sm:h-14" />
+        <form action={logout}><button type="submit" className="min-h-11 rounded-full px-4 text-[0.72rem] font-medium uppercase tracking-[0.2em] text-rose-soft hover:bg-white/10 hover:text-white">Sign out</button></form>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">{children}</main>
     </div>
@@ -36,7 +37,7 @@ export default async function PortalPage() {
     return (
       <Shell>
         <div className="mx-auto max-w-md space-y-2 py-16 text-center">
-          <h1 className="font-display text-3xl text-forest">Waiting for approval</h1>
+          <h1 className="font-display text-4xl font-light text-forest">Waiting for approval</h1>
           <p className="text-ink-soft">Your account ({session.email}) has been created. We review every request, and you will see our catalogue here as soon as you are approved. Please check back later.</p>
         </div>
       </Shell>
@@ -61,8 +62,9 @@ export default async function PortalPage() {
   return (
     <Shell>
       <div className="text-center sm:text-left print:hidden">
-        <h1 className="font-display text-3xl text-forest">Available now</h1>
-        <p className="text-ink-soft">{items.length} designs in stock. Stock changes daily, so please confirm availability with us before ordering.</p>
+        <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-deep">Buyer catalogue</p>
+        <h1 className="mt-2 font-display text-4xl font-light text-forest sm:text-5xl">Available <em className="rose-text-dark">now</em></h1>
+        <p className="mt-2 font-light text-ink-soft">{items.length} designs in stock. Stock changes daily, so please confirm availability with us before ordering.</p>
       </div>
       <InventoryBrowser items={items} />
     </Shell>

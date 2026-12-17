@@ -70,6 +70,27 @@ body { font-family: var(--font-sans); min-height: 100dvh; }
   --color-mauve: #75606a;
 }
 
+/* Buyer-facing pages (see src/lib/lux-theme.ts): the app's own colour names are mapped to the jewellery palette,
+   so shared pieces such as buttons, inputs and the catalogue grid follow it on these pages only. */
+.lux {
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+  --color-forest: #140e12;
+  --color-forest-deep: #3a1426;
+  --color-gold: #c4846f;
+  --color-gold-deep: #9a5a47;
+  --color-gold-soft: #f0cfc2;
+  --color-ivory: #fffbf8;
+  --color-parchment: #f9ece7;
+  --color-charcoal: #140e12;
+  --color-ink-soft: #75606a;
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
+  color: var(--color-charcoal);
+}
+/* Header bars on the buyer pages. */
+.lux-bar { background: radial-gradient(60% 180% at 80% 0%, rgb(214 150 128 / 0.35), transparent 70%), linear-gradient(100deg, #140e12, #24121b 55%, #3a1426); }
+
 :root { interpolate-size: allow-keywords; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
