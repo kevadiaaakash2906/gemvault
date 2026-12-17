@@ -23,22 +23,21 @@ export function AdornetForm({ initial, buyers, types }: { initial: AdornetValues
   const latest = useRef(0);
 
   // Typing a memo number that exists fills in its buyer (and the date, if empty).
-  const memoField = register("memo_no", {
-    onChange: (e) => {
-      const v = String(e.target.value);
-      clearTimeout(timer.current);
-      const mine = ++latest.current;
-      setMemoBuyer(null);
-      if (!/^[A-Za-z0-9._-]{1,20}$/.test(v.trim())) return;
-      timer.current = setTimeout(async () => {
-        const r = await lookupMemo({ memo_no: v, order_id: initial.id || undefined });
-        if (mine !== latest.current || "error" in r || !r.found) return;
-        setMemoBuyer(r.buyer);
-        setValue("sold_to", r.buyer, { shouldDirty: true });
-        if (!getValues("date_sold") && r.date) setValue("date_sold", r.date, { shouldDirty: true });
-      }, 350);
-    },
-  });
+  // Called from the input's own onChange (not register's option) so refs are only touched in event handlers.
+  const memoField = register("memo_no");
+  const onMemoChange = (v: string) => {
+    clearTimeout(timer.current);
+    const mine = ++latest.current;
+    setMemoBuyer(null);
+    if (!/^[A-Za-z0-9._-]{1,20}$/.test(v.trim())) return;
+    timer.current = setTimeout(async () => {
+      const r = await lookupMemo({ memo_no: v, order_id: initial.id || undefined });
+      if (mine !== latest.current || "error" in r || !r.found) return;
+      setMemoBuyer(r.buyer);
+      setValue("sold_to", r.buyer, { shouldDirty: true });
+      if (!getValues("date_sold") && r.date) setValue("date_sold", r.date, { shouldDirty: true });
+    }, 350);
+  };
 
   const onSubmit = (values: AdornetValues) =>
     start(async () => {
@@ -71,7 +70,7 @@ export function AdornetForm({ initial, buyers, types }: { initial: AdornetValues
         <legend className="px-2 font-display text-xl text-forest">Sale</legend>
         <p className="text-sm text-ink-soft">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer is filled in. Pieces with the same memo number share one bill and one set of payments, even across the other tabs.</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} />
+          <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />
           <Field id="sold_to" label="Sold To" list="buyers" error={errors.sold_to?.message} readOnly={!!memoBuyer}
             hint={memoBuyer ? `Memo belongs to ${memoBuyer}. For a different buyer, use a different memo number.` : undefined} {...register("sold_to")} />
           <Field id="sale_price" label="Sale Price (US$)" inputMode="decimal" error={errors.sale_price?.message} {...register("sale_price")} />
