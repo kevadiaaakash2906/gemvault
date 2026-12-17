@@ -51,49 +51,84 @@ body { font-family: var(--font-sans); min-height: 100dvh; }
   .countup-pending { visibility: visible; }
 }
 
-/* ---------- Public home page motion ----------
+/* ---------- Public home page ----------
+   The home page has its own jewellery palette (noir, rose gold, blush, champagne) on top of the app's colours.
    Everything here is decoration on top of content that is already visible.
    Scroll reveals only hide things once the page script has switched them on (html[data-motion="on"]),
    and the script never does that for people who ask for reduced motion. */
 
+@theme {
+  --color-noir: #140e12;
+  --color-noir-soft: #21171d;
+  --color-wine: #3a1426;
+  --color-rose: #c4846f;
+  --color-rose-deep: #9a5a47;
+  --color-rose-soft: #f0cfc2;
+  --color-blush: #f9ece7;
+  --color-champagne: #f7f0e6;
+  --color-pearl: #fffbf8;
+  --color-mauve: #75606a;
+}
+
 :root { interpolate-size: allow-keywords; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
-@keyframes gold-shimmer { to { background-position: -200% 50%; } }
+@keyframes shimmer { to { background-position: -200% 50%; } }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
 @keyframes spin { to { rotate: 360deg; } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-@keyframes glint { 0%, 55% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(330px); } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(-2deg); } }
+@keyframes facet-flash { 0%, 100% { opacity: 1; } 45% { opacity: 1; } 55% { opacity: 0.45; } 65% { opacity: 1; } }
 @keyframes shine-sweep { 0% { opacity: 0; left: -60%; } 25% { opacity: 1; } 100% { opacity: 0; left: 130%; } }
-@keyframes shape-pop { from { opacity: 0; transform: scale(0.85) rotate(-8deg); } to { opacity: 1; transform: none; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes shape-pop { from { opacity: 0; transform: scale(0.7) rotate(-12deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes halo { 0%, 100% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes dot-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
+@keyframes trail { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + 34px)) scale(0.2) rotate(140deg); } }
+@keyframes hero-out { to { opacity: 0; transform: translateY(-70px) scale(0.94); filter: blur(6px); } }
 
 .rise { animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.spin-slow { animation: spin 80s linear infinite; }
+.float { animation: float 7s ease-in-out infinite; }
+.shape-pop { animation: shape-pop 650ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: twinkle var(--t, 3.2s) ease-in-out var(--d, 0s) infinite; }
+.facet { animation: facet-flash 3.6s ease-in-out var(--fd, 0s) infinite; }
 
-/* Gold text with a slow band of light moving through it. */
-.gold-text {
-  background: linear-gradient(100deg, #e4d3a3 0%, #e4d3a3 35%, #fff6da 45%, #c9a24f 55%, #e4d3a3 65%, #e4d3a3 100%);
+/* Rose-gold text with a slow band of light moving through it. */
+.rose-text {
+  background: linear-gradient(100deg, #f0cfc2 0%, #f0cfc2 30%, #fff4ee 42%, #e0a48c 55%, #f0cfc2 68%, #f0cfc2 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gold-shimmer 7s linear infinite;
+  animation: shimmer 6s linear infinite;
+}
+.rose-text-dark {
+  background: linear-gradient(100deg, #9a5a47 0%, #9a5a47 30%, #e0a48c 45%, #7a3f30 58%, #9a5a47 70%, #9a5a47 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
 }
 
-.sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: twinkle var(--t, 3.2s) ease-in-out var(--d, 0s) infinite; }
-.spin-slow { animation: spin 90s linear infinite; }
-.float { animation: float 6s ease-in-out infinite; }
-.glint { transform-box: view-box; animation: glint 5s ease-in-out 1.2s infinite; }
-.shape-pop { animation: shape-pop 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-/* Soft gold light that follows the pointer (position set by the page script). */
-.spotlight {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(520px circle at var(--mx, 75%) var(--my, 35%), rgb(228 211 163 / 0.13), transparent 60%);
+/* Rounded, letter-spaced buttons. */
+.btn-lux {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0 1.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, transform 300ms ease, box-shadow 300ms ease;
 }
+.btn-lux:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.45); }
 
 /* A band of light that sweeps across buttons and cards on hover. */
 .shine { position: relative; overflow: hidden; isolation: isolate; }
@@ -104,7 +139,7 @@ body { font-family: var(--font-sans); min-height: 100dvh; }
   bottom: -50%;
   left: -60%;
   width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
   transform: skewX(-20deg);
   opacity: 0;
   pointer-events: none;
@@ -112,31 +147,43 @@ body { font-family: var(--font-sans); min-height: 100dvh; }
 }
 .shine:hover::after, .shine:focus-visible::after { animation: shine-sweep 900ms ease-out; }
 
-/* Cards that lean towards the pointer, with a glare spot (angles set by the page script). */
-.tilt {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease;
-}
-.tilt:hover { transition-duration: 120ms, 300ms, 300ms; }
-.glare {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.6), transparent 55%);
-  mix-blend-mode: soft-light;
-  transition: opacity 300ms ease;
-}
-.tilt:hover .glare { opacity: 1; }
+/* ----- Hero slideshow ----- */
+.hero-bg-rose { background: radial-gradient(55% 65% at 72% 42%, rgb(214 150 128 / 0.55), transparent 70%), radial-gradient(40% 50% at 12% 90%, rgb(176 110 140 / 0.35), transparent 70%), linear-gradient(160deg, #22131b, #120b10 60%, #24121a); }
+.hero-bg-wine { background: radial-gradient(55% 65% at 72% 42%, rgb(240 196 140 / 0.42), transparent 70%), radial-gradient(45% 55% at 10% 15%, rgb(150 40 80 / 0.45), transparent 70%), linear-gradient(160deg, #3a1024, #1a0710 65%, #2b0c1a); }
+.hero-bg-night { background: radial-gradient(55% 65% at 72% 42%, rgb(150 190 240 / 0.4), transparent 70%), radial-gradient(40% 50% at 15% 85%, rgb(120 90 170 / 0.35), transparent 70%), linear-gradient(160deg, #0f1a2c, #070c16 65%, #121a30); }
 
-/* Header tightens once the page has scrolled. */
-.site-header { transition: background-color 300ms ease, box-shadow 300ms ease; }
-.site-logo { transition: height 300ms ease; }
-html[data-scrolled] .site-header { background-color: rgb(11 37 28 / 0.94); box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.55); }
+.halo { background: radial-gradient(circle, rgb(255 255 255 / 0.22), transparent 62%); animation: halo 5s ease-in-out infinite; }
+
+.slide { opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
+.slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.2s ease, visibility 0s; z-index: 1; }
+.slide-art { transform: scale(1.18) rotate(-4deg); filter: blur(4px); transition: transform 7s cubic-bezier(0.22, 1, 0.36, 1), filter 1.2s ease; }
+.slide.is-active .slide-art { transform: none; filter: none; }
+.slide-text > * { opacity: 0; transform: translateY(26px); filter: blur(8px); transition: opacity 500ms ease, transform 500ms ease, filter 500ms ease; }
+.slide.is-active .slide-text > * { opacity: 1; transform: none; filter: none; transition: opacity 1s ease var(--d, 0ms), transform 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), filter 1s ease var(--d, 0ms); }
+
+.dot.is-active .dot-fill { animation: dot-fill 6.5s linear forwards; }
+.dot:not(.is-active) .dot-fill { transform: scaleX(0); }
+.hero:is(:hover, :focus-within, [data-paused]) .dot-fill { animation-play-state: paused; }
+.scroll-cue-dot { animation: scroll-cue 2.2s ease-in-out infinite; }
+
+/* The hero content drifts up, shrinks and fades as it scrolls away. */
+@supports (animation-timeline: view()) {
+  .hero-fade { animation: hero-out linear both; animation-timeline: view(); animation-range: exit 5% exit 90%; }
+}
+
+/* Small sparkles that follow the pointer. */
+.trail-star { position: fixed; z-index: 70; pointer-events: none; width: var(--s, 10px); height: var(--s, 10px); animation: trail 900ms ease-out forwards; filter: drop-shadow(0 0 4px currentColor); }
+
+/* ----- Header ----- */
+.site-header { transition: background-color 400ms ease, box-shadow 400ms ease, padding 400ms ease, backdrop-filter 400ms ease; }
+.site-logo { transition: height 400ms ease; }
+html[data-scrolled] .site-header { background-color: rgb(20 14 18 / 0.95); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.6); }
 html[data-scrolled] .site-logo { height: 2.25rem; }
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.35rem; height: 1px; background: var(--color-rose-soft); transform: scaleX(0); transform-origin: center; transition: transform 350ms ease; }
+.nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); }
 
-/* Thin gold reading-progress bar, in browsers that support scroll-linked animation. */
+/* Rose reading-progress bar, in browsers that support scroll-linked animation. */
 .scroll-progress { display: none; }
 @supports (animation-timeline: scroll()) {
   .scroll-progress {
@@ -146,43 +193,83 @@ html[data-scrolled] .site-logo { height: 2.25rem; }
     z-index: 60;
     height: 2px;
     transform-origin: left;
-    background: linear-gradient(90deg, var(--color-gold-deep), var(--color-gold-soft), var(--color-gold));
+    background: linear-gradient(90deg, var(--color-rose-deep), var(--color-rose-soft), var(--color-rose));
     animation: bar-grow auto linear both;
     animation-timeline: scroll(root);
   }
 }
 
-/* Endless strip of trust points. */
-.marquee-wrap { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee { display: flex; width: max-content; animation: marquee 36s linear infinite; }
+/* ----- Moving word strips ----- */
+.marquee-wrap { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee-rev { animation-direction: reverse; animation-duration: 48s; }
 .marquee-wrap:hover .marquee { animation-play-state: paused; }
 
-/* Scroll reveals. */
+/* ----- Cards ----- */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease;
+}
+.tilt:hover { transition-duration: 120ms, 400ms; }
+.glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.7), transparent 55%);
+  mix-blend-mode: soft-light;
+  transition: opacity 300ms ease;
+}
+.tilt:hover .glare { opacity: 1; }
+.zoom-art { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease; }
+.group:hover .zoom-art, .group:focus-visible .zoom-art { transform: scale(1.14) rotate(-3deg); filter: drop-shadow(0 18px 24px rgb(154 90 71 / 0.35)); }
+.card-more { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 400ms ease; }
+.group:hover .card-more, .group:focus-visible .card-more { opacity: 1; transform: none; }
+@media (hover: none) { .card-more { opacity: 1; transform: none; } }
+
+/* Soft light that follows the pointer (position set by the page script). */
+.spotlight { pointer-events: none; position: absolute; inset: 0; background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 35%), rgb(240 207 194 / 0.16), transparent 60%); }
+
+/* Pieces that drift at their own speed as the page scrolls (offset set by the page script). */
+[data-parallax] { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+
+/* ----- Scroll reveals: fade, zoom, slide and blur, in and out again ----- */
 html[data-motion="on"] [data-reveal] {
   opacity: 0;
-  transform: translateY(1.5rem);
-  transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(2rem);
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease;
   transition-delay: var(--d, 0ms);
 }
-html[data-motion="on"] [data-reveal].is-visible { opacity: 1; transform: none; }
+html[data-motion="on"] [data-reveal="zoom"] { transform: scale(0.86); }
+html[data-motion="on"] [data-reveal="zoom-out"] { transform: scale(1.12); filter: blur(6px); }
+html[data-motion="on"] [data-reveal="left"] { transform: translateX(-3.5rem); }
+html[data-motion="on"] [data-reveal="right"] { transform: translateX(3.5rem); }
+html[data-motion="on"] [data-reveal="blur"] { transform: scale(1.03); filter: blur(12px); }
+html[data-motion="on"] [data-reveal="fade"] { transform: none; }
+html[data-motion="on"] [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
 
-/* The craft diamond draws itself when it comes into view. */
-html[data-motion="on"] .gem-draw :is(polygon, line) { stroke-dasharray: 600; stroke-dashoffset: 600; }
-html[data-motion="on"] .is-visible .gem-draw :is(polygon, line) { animation: draw 2.6s cubic-bezier(0.65, 0, 0.35, 1) 200ms forwards; }
+/* Headings whose words rise one after another. */
+html[data-motion="on"] [data-reveal] .w { display: inline-block; opacity: 0; transform: translateY(0.7em) rotate(3deg); transition: opacity 700ms ease, transform 900ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--i) * 70ms + 120ms); }
+html[data-motion="on"] [data-reveal].is-visible .w { opacity: 1; transform: none; }
 
 /* The line joining the four buying steps grows across. */
 .step-line { transform-origin: left; transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 300ms; }
 html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: scaleX(0); }
 
 /* FAQ answers slide open (browsers without support simply open them at once). */
-.faq details::details-content { height: 0; overflow: clip; transition: height 350ms ease, content-visibility 350ms allow-discrete; }
+.faq details::details-content { height: 0; overflow: clip; transition: height 400ms ease, content-visibility 400ms allow-discrete; }
 .faq details[open]::details-content { height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .sparkle { opacity: 0.6; }
-  .gold-text { background-position: 0 50%; }
+  .rose-text, .rose-text-dark { background-position: 0 50%; }
+  .slide, .slide.is-active { transition: none; }
+  .slide-art, .slide-text > * { transform: none; filter: none; opacity: 1; }
+  .slide:not(.is-active) .slide-text > * { opacity: 0; }
   .marquee { flex-wrap: wrap; justify-content: center; width: auto; }
   .marquee [aria-hidden="true"] { display: none; }
   .marquee-wrap { mask-image: none; }
-  .tilt { transform: none; }
+  .tilt, [data-parallax] { transform: none; }
+  .card-more { opacity: 1; transform: none; }
 }
