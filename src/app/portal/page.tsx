@@ -4,7 +4,13 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BuyerCatalogue } from "@/components/buyer-catalogue";
 import { buildCatalogueItems, loadGallery, type CataloguePayload } from "@/lib/catalogue-load";
-import { PortalHeading, PortalShell } from "./portal-shell";
+import { PortalShell } from "./portal-shell";
+
+/** The name to greet a buyer by: their company as they gave it at sign-up, else the start of their email. */
+function greetName(fullName: string | null, email: string): string {
+  const n = (fullName ?? "").replace(/^Buyer:\s*/i, "").trim();
+  return n || email.split("@")[0];
+}
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue" };
@@ -31,9 +37,8 @@ export default async function PortalPage() {
   return (
     <PortalShell active="/portal">
       <div className="print:hidden">
-        <PortalHeading eyebrow="Buyer catalogue" title="Available" accent="now">
-          <p>{items.filter((i) => i.count > 0).length} designs in stock. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add designs to your list, then send it to ask about them or to request a hold or memo.</p>
-        </PortalHeading>
+        <h1 className="font-display text-3xl font-light text-forest sm:text-4xl">Welcome, <em className="rose-text-dark">{greetName(session.fullName, session.email)}</em></h1>
+        <p className="mt-1 text-sm text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock today. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add one to your list.</p>
       </div>
       <BuyerCatalogue items={items} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
     </PortalShell>
