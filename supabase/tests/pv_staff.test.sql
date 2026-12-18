@@ -2,7 +2,7 @@
 begin;
 select t.admin();
 truncate public.order_holds, public.trade_holds, public.returns, public.payments, public.order_costs, public.trade_costs, public.orders, public.trades,
-  public.expenses, public.memos, public.buyers, public.money_transfers;
+  public.expenses, public.memos, public.buyers, public.buyer_accounts, public.money_transfers;
 update public.business_settings set gold_rate = 17000, usd_rate = 94;
 update auth.users set encrypted_password = extensions.crypt('owner-pw', extensions.gen_salt('bf')) where id = '00000000-0000-0000-0000-000000000001';
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-000000000006', 'pv@x.com');

@@ -2,16 +2,22 @@
 
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { ChevronLeft, ChevronRight, Gem, X } from "lucide-react";
-import { matchText } from "@/lib/order-search";
+import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
+import { NEW_DAYS, filterCatalogue, isNew, parseBound } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 
-export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: number | null };
-const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
+export type MediaItem = { kind: "photo" | "video"; url: string; thumb?: string | null };
+export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: number | null; media?: MediaItem[] };
+/** Lets buyers tick designs onto their enquiry list. Left out on the staff inventory and share links. */
+export type ListControl = { has: (key: string) => boolean; toggle: (item: CatalogueItem) => void };
+
+const box = "mt-1 min-h-11 rounded-md border border-gold-soft bg-white px-3";
+const input = `${box} w-full`;
 const stockText = (n: number) => (n === 1 ? "Last piece" : `${n} in stock`);
 const NBSP = "\u00A0";
+type Sort = "name" | "stock" | "new";
 
 function Photo({ item, className }: { item: CatalogueItem; className: string }) {
   return item.imageUrl
@@ -35,88 +41,232 @@ function detailRows(i: CatalogueItem): [string, string][] {
   return rows;
 }
 
-export function InventoryBrowser({ items }: { items: CatalogueItem[] }) {
+/** A photo you can zoom: hover (or tap) to magnify where the pointer is. */
+function ZoomPhoto({ src, alt }: { src: string; alt: string }) {
+  const [origin, setOrigin] = useState<string | null>(null);
+  const at = (e: React.MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+  };
+  return (
+    <div
+      className={clsx("size-full overflow-hidden", origin ? "cursor-zoom-out" : "cursor-zoom-in")}
+      onMouseMove={(e) => { if (origin) setOrigin(at(e)); }}
+      onMouseEnter={(e) => { if (window.matchMedia("(hover: hover)").matches) setOrigin(at(e)); }}
+      onMouseLeave={() => setOrigin(null)}
+      onClick={(e) => setOrigin(origin ? null : at(e))}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} draggable={false} style={origin ? { transformOrigin: origin, transform: "scale(2.2)" } : undefined}
+        className="size-full object-cover transition-transform duration-200" />
+    </div>
+  );
+}
+
+function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number; onIndex: (i: number) => void }) {
+  const media = item.media?.length ? item.media : item.imageUrl ? [{ kind: "photo" as const, url: item.imageUrl }] : [];
+  const cur = media[Math.min(index, media.length - 1)];
+  return (
+    <div className="flex flex-col bg-parchment">
+      <div className="relative aspect-square w-full md:aspect-auto md:min-h-[28rem] md:flex-1">
+        <div className="absolute inset-0">
+          {!cur ? <Photo item={item} className="size-full object-cover" />
+            : cur.kind === "video"
+              ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
+              : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
+        </div>
+      </div>
+      {media.length > 1 && (
+        <ul className="flex gap-2 overflow-x-auto p-2" aria-label="Photos and videos">
+          {media.map((m, n) => (
+            <li key={m.url} className="shrink-0">
+              <button type="button" onClick={() => onIndex(n)} aria-label={`${m.kind === "video" ? "Video" : "Photo"} ${n + 1} of ${media.length}`} aria-current={n === index}
+                className={clsx("relative grid size-16 place-items-center overflow-hidden rounded-md border-2 bg-white", n === index ? "border-forest" : "border-transparent opacity-80 hover:opacity-100")}>
+                {m.kind === "photo" || m.thumb
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={m.thumb ?? m.url} alt="" className="size-full object-cover" />
+                  : <span className="size-full bg-noir" />}
+                {m.kind === "video" && <Play className="absolute size-6 fill-white text-white drop-shadow" aria-hidden />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem[]; list?: ListControl }) {
   const [q, setQ] = useState("");
   const [type, setType] = useState("");
   const [shape, setShape] = useState("");
-  const [sort, setSort] = useState<"name" | "stock">("name");
+  const [ctFrom, setCtFrom] = useState("");
+  const [ctTo, setCtTo] = useState("");
+  const [priceFrom, setPriceFrom] = useState("");
+  const [priceTo, setPriceTo] = useState("");
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [sort, setSort] = useState<Sort>("name");
   const [open, setOpen] = useState<string | null>(null);
+  const [mediaIdx, setMediaIdx] = useState(0);
+  const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
 
   const types = useMemo(() => [...new Set(items.map((i) => i.type).filter((t): t is string => !!t))].sort(), [items]);
   const shapes = useMemo(() => [...new Set(items.flatMap((i) => i.shapes))].sort(), [items]);
-  const list = useMemo(() => {
-    const f = items.filter((i) => (!type || i.type === type) && (!shape || i.shapes.includes(shape)) && matchText([i.title, i.type, ...i.shapes], q));
-    return sort === "stock" ? [...f].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title)) : f;
-  }, [items, q, type, shape, sort]);
   const anyPrice = items.some((i) => i.price != null);
+  const anyNew = items.some((i) => isNew(i.added));
+  const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
+  const filtered = useMemo(() => {
+    const f = filterCatalogue(items, {
+      q, type, shape, ctMin: parseBound(ctFrom), ctMax: parseBound(ctTo),
+      priceMin: parseBound(priceFrom), priceMax: parseBound(priceTo), newDays: onlyNew ? NEW_DAYS : null,
+    });
+    if (sort === "stock") return [...f].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+    if (sort === "new") return [...f].sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
+    return f;
+  }, [items, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort]);
+  const filtering = !!(q || type || shape || ctFrom || ctTo || priceFrom || priceTo || onlyNew);
+  const clear = () => { setQ(""); setType(""); setShape(""); setCtFrom(""); setCtTo(""); setPriceFrom(""); setPriceTo(""); setOnlyNew(false); };
 
-  const idx = open ? list.findIndex((i) => i.key === open) : -1;
-  const cur = idx >= 0 ? list[idx] : null;
-  const step = (d: number) => { if (list.length > 0 && idx >= 0) setOpen(list[(idx + d + list.length) % list.length].key); };
+  const idx = open ? filtered.findIndex((i) => i.key === open) : -1;
+  const cur = idx >= 0 ? filtered[idx] : null;
+  const step = (d: number) => { if (filtered.length > 0 && idx >= 0) show(filtered[(idx + d + filtered.length) % filtered.length].key); };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setOpen(null); return; }
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (!d || list.length === 0) return;
-      const i = list.findIndex((x) => x.key === open);
-      if (i >= 0) setOpen(list[(i + d + list.length) % list.length].key);
+      if (!d || filtered.length === 0) return;
+      const i = filtered.findIndex((x) => x.key === open);
+      if (i >= 0) { setOpen(filtered[(i + d + filtered.length) % filtered.length].key); setMediaIdx(0); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, list]);
+  }, [open, filtered]);
+
+  const listButton = (i: CatalogueItem, big = false) => {
+    if (!myList) return null;
+    const on = myList.has(i.key);
+    return (
+      <button type="button" onClick={() => myList.toggle(i)} aria-pressed={on}
+        aria-label={big ? undefined : on ? `Remove ${i.title} from my list` : `Add ${i.title} to my list`}
+        className={clsx(
+          "inline-flex items-center justify-center gap-1.5 rounded-full font-medium shadow-sm transition",
+          big ? "min-h-11 px-5 text-sm" : "size-10",
+          on ? "bg-forest text-ivory hover:bg-forest/90" : "border border-gold-soft bg-white/95 text-forest hover:bg-parchment",
+        )}>
+        {on ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+        {big && (on ? "On my list" : "Add to my list")}
+      </button>
+    );
+  };
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 print:hidden sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-          <input id="q" value={q} autoComplete="off" placeholder="Style, type or shape" onChange={(e) => setQ(e.target.value)} className={input} /></div>
-        <div><label htmlFor="type" className="block text-sm font-medium">Jewelry type</label>
-          <select id="type" value={type} onChange={(e) => setType(e.target.value)} className={input}><option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
-        <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
-          <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
-        <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
-          <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as "name" | "stock")} className={input}><option value="name">Style no.</option><option value="stock">Most in stock</option></select></div>
-        <div className="self-end"><PrintButton label="Print / PDF" /></div>
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-3 rounded-md border border-gold-soft bg-white p-4 print:hidden">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+          <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
+            <input id="q" value={q} autoComplete="off" placeholder="Style, type or shape" onChange={(e) => setQ(e.target.value)} className={input} /></div>
+          <div><label htmlFor="type" className="block text-sm font-medium">Jewelry type</label>
+            <select id="type" value={type} onChange={(e) => setType(e.target.value)} className={input}><option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
+          <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
+            <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
+            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={input}>
+              <option value="name">Style no.</option><option value="new">Newest first</option><option value="stock">Most in stock</option>
+            </select></div>
+          <div className="self-end"><PrintButton label="Print / PDF" /></div>
+        </div>
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+          {anyCt && (
+            <fieldset className="min-w-0">
+              <legend className="text-sm font-medium">Carat weight</legend>
+              <div className="flex items-center gap-2">
+                <input aria-label="Carat from" inputMode="decimal" placeholder="From" value={ctFrom} onChange={(e) => setCtFrom(e.target.value)} className={`${box} w-24`} />
+                <span className="mt-1 text-ink-soft">to</span>
+                <input aria-label="Carat to" inputMode="decimal" placeholder="To" value={ctTo} onChange={(e) => setCtTo(e.target.value)} className={`${box} w-24`} />
+              </div>
+            </fieldset>
+          )}
+          {anyPrice && (
+            <fieldset className="min-w-0">
+              <legend className="text-sm font-medium">Price (USD)</legend>
+              <div className="flex items-center gap-2">
+                <input aria-label="Price from" inputMode="decimal" placeholder="From" value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} className={`${box} w-28`} />
+                <span className="mt-1 text-ink-soft">to</span>
+                <input aria-label="Price to" inputMode="decimal" placeholder="To" value={priceTo} onChange={(e) => setPriceTo(e.target.value)} className={`${box} w-28`} />
+              </div>
+            </fieldset>
+          )}
+          {anyNew && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="size-5 accent-forest" />
+              New this week
+            </label>
+          )}
+          {filtering && <button type="button" onClick={clear} className="min-h-11 rounded-md px-3 text-sm font-medium text-forest underline-offset-4 hover:underline">Clear filters</button>}
+        </div>
       </form>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft print:hidden">{list.length === items.length ? `${items.length} designs` : `Showing ${list.length} of ${items.length} designs`}</p>
+      <p role="status" aria-live="polite" className="text-sm text-ink-soft print:hidden">{filtered.length === items.length ? `${items.length} designs` : `Showing ${filtered.length} of ${items.length} designs`}</p>
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4 print:grid-cols-3">
-        {list.map((i) => (
-          <li key={i.key} className="h-full break-inside-avoid">
-            <button type="button" onClick={() => setOpen(i.key)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className="relative aspect-square w-full shrink-0 overflow-hidden">
-                <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                <span className={clsx("absolute left-2 top-2 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm", i.count === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory")}>{stockText(i.count)}</span>
-              </div>
-              <div className="flex flex-1 flex-col gap-0.5 p-3 sm:p-4">
-                <p className="truncate font-display text-lg text-forest">{i.title}</p>
-                <p className="min-h-5 truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : NBSP)}</p>
-                <p className="min-h-4 text-xs text-gold-deep">{caratLabel(i) || NBSP}</p>
-                {anyPrice && <p className="mt-auto min-h-7 pt-1 font-semibold text-forest">{i.price != null ? usd.format(i.price) : NBSP}</p>}
-              </div>
-            </button>
+        {filtered.map((i) => {
+          const videos = i.media?.some((m) => m.kind === "video");
+          const extra = (i.media?.length ?? 0) > 1;
+          return (
+            <li key={i.key} className="relative h-full break-inside-avoid">
+              <button type="button" onClick={() => show(i.key)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                <div className="relative aspect-square w-full shrink-0 overflow-hidden">
+                  <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
+                    <span className={clsx("rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm", i.count === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory")}>{stockText(i.count)}</span>
+                    {isNew(i.added) && <span className="rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
+                  </span>
+                  {(videos || extra) && (
+                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
+                      {videos && <Play className="size-3 fill-white" aria-hidden />}
+                      {videos ? "Video" : `${i.media!.length} photos`}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col gap-0.5 p-3 sm:p-4">
+                  <p className="truncate font-display text-lg text-forest">{i.title}</p>
+                  <p className="min-h-5 truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : NBSP)}</p>
+                  <p className="min-h-4 text-xs text-gold-deep">{caratLabel(i) || NBSP}</p>
+                  {anyPrice && <p className="mt-auto min-h-7 pt-1 font-semibold text-forest">{i.price != null ? usd.format(i.price) : NBSP}</p>}
+                </div>
+              </button>
+              {myList && <span className="absolute right-2 top-2 print:hidden">{listButton(i)}</span>}
+            </li>
+          );
+        })}
+        {filtered.length === 0 && (
+          <li className="col-span-full rounded-md border border-gold-soft bg-white p-10 text-center text-ink-soft">
+            {items.length === 0 ? "Nothing in stock right now." : "No designs match."}
+            {filtering && items.length > 0 && <> <button type="button" onClick={clear} className="font-medium text-forest underline underline-offset-4">Clear filters</button></>}
           </li>
-        ))}
-        {list.length === 0 && <li className="col-span-full rounded-md border border-gold-soft bg-white p-10 text-center text-ink-soft">{items.length === 0 ? "Nothing in stock right now." : "No designs match."}</li>}
+        )}
       </ul>
 
       {cur && (
         <div className="fade-in fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 print:hidden" onClick={() => setOpen(null)}>
           <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto rounded-2xl bg-white shadow-2xl md:grid-cols-2">
             <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 shadow hover:bg-parchment"><X className="size-5" aria-hidden /></button>
-            <Photo item={cur} className="aspect-square w-full object-cover md:aspect-auto md:h-full md:min-h-[28rem]" />
+            <Gallery item={cur} index={mediaIdx} onIndex={setMediaIdx} />
             <div className="flex flex-col gap-5 p-6 sm:p-8">
               <div className="space-y-2 pr-10">
-                <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">{cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">
+                  {cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}
+                  {isNew(cur.added) && <span className="ml-2 rounded-full bg-gold-deep px-2 py-0.5 text-white">New</span>}
+                </p>
                 <h2 className="font-display text-3xl text-forest">{cur.title}</h2>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className={clsx("rounded-full px-3 py-1 text-sm font-semibold", cur.count === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory")}>{stockText(cur.count)}</span>
                   {cur.price != null && <span className="font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></span>}
                 </p>
               </div>
+              {myList && <div>{listButton(cur, true)}</div>}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gold-soft pt-4 text-sm">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}
                 <div><dt className="text-ink-soft">Available</dt><dd className="font-medium">{cur.count} {cur.count === 1 ? "piece" : "pieces"}</dd></div>
@@ -127,7 +277,7 @@ export function InventoryBrowser({ items }: { items: CatalogueItem[] }) {
               )}
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-gold-soft pt-4 text-sm">
                 <button type="button" onClick={() => step(-1)} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-gold-soft px-3 font-medium hover:bg-parchment"><ChevronLeft className="size-4" aria-hidden /> Previous</button>
-                <span className="text-ink-soft">{idx + 1} of {list.length}</span>
+                <span className="text-ink-soft">{idx + 1} of {filtered.length}</span>
                 <button type="button" onClick={() => step(1)} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-gold-soft px-3 font-medium hover:bg-parchment">Next <ChevronRight className="size-4" aria-hidden /></button>
               </div>
             </div>

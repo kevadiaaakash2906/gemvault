@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { parsePage } from "@/lib/ledger";
 import { StyleEditor } from "./style-editor";
+import type { StyleMediaView } from "./media-panel";
+import { bucketFor } from "@/lib/files";
 import { StylesBrowser, type StyleRow } from "@/components/styles-browser";
 import { StylePricePanel } from "@/components/style-price-panel";
 
@@ -39,11 +41,27 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
       photoUrl = signed?.signedUrl ?? null;
     }
     const { data: pr } = await supabase.from("style_prices").select("list_price").eq("style_id", st.id).maybeSingle();
+    // Extra photos and videos (left out before the buyer-portal database update, and for people who cannot edit).
+    let media: StyleMediaView[] | undefined;
+    if (canEdit) {
+      const { data: rows, error: mErr } = await supabase.from("style_media").select("id,kind,path,thumb_path").eq("style_id", st.id).order("position").order("created_at");
+      if (!mErr) {
+        const all = (rows ?? []).flatMap((r) => [r.path, r.thumb_path]).filter((p): p is string => !!p);
+        const urls: Record<string, string> = {};
+        for (const bucket of ["style-photos", "style-videos"] as const) {
+          const mine = all.filter((p) => bucketFor(p) === bucket);
+          if (!mine.length) continue;
+          const { data: signed } = await supabase.storage.from(bucket).createSignedUrls(mine, 3600);
+          (signed ?? []).forEach((x) => { if (x.path && x.signedUrl) urls[x.path] = x.signedUrl; });
+        }
+        media = (rows ?? []).map((r) => ({ id: r.id, kind: r.kind, url: urls[r.path] ?? null, thumb: r.thumb_path ? urls[r.thumb_path] ?? null : null }));
+      }
+    }
     return (
       <div className="space-y-6">
         <h1 className="font-display text-3xl text-forest">Style {st.style_no}</h1>
         <StyleEditor initial={{ id: st.id, style_no: st.style_no, jewelry_type: s(st.jewelry_type), diamond_shape: s(st.diamond_shape) }}
-          isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} />
+          isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} media={media} />
         {canEdit && <StylePricePanel styleId={st.id} initial={pr?.list_price != null ? String(pr.list_price) : ""} />}
       </div>
     );

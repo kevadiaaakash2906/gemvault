@@ -1,0 +1,66 @@
+/** Catalogue filters shared by the buyer catalogue, share links and the staff inventory. Pure, so they are easy to test. */
+import { matchText } from "@/lib/order-search";
+
+export type Filterable = {
+  title: string; type: string | null; shapes: string[]; count: number;
+  ctMin: number | null; ctMax: number | null; added: string | null; price?: number | null;
+};
+
+export type CatalogueFilter = {
+  q?: string; type?: string; shape?: string;
+  ctMin?: number | null; ctMax?: number | null;
+  priceMin?: number | null; priceMax?: number | null;
+  /** Only designs added within this many days. */
+  newDays?: number | null;
+};
+
+/** Days a design counts as "New" in the catalogue (the "New this week" filter uses the same window). */
+export const NEW_DAYS = 7;
+
+/** Whole days between a yyyy-mm-dd date and today (0 = today). Null when there is no date. */
+export function daysSince(added: string | null, today: Date = new Date()): number | null {
+  if (!added || !/^\d{4}-\d{2}-\d{2}/.test(added)) return null;
+  const a = Date.UTC(Number(added.slice(0, 4)), Number(added.slice(5, 7)) - 1, Number(added.slice(8, 10)));
+  const t = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return Math.floor((t - a) / 86_400_000);
+}
+
+export function isNew(added: string | null, today: Date = new Date(), days = NEW_DAYS): boolean {
+  const d = daysSince(added, today);
+  return d !== null && d >= 0 && d < days;
+}
+
+/** A number typed into a filter box, or null when it is empty or not a positive number. */
+export function parseBound(v: string): number | null {
+  const s = v.trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+export function filterCatalogue<T extends Filterable>(items: T[], f: CatalogueFilter, today: Date = new Date()): T[] {
+  const { ctMin = null, ctMax = null, priceMin = null, priceMax = null, newDays = null } = f;
+  return items.filter((i) => {
+    if (f.type && i.type !== f.type) return false;
+    if (f.shape && !i.shapes.includes(f.shape)) return false;
+    if (f.q && !matchText([i.title, i.type, ...i.shapes], f.q)) return false;
+    // A design's carat weight is a range: it matches when the range overlaps the one asked for.
+    if (ctMin !== null || ctMax !== null) {
+      const lo = i.ctMin ?? i.ctMax;
+      const hi = i.ctMax ?? i.ctMin;
+      if (lo === null || hi === null) return false;
+      if (ctMin !== null && hi < ctMin) return false;
+      if (ctMax !== null && lo > ctMax) return false;
+    }
+    if (priceMin !== null || priceMax !== null) {
+      if (i.price == null) return false;
+      if (priceMin !== null && i.price < priceMin) return false;
+      if (priceMax !== null && i.price > priceMax) return false;
+    }
+    if (newDays !== null) {
+      const age = daysSince(i.added, today);
+      if (age === null || age < 0 || age >= newDays) return false;
+    }
+    return true;
+  });
+}

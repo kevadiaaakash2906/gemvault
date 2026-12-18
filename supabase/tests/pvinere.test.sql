@@ -2,7 +2,7 @@
 begin;
 select t.admin();
 truncate public.order_holds, public.trade_holds, public.returns, public.payments, public.order_costs, public.trade_costs, public.orders, public.trades,
-  public.expenses, public.memos, public.buyers;
+  public.expenses, public.memos, public.buyers, public.buyer_accounts;
 update public.business_settings set gold_rate = 17000, usd_rate = 94;
 
 do $$

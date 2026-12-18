@@ -16,3 +16,5 @@ export type RegisterBuyerValues = z.infer<typeof registerBuyerSchema>;
 
 export const approveBuyerSchema = z.object({ userId: z.uuid("Invalid user."), show_prices: z.boolean() });
 export const revokeBuyerSchema = z.object({ userId: z.uuid("Invalid user.") });
+/** Ties a buyer's login to a buyer in the books, so they see their own memos and balance. Null unlinks. */
+export const linkBuyerSchema = z.object({ userId: z.uuid("Invalid user."), buyerId: z.uuid("Choose a buyer.").nullable() });

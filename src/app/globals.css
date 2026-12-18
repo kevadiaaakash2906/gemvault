@@ -202,7 +202,7 @@ html[data-scrolled] .site-header { background-color: rgb(20 14 18 / 0.95); backd
 html[data-scrolled] .site-logo { height: 2.25rem; }
 .nav-link { position: relative; }
 .nav-link::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.35rem; height: 1px; background: var(--color-rose-soft); transform: scaleX(0); transform-origin: center; transition: transform 350ms ease; }
-.nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); }
+.nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
 
 /* Rose reading-progress bar, in browsers that support scroll-linked animation. */
 .scroll-progress { display: none; }

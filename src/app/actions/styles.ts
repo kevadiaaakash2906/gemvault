@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { IMAGE_EXT, IMAGE_MIME, MAX_MAIN_BYTES, MAX_THUMB_BYTES, detectImageType } from "@/lib/files";
+import { IMAGE_EXT, IMAGE_MIME, MAX_MAIN_BYTES, MAX_THUMB_BYTES, MAX_VIDEO_BYTES, VIDEO_EXT, bucketFor, detectImageType } from "@/lib/files";
 import { styleSchema } from "@/lib/validation";
 import type { ActionResult } from "@/app/actions/auth";
 
@@ -13,6 +13,7 @@ export type StyleLookup = { found: boolean; id?: string; jewelry_type?: string; 
 
 function friendly(error: { code?: string; message: string }): string {
   if (error.code === "23505") return "That style number already exists.";
+  if (error.code === "42883" || error.code === "PGRST202" || error.code === "42P01") return "More photos and videos need their database update first (supabase/migrations/20261218000029_buyer_portal.sql).";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
   return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
 }
@@ -74,8 +75,7 @@ export async function deleteStyle(styleId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: old, error } = await supabase.rpc("delete_style", { p_style: styleId });
   if (error) return { error: friendly(error) };
-  const stale = ((old as (string | null)[] | null) ?? []).filter((p): p is string => !!p);
-  if (stale.length) await supabase.storage.from("style-photos").remove(stale);
+  await removeFiles(supabase, (old as (string | null)[] | null) ?? []);
   revalidatePath("/dashboard", "layout");
   return { success: "Style deleted." };
 }
@@ -94,4 +94,97 @@ export async function lookupStyle(styleNo: string): Promise<StyleLookup> {
     thumbUrl = signed?.signedUrl ?? null;
   }
   return { found: true, id: data.id, jewelry_type: data.jewelry_type ?? "", diamond_shape: data.diamond_shape ?? "", thumbUrl };
+}
+
+type Sb = Awaited<ReturnType<typeof createClient>>;
+async function removeFiles(supabase: Sb, paths: (string | null)[]) {
+  const list = paths.filter((p): p is string => !!p);
+  for (const bucket of ["style-photos", "style-videos"] as const) {
+    const mine = list.filter((p) => bucketFor(p) === bucket);
+    if (mine.length) await supabase.storage.from(bucket).remove(mine);
+  }
+}
+const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+
+/** Adds one more photo to a style's gallery (the main photo stays as it is). */
+export async function addStylePhoto(formData: FormData): Promise<ActionResult> {
+  await requirePermission("styles.edit");
+  const styleId = formData.get("styleId");
+  if (!isId(styleId)) return { error: "Invalid style." };
+  const main = await readImage(formData.get("photo"), MAX_MAIN_BYTES, "photo");
+  if ("error" in main) return { error: main.error };
+  const thumb = await readImage(formData.get("thumb"), MAX_THUMB_BYTES, "small picture");
+  if ("error" in thumb) return { error: thumb.error };
+
+  const supabase = await createClient();
+  const base = `${styleId}/${randomUUID()}`;
+  const photoPath = `${base}.${IMAGE_EXT[main.kind]}`;
+  const thumbPath = `${base}-t.${IMAGE_EXT[thumb.kind]}`;
+  const up1 = await supabase.storage.from("style-photos").upload(photoPath, main.bytes, { contentType: IMAGE_MIME[main.kind] });
+  if (up1.error) return { error: "The photo could not be uploaded. Please try again." };
+  const up2 = await supabase.storage.from("style-photos").upload(thumbPath, thumb.bytes, { contentType: IMAGE_MIME[thumb.kind] });
+  if (up2.error) {
+    await supabase.storage.from("style-photos").remove([photoPath]);
+    return { error: "The photo could not be uploaded. Please try again." };
+  }
+  const { error } = await supabase.rpc("add_style_media", { p_style: styleId, p_kind: "photo", p_path: photoPath, p_thumb: thumbPath });
+  if (error) {
+    await supabase.storage.from("style-photos").remove([photoPath, thumbPath]);
+    return { error: friendly(error) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { success: "Photo added." };
+}
+
+export type VideoTicket = { error?: string; path?: string; token?: string };
+
+/** Step 1 of adding a video: a one-time upload link, so the browser can send the file straight to storage. */
+export async function startStyleVideo(styleId: string, type: string, size: number): Promise<VideoTicket> {
+  await requirePermission("styles.edit");
+  if (!isId(styleId)) return { error: "Invalid style." };
+  const ext = VIDEO_EXT[type];
+  if (!ext) return { error: "Use an MP4, WebM or MOV video." };
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_VIDEO_BYTES) return { error: "The video is too large (50 MB at most). Try a shorter clip." };
+  const supabase = await createClient();
+  const path = `${styleId}/${randomUUID()}.${ext}`;
+  const { data, error } = await supabase.storage.from("style-videos").createSignedUploadUrl(path);
+  if (error || !data) return { error: "Videos are not ready yet: the style-videos storage needs its database update first (supabase/migrations/20261218000029_buyer_portal.sql)." };
+  return { path: data.path, token: data.token };
+}
+
+/** Step 2: once the video is uploaded, record it (with an optional still picture for the catalogue). */
+export async function finishStyleVideo(formData: FormData): Promise<ActionResult> {
+  await requirePermission("styles.edit");
+  const styleId = formData.get("styleId");
+  const path = formData.get("path");
+  if (!isId(styleId) || typeof path !== "string" || !path.startsWith(`${styleId}/`) || bucketFor(path) !== "style-videos" || path.length > 200) return { error: "Invalid video." };
+  const supabase = await createClient();
+  let thumbPath: string | null = null;
+  const poster = formData.get("thumb");
+  if (poster instanceof File && poster.size > 0) {
+    const t = await readImage(poster, MAX_THUMB_BYTES, "small picture");
+    if (!("error" in t)) {
+      const p = `${path.replace(/\.[a-z0-9]+$/i, "")}-t.${IMAGE_EXT[t.kind]}`;
+      const up = await supabase.storage.from("style-photos").upload(p, t.bytes, { contentType: IMAGE_MIME[t.kind] });
+      if (!up.error) thumbPath = p;
+    }
+  }
+  const { error } = await supabase.rpc("add_style_media", { p_style: styleId, p_kind: "video", p_path: path, p_thumb: thumbPath });
+  if (error) {
+    await removeFiles(supabase, [path, thumbPath]);
+    return { error: friendly(error) };
+  }
+  revalidatePath("/dashboard", "layout");
+  return { success: "Video added." };
+}
+
+export async function deleteStyleMedia(id: string): Promise<ActionResult> {
+  await requirePermission("styles.edit");
+  if (!isId(id)) return { error: "Invalid file." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("delete_style_media", { p_id: id });
+  if (error) return { error: friendly(error) };
+  await removeFiles(supabase, (data as string[] | null) ?? []);
+  revalidatePath("/dashboard", "layout");
+  return { success: "Removed." };
 }
