@@ -1,5 +1,6 @@
 /** Catalogue filters shared by the buyer catalogue, share links and the staff inventory. Pure, so they are easy to test. */
 import { matchText } from "@/lib/order-search";
+import { shapeGroup } from "@/lib/diamond-shapes";
 
 export type Filterable = {
   title: string; type: string | null; shapes: string[]; count: number;
@@ -7,12 +8,19 @@ export type Filterable = {
 };
 
 export type CatalogueFilter = {
-  q?: string; type?: string; shape?: string;
+  q?: string; type?: string;
+  /** A plain shape such as "Oval": matches every style of it (Oval East/West, Oval Bezel North/South, …). */
+  shape?: string;
   ctMin?: number | null; ctMax?: number | null;
   priceMin?: number | null; priceMax?: number | null;
   /** Only designs added within this many days. */
   newDays?: number | null;
 };
+
+/** The plain shapes to offer in a shape filter, one per shape however many styles of it there are. */
+export function shapeOptions(items: Pick<Filterable, "shapes">[]): string[] {
+  return [...new Set(items.flatMap((i) => i.shapes.map(shapeGroup)).filter(Boolean))].sort();
+}
 
 /** Days a design counts as "New" in the catalogue (the "New this week" filter uses the same window). */
 export const NEW_DAYS = 7;
@@ -42,7 +50,7 @@ export function filterCatalogue<T extends Filterable>(items: T[], f: CatalogueFi
   const { ctMin = null, ctMax = null, priceMin = null, priceMax = null, newDays = null } = f;
   return items.filter((i) => {
     if (f.type && i.type !== f.type) return false;
-    if (f.shape && !i.shapes.includes(f.shape)) return false;
+    if (f.shape && !i.shapes.some((s) => s === f.shape || shapeGroup(s) === f.shape)) return false;
     if (f.q && !matchText([i.title, i.type, ...i.shapes], f.q)) return false;
     // A design's carat weight is a range: it matches when the range overlaps the one asked for.
     if (ctMin !== null || ctMax !== null) {

@@ -34,6 +34,11 @@ export function findShapeBase(value: string | null | undefined): string | null {
   return hit.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
+/** The plain shape a saved value is grouped under in filters ("Oval Bezel East/West" → "Oval"); an unrecognised value stands for itself. */
+export function shapeGroup(value: string): string {
+  return findShapeBase(value) ?? value.trim();
+}
+
 /** The Style choices for a Shape. A saved value that is not on the list is kept as an extra "As entered" choice. */
 export function shapeVariants(base: string, value: string | null | undefined): ShapeVariant[] {
   const v = (value ?? "").trim();

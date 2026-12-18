@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
-import { NEW_DAYS, filterCatalogue, isNew, parseBound } from "@/lib/catalogue-filters";
+import { NEW_DAYS, filterCatalogue, isNew, parseBound, shapeOptions } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 
@@ -111,7 +111,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
 
   const types = useMemo(() => [...new Set(items.map((i) => i.type).filter((t): t is string => !!t))].sort(), [items]);
-  const shapes = useMemo(() => [...new Set(items.flatMap((i) => i.shapes))].sort(), [items]);
+  const shapes = useMemo(() => shapeOptions(items), [items]);
   const anyPrice = items.some((i) => i.price != null);
   const anyNew = items.some((i) => isNew(i.added));
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
