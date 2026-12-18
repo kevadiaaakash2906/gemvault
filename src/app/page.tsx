@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "#collections", label: "Collections" },
-  { href: "#bridal", label: "Bridal" },
   { href: "#why", label: "Why Vinere" },
   { href: "#how", label: "How to buy" },
   { href: "#faq", label: "FAQ" },
@@ -29,7 +28,7 @@ const NAV = [
 ];
 
 
-const WORDS = ["Rings", "Earrings", "Pendants", "Bracelets", "Necklaces", "Bridal", "Solitaires", "Tennis", "Halos", "Studs"];
+const WORDS = ["Rings", "Earrings", "Necklaces", "Bracelets", "Solitaires", "Tennis", "Halos", "Studs"];
 const TRUST = ["Natural diamonds", "Hallmarked gold", "Live stock catalogue", "Insured delivery", "Certificates on request", "Made to order"];
 
 const WHY = [
@@ -130,12 +129,12 @@ export default function Home() {
         <section id="collections" className="scroll-mt-20 py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHead eyebrow="Collections" title="Shop by category" text="From everyday diamond studs to bridal statement pieces. Approved buyers see each design with its live stock and specifications." />
+              <SectionHead eyebrow="Collections" title="Shop by category" text="Rings, earrings, necklaces and bracelets, from everyday diamond studs to statement pieces. Approved buyers see each design with its live stock and specifications." />
               <Link href="/register" data-reveal="fade" className="group inline-flex min-h-11 items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-rose-deep hover:text-noir">
                 See full catalogue <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
             </div>
-            <ul className="cat-row -mx-5 mt-12 grid scroll-px-5 snap-x snap-mandatory auto-cols-[44%] grid-flow-col gap-4 overflow-x-auto px-5 pb-4 sm:auto-cols-[30%] sm:gap-5 lg:mx-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-6 lg:overflow-visible lg:px-0">
+            <ul className="cat-row -mx-5 mt-12 grid scroll-px-5 snap-x snap-mandatory auto-cols-[44%] grid-flow-col gap-4 overflow-x-auto px-5 pb-4 sm:auto-cols-[30%] sm:gap-5 lg:mx-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-4 lg:overflow-visible lg:px-0">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)} className="snap-start">
                   <Link href="/register" className="group block">
@@ -155,32 +154,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        {/* Bridal feature */}
-        <section id="bridal" data-spotlight data-sparkle-trail className="relative scroll-mt-20 overflow-hidden bg-[linear-gradient(135deg,#3a1426,#1c0b14_60%,#2d1020)] text-white">
-          <div className="spotlight" aria-hidden />
-          <Sparkles className="text-rose-soft" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
-            <div data-reveal="left" className="relative mx-auto w-full max-w-md">
-              <div className="halo pointer-events-none absolute inset-[-10%] rounded-full" aria-hidden />
-              <div data-parallax="0.12">
-                <div className="float"><Jewel kind="bridal" metal="rose" className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.5)]" /></div>
-              </div>
-            </div>
-            <div data-reveal="right" style={d(150)}>
-              <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-soft">The bridal edit</p>
-              <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">
-                For the moment they <em className="rose-text">say yes.</em>
-              </h2>
-              <p className="mt-6 max-w-lg font-light text-white/80 sm:text-lg">
-                Engagement rings in every shape, with matching wedding bands in yellow, white and rose gold. Ask us for sets made to your customer&apos;s size and stone.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link href="/register" className="btn-lux shine bg-rose-soft text-noir hover:bg-white">See bridal stock <ArrowRight className="size-4" aria-hidden /></Link>
-              </div>
-            </div>
           </div>
         </section>
 

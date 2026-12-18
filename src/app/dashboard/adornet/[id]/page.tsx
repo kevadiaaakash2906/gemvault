@@ -22,11 +22,10 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [{ data: co }, { data: o }, { data: buyers }, { data: types }, { data: cost }] = await Promise.all([
+  const [{ data: co }, { data: o }, { data: buyers }, { data: cost }] = await Promise.all([
     supabase.from("orders").select("company").eq("id", id).maybeSingle(),
     supabase.from("order_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("buyers").select("name").order("name").limit(500),
-    supabase.from("orders").select("jewelry_type").not("jewelry_type", "is", null).limit(2000),
     supabase.from("order_costs").select("usd_cost").eq("order_id", id).maybeSingle(),
   ]);
   if (co?.company !== "adornet" || !o) notFound();
@@ -69,7 +68,7 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
         <h1 className="font-display text-3xl text-forest">ADORNET {o.sr_no}</h1>
         {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
       </div>
-      <AdornetForm initial={initial} buyers={names} types={[...new Set((types ?? []).map((t) => t.jewelry_type as string))].sort()} />
+      <AdornetForm initial={initial} buyers={names} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
         <OrderHoldPanel orderId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={names} />
       )}

@@ -8,15 +8,17 @@ import { saveAdornet } from "@/app/actions/adornet";
 import { lookupMemo } from "@/app/actions/ledger";
 import { adornetSchema, type AdornetValues } from "@/lib/adornet";
 import { Button, Field, Notice } from "@/components/ui";
+import { normalizeJewelryType } from "@/lib/jewelry-types";
+import { JewelryTypeSelect } from "@/components/jewelry-type-select";
 import { DiamondShapePicker } from "@/components/diamond-shape-picker";
 import { SimilarBuyerHint } from "@/components/similar-buyer-hint";
 
-export function AdornetForm({ initial, buyers, types }: { initial: AdornetValues; buyers: string[]; types: string[] }) {
+export function AdornetForm({ initial, buyers }: { initial: AdornetValues; buyers: string[] }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
   const [memoBuyer, setMemoBuyer] = useState<string | null>(null);   // set when the typed memo number already exists
   const [pending, start] = useTransition();
-  const { register, control, handleSubmit, setValue, getValues, formState: { errors } } = useForm<AdornetValues>({ resolver: zodResolver(adornetSchema), defaultValues: initial });
+  const { register, control, handleSubmit, setValue, getValues, formState: { errors } } = useForm<AdornetValues>({ resolver: zodResolver(adornetSchema), defaultValues: { ...initial, jewelry_type: normalizeJewelryType(initial.jewelry_type) } });
   const w = useWatch({ control });
   useEffect(() => { register("diamond_shape"); }, [register]);   // the picker sets this value itself
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -57,13 +59,12 @@ export function AdornetForm({ initial, buyers, types }: { initial: AdornetValues
         <legend className="px-2 font-display text-xl text-forest">Piece</legend>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field id="style_no" label="Style No." error={errors.style_no?.message} {...register("style_no")} />
-          <Field id="jewelry_type" label="Jewelry Type" list="types" error={errors.jewelry_type?.message} {...register("jewelry_type")} />
+          <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
           <Field id="in_ct" label="Carat Weight (ct)" inputMode="decimal" error={errors.in_ct?.message} {...register("in_ct")} />
           <DiamondShapePicker id="diamond_shape" value={w.diamond_shape ?? ""} error={errors.diamond_shape?.message}
             onChange={(v) => setValue("diamond_shape", v, { shouldDirty: true })} />
           <Field id="purchase_price" label="Purchase Price (US$)" inputMode="decimal" error={errors.purchase_price?.message} {...register("purchase_price")} />
         </div>
-        <datalist id="types">{types.map((t) => <option key={t} value={t} />)}</datalist>
       </fieldset>
 
       <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">

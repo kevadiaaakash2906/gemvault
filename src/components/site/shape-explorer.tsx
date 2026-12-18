@@ -6,14 +6,14 @@ import { Sparkles } from "./sparkles";
 
 export const SHAPE_NOTES: Record<ShapeName, { note: string; bestFor: string }> = {
   Round: { note: "The classic brilliant cut, faceted to return the most sparkle of any shape.", bestFor: "Solitaires, studs, tennis bracelets" },
-  Oval: { note: "An elongated brilliant that looks larger for its carat weight and slims the finger.", bestFor: "Engagement rings, pendants" },
-  Pear: { note: "A teardrop that blends the round and the marquise, with one soft end and one point.", bestFor: "Drop earrings, pendants" },
+  Oval: { note: "An elongated brilliant that looks larger for its carat weight and slims the finger.", bestFor: "Solitaire rings, necklaces" },
+  Pear: { note: "A teardrop that blends the round and the marquise, with one soft end and one point.", bestFor: "Drop earrings, necklaces" },
   Marquise: { note: "A long, pointed shape with the biggest face-up look for its weight.", bestFor: "Statement rings, cluster designs" },
   Emerald: { note: "A step cut with long, open facets that give clean flashes of light instead of sparkle.", bestFor: "Cocktail rings, rivieras" },
-  Radiant: { note: "A cut-cornered rectangle with brilliant faceting, for a crisp outline with lots of fire.", bestFor: "Engagement rings, eternity bands" },
-  Cushion: { note: "A square with softly rounded corners and pillowy facets, loved for its vintage feel.", bestFor: "Halo rings, bridal" },
+  Radiant: { note: "A cut-cornered rectangle with brilliant faceting, for a crisp outline with lots of fire.", bestFor: "Statement rings, eternity bands" },
+  Cushion: { note: "A square with softly rounded corners and pillowy facets, loved for its vintage feel.", bestFor: "Halo rings, vintage-style pieces" },
   Princess: { note: "A sharp-cornered square brilliant with a modern, geometric look.", bestFor: "Studs, channel-set bands" },
-  Heart: { note: "The romantic shape, at its best in sizes large enough to show its outline clearly.", bestFor: "Pendants, gifting pieces" },
+  Heart: { note: "The romantic shape, at its best in sizes large enough to show its outline clearly.", bestFor: "Necklaces, gifting pieces" },
 };
 
 /** Pick a diamond shape to see it large with a short note. Cycles on its own until someone hovers, focuses or picks a shape. */
