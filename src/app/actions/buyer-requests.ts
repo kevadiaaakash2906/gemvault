@@ -5,6 +5,8 @@ import { requirePermission, requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { deleteRequestSchema, requestSchema, requestStatusSchema } from "@/lib/buyer-requests";
 import type { ActionResult } from "@/app/actions/auth";
+import { sendRequestAlert } from "@/lib/alerts";
+import { siteUrl } from "@/lib/site-url";
 
 const MIGRATION = "supabase/migrations/20261218000029_buyer_portal.sql";
 
@@ -23,6 +25,8 @@ export async function submitBuyerRequest(values: unknown): Promise<ActionResult>
   const { error } = await (await createClient()).rpc("submit_buyer_request", { p_kind: p.data.kind, p_items: p.data.items, p_note: p.data.note ?? null });
   if (error) return { error: friendly(error) };
   revalidatePath("/portal/requests");
+  revalidatePath("/dashboard", "layout");
+  await sendRequestAlert({ kind: p.data.kind, items: p.data.items, note: p.data.note, buyerName: session.fullName, buyerEmail: session.email, siteUrl: await siteUrl() });
   return { success: "Sent. We will get back to you shortly." };
 }
 
