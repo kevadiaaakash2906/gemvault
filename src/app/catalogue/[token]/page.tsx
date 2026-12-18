@@ -39,7 +39,7 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
         <div className="text-center sm:text-left print:hidden">
           <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-deep">Catalogue</p>
           <h1 className="mt-2 font-display text-4xl font-light text-forest sm:text-5xl">Available <em className="rose-text-dark">now</em></h1>
-          <p className="mt-2 font-light text-ink-soft">{items.length} designs in stock. Stock changes daily, so please confirm availability with us before ordering.</p>
+          <p className="mt-2 font-light text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock. Stock changes daily, so please confirm availability with us before ordering.</p>
         </div>
         <InventoryBrowser items={items} />
       </main>
