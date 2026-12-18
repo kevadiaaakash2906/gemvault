@@ -125,7 +125,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Shop by category: a row of square tiles, each a video loop or a drawing of the piece */}
+        {/* Shop by category: square tiles, two by two on phones and tablets, one row of four on wide screens */}
         <section id="collections" className="scroll-mt-20 py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -134,9 +134,9 @@ export default function Home() {
                 See full catalogue <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
             </div>
-            <ul className="cat-row -mx-5 mt-12 grid scroll-px-5 snap-x snap-mandatory auto-cols-[44%] grid-flow-col gap-4 overflow-x-auto px-5 pb-4 sm:auto-cols-[30%] sm:gap-5 lg:mx-0 lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
               {CATEGORIES.map((c, i) => (
-                <li key={c.name} data-reveal="zoom" style={d(i * 90)} className="snap-start">
+                <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
                   <Link href="/register" className="group block">
                     <div className="cat-tile relative aspect-square overflow-hidden rounded-2xl bg-black">
                       {c.video ? (
