@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
 import { NEW_DAYS, filterCatalogue, isNew, parseBound, shapeOptions } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
@@ -132,6 +132,8 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const [onlyNew, setOnlyNew] = useState(false);
   // Designs with every piece sold or out with customers: hidden unless asked for, so a buyer can still enquire.
   const [showSoldOut, setShowSoldOut] = useState(false);
+  // The less-used filters fold away so the designs come first, especially on a phone.
+  const [panel, setPanel] = useState(false);
   const [sort, setSort] = useState<Sort>("name");
   const [open, setOpen] = useState<string | null>(null);
   const [mediaIdx, setMediaIdx] = useState(0);
@@ -158,6 +160,8 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
     return f;
   }, [shown, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort]);
   const filtering = !!(q || type || shape || ctFrom || ctTo || priceFrom || priceTo || onlyNew);
+  /** How many of the folded-away filters are on, shown on the Filters button. */
+  const extraCount = [shape, ctFrom || ctTo, priceFrom || priceTo, onlyNew, showSoldOut, sort !== "name"].filter(Boolean).length;
   const clear = () => { setQ(""); setType(""); setShape(""); setCtFrom(""); setCtTo(""); setPriceFrom(""); setPriceTo(""); setOnlyNew(false); };
 
   const idx = open ? filtered.findIndex((i) => i.key === open) : -1;
@@ -196,58 +200,91 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-3 rounded-md border border-gold-soft bg-white p-4 print:hidden">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-          <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-            <input id="q" value={q} autoComplete="off" placeholder="Style, type or shape" onChange={(e) => setQ(e.target.value)} className={input} /></div>
-          <div><label htmlFor="type" className="block text-sm font-medium">Jewelry type</label>
-            <select id="type" value={type} onChange={(e) => pickType(e.target.value)} className={input}><option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
-          <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
-            <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
-            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={input}>
-              <option value="name">Style no.</option><option value="new">Newest first</option><option value="stock">Most in stock</option>
-            </select></div>
-          <div className="self-end"><PrintButton label="Print / PDF" /></div>
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-3 print:hidden">
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="q" className="sr-only">Search</label>
+            <span id="q-hint" className="sr-only">By style number, jewellery type or diamond shape</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
+            <input id="q" type="search" value={q} autoComplete="off" aria-describedby="q-hint" placeholder="Search designs" onChange={(e) => setQ(e.target.value)}
+              className="block min-h-11 w-full rounded-full border border-gold-soft bg-white pl-10 pr-4 shadow-sm" />
+          </div>
+          <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel} aria-controls="more-filters"
+            className={clsx("relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-sm transition",
+              panel ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white text-forest hover:bg-parchment")}>
+            <SlidersHorizontal className="size-4" aria-hidden />Filters
+            {extraCount > 0 && <span className={clsx("grid size-5 place-items-center rounded-full text-xs", panel ? "bg-ivory text-forest" : "bg-forest text-ivory")}>{extraCount}<span className="sr-only"> on</span></span>}
+          </button>
         </div>
-        <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-          {anyCt && (
-            <fieldset className="min-w-0">
-              <legend className="text-sm font-medium">Carat weight</legend>
-              <div className="flex items-center gap-2">
-                <input aria-label="Carat from" inputMode="decimal" placeholder="From" value={ctFrom} onChange={(e) => setCtFrom(e.target.value)} className={`${box} w-24`} />
-                <span className="mt-1 text-ink-soft">to</span>
-                <input aria-label="Carat to" inputMode="decimal" placeholder="To" value={ctTo} onChange={(e) => setCtTo(e.target.value)} className={`${box} w-24`} />
+
+        {types.length > 1 && (
+          <div role="group" aria-label="Jewelry type" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            {["", ...types].map((t) => (
+              <button key={t || "all"} type="button" aria-pressed={type === t} onClick={() => pickType(t)}
+                className={clsx("min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition",
+                  type === t ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white text-ink hover:bg-parchment")}>
+                {t || "All"}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {panel && (
+          <div id="more-filters" className="fade-in space-y-4 rounded-2xl border border-gold-soft bg-white p-4 shadow-sm sm:p-5">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">
+              <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
+                <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
+              <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
+                <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={input}>
+                  <option value="name">Style no.</option><option value="new">Newest first</option><option value="stock">Most in stock</option>
+                </select></div>
+              {anyCt && (
+                <fieldset className="col-span-2 min-w-0 lg:col-span-1">
+                  <legend className="text-sm font-medium">Carat weight</legend>
+                  <div className="flex items-center gap-2">
+                    <input aria-label="Carat from" inputMode="decimal" placeholder="From" value={ctFrom} onChange={(e) => setCtFrom(e.target.value)} className={`${box} w-full min-w-0`} />
+                    <span className="mt-1 text-ink-soft">to</span>
+                    <input aria-label="Carat to" inputMode="decimal" placeholder="To" value={ctTo} onChange={(e) => setCtTo(e.target.value)} className={`${box} w-full min-w-0`} />
+                  </div>
+                </fieldset>
+              )}
+              {anyPrice && (
+                <fieldset className="col-span-2 min-w-0 lg:col-span-1">
+                  <legend className="text-sm font-medium">Price (USD)</legend>
+                  <div className="flex items-center gap-2">
+                    <input aria-label="Price from" inputMode="decimal" placeholder="From" value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} className={`${box} w-full min-w-0`} />
+                    <span className="mt-1 text-ink-soft">to</span>
+                    <input aria-label="Price to" inputMode="decimal" placeholder="To" value={priceTo} onChange={(e) => setPriceTo(e.target.value)} className={`${box} w-full min-w-0`} />
+                  </div>
+                </fieldset>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-gold-soft pt-3">
+              {anyNew && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="size-5 accent-forest" />
+                  New this week
+                </label>
+              )}
+              {soldOut > 0 && (
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" checked={showSoldOut} onChange={(e) => setShowSoldOut(e.target.checked)} className="size-5 accent-forest" />
+                  Show out of stock ({soldOut})
+                </label>
+              )}
+              <div className="ml-auto flex items-center gap-2">
+                <PrintButton label="Print / PDF" />
+                <button type="button" onClick={() => setPanel(false)} className="min-h-11 rounded-md bg-forest px-5 text-sm font-medium text-ivory hover:bg-forest/90">Done</button>
               </div>
-            </fieldset>
-          )}
-          {anyPrice && (
-            <fieldset className="min-w-0">
-              <legend className="text-sm font-medium">Price (USD)</legend>
-              <div className="flex items-center gap-2">
-                <input aria-label="Price from" inputMode="decimal" placeholder="From" value={priceFrom} onChange={(e) => setPriceFrom(e.target.value)} className={`${box} w-28`} />
-                <span className="mt-1 text-ink-soft">to</span>
-                <input aria-label="Price to" inputMode="decimal" placeholder="To" value={priceTo} onChange={(e) => setPriceTo(e.target.value)} className={`${box} w-28`} />
-              </div>
-            </fieldset>
-          )}
-          {anyNew && (
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-              <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="size-5 accent-forest" />
-              New this week
-            </label>
-          )}
-          {soldOut > 0 && (
-            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-              <input type="checkbox" checked={showSoldOut} onChange={(e) => setShowSoldOut(e.target.checked)} className="size-5 accent-forest" />
-              Show out of stock ({soldOut})
-            </label>
-          )}
-          {filtering && <button type="button" onClick={clear} className="min-h-11 rounded-md px-3 text-sm font-medium text-forest underline-offset-4 hover:underline">Clear filters</button>}
-        </div>
+            </div>
+          </div>
+        )}
       </form>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft print:hidden">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
+      <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 print:hidden">
+        <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
+        {(filtering || showSoldOut) && <button type="button" onClick={() => { clear(); setShowSoldOut(false); }} className="text-sm font-medium text-forest underline-offset-4 hover:underline">Clear all</button>}
+      </div>
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4 print:grid-cols-3">
         {filtered.map((i) => {
