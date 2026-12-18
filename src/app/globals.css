@@ -244,8 +244,6 @@ html[data-scrolled] .site-logo { height: 2.25rem; }
 }
 .tilt:hover .glare { opacity: 1; }
 /* "Shop by category" tiles: the picture zooms gently and the name is underlined on hover. */
-.cat-row { scrollbar-width: none; }
-.cat-row::-webkit-scrollbar { display: none; }
 .cat-tile { outline: 1px solid transparent; outline-offset: 3px; transition: outline-color 400ms ease, box-shadow 400ms ease; }
 .group:hover .cat-tile, .group:focus-visible .cat-tile { outline-color: var(--color-rose); box-shadow: 0 24px 50px -26px rgb(58 20 38 / 0.6); }
 .zoom-media { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
