@@ -10,10 +10,11 @@ import { styleSchema, type StyleValues } from "@/lib/validation";
 import { shrinkImage } from "@/lib/shrink";
 import { Button, Field, Notice } from "@/components/ui";
 import { DiamondShapePicker } from "@/components/diamond-shape-picker";
+import { MediaPanel, type StyleMediaView } from "./media-panel";
 
 export function StyleEditor({
-  initial, isNew, photoUrl, orderCount, canDelete,
-}: { initial: StyleValues; isNew: boolean; photoUrl: string | null; orderCount: number; canDelete: boolean }) {
+  initial, isNew, photoUrl, orderCount, canDelete, media,
+}: { initial: StyleValues; isNew: boolean; photoUrl: string | null; orderCount: number; canDelete: boolean; media?: StyleMediaView[] }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
   const [pending, start] = useTransition();
@@ -49,6 +50,7 @@ export function StyleEditor({
       </form>
 
       {initial.id && <PhotoPanel styleId={initial.id} photoUrl={photoUrl} />}
+      {initial.id && media && <MediaPanel styleId={initial.id} media={media} />}
 
       {initial.id && canDelete && (
         <DeleteStyle styleId={initial.id} orderCount={orderCount} />

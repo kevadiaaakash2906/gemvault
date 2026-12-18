@@ -21,6 +21,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
     items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
     if (can(session.role, "pvexpenses.manage")) items.push({ href: "/dashboard/pv-expenses", label: "My expenses", icon: "expenses" });
   } else {
+    if (can(session.role, "requests.view")) {
+      // How many buyer requests are waiting; nothing is shown before the database update is in.
+      const { count } = await (await createClient()).from("buyer_requests").select("id", { count: "exact", head: true }).eq("status", "new");
+      items.push({ href: "/dashboard/requests", label: "Buyer requests", icon: "requests", badge: count ?? 0 });
+    }
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/inventory", label: "Inventory", icon: "inventory" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/orders", label: "Orders", icon: "orders" });
     if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });

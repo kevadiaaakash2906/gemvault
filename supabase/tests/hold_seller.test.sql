@@ -2,7 +2,7 @@
 begin;
 select t.admin();
 truncate public.order_holds, public.returns, public.payments, public.order_costs, public.trade_costs, public.orders, public.trades,
-  public.expenses, public.memos, public.buyers;
+  public.expenses, public.memos, public.buyers, public.buyer_accounts;
 
 do $$
 declare

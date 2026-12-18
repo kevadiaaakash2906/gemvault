@@ -11,3 +11,9 @@ export function detectImageType(bytes: Uint8Array): "jpeg" | "png" | "webp" | nu
 
 export const IMAGE_MIME: Record<string, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 export const IMAGE_EXT: Record<string, string> = { jpeg: "jpg", png: "png", webp: "webp" };
+
+/** Videos for a style go straight from the browser to storage (they are too big for a server action). */
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const VIDEO_EXT: Record<string, string> = { "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" };
+/** Which storage bucket a style file lives in: videos in style-videos, photos and their small pictures in style-photos. */
+export const bucketFor = (path: string) => (/\.(mp4|webm|mov)$/i.test(path) ? "style-videos" : "style-photos");

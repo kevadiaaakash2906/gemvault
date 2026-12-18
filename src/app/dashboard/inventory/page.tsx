@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { buildInventory, totalPieces, type StockOrder, type StockTrade } from "@/lib/inventory";
+import { loadGallery, withGallery } from "@/lib/catalogue-load";
 import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-browser";
 import { SharePanel, type ShareLink } from "@/components/share-panel";
 
@@ -53,10 +54,10 @@ export default async function InventoryPage() {
     const { data: signed } = await supabase.storage.from("style-photos").createSignedUrls(paths.slice(i, i + 200), 3600);
     (signed ?? []).forEach((x) => { if (x.path && x.signedUrl) urls[x.path] = x.signedUrl; });
   }
-  const catalogue: CatalogueItem[] = items.map((i) => {
+  const catalogue: CatalogueItem[] = await withGallery(supabase, items.map((i) => {
     const p = i.styleKey ? photoOf.get(i.styleKey) : null;
     return { ...i, imageUrl: p ? urls[p] ?? null : null, price: i.styleKey ? priceOf.get(i.styleKey) ?? null : null };
-  });
+  }), await loadGallery(supabase), 3600);
 
   return (
     <div className="space-y-6">

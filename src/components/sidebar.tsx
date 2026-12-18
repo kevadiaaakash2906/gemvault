@@ -5,15 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeftRight, Banknote, Building2, Contact, Gem, HandCoins, Images, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, Store, TrendingUp, Users, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, Banknote, Building2, Contact, Gem, HandCoins, Images, Inbox, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, Store, TrendingUp, Users, Wallet, X } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 
-export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" | "inventory" };
-const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote, inventory: Store };
+export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" | "inventory" | "requests"; badge?: number };
+const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote, inventory: Store, requests: Inbox };
 
 /** The menu is shown in these groups. A page the person may not open is simply missing from `items`, and an empty group is not drawn. */
 const GROUPS: { label: string; hrefs: string[] }[] = [
-  { label: "Sales", hrefs: ["/dashboard/inventory", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere", "/dashboard/adornet"] },
+  { label: "Sales", hrefs: ["/dashboard/requests", "/dashboard/inventory", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere", "/dashboard/adornet"] },
   { label: "Ledger", hrefs: ["/dashboard/memos", "/dashboard/buyers", "/dashboard/receivables", "/dashboard/money", "/dashboard/returns", "/dashboard/styles", "/dashboard/out"] },
   { label: "Reports", hrefs: ["/dashboard/expenses", "/dashboard/profit"] },
   { label: "Admin", hrefs: ["/dashboard/settings", "/dashboard/team"] },
@@ -32,7 +32,7 @@ export function Sidebar({ items, name, roleLabel }: { items: NavItem[]; name: st
     { label: "More", items: items.filter((i) => i.href !== "/dashboard" && !grouped.has(i.href)) },
   ].filter((s) => s.items.length > 0);
 
-  const link = ({ href, label, icon }: NavItem) => {
+  const link = ({ href, label, icon, badge }: NavItem) => {
     const Icon = ICONS[icon];
     const active = href === "/dashboard" ? pathname === href : pathname.startsWith(href);
     return (
@@ -43,12 +43,17 @@ export function Sidebar({ items, name, roleLabel }: { items: NavItem[]; name: st
         aria-current={active ? "page" : undefined}
         title={collapsed ? label : undefined}
         className={clsx(
-          "flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium lg:min-h-10",
+          "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium lg:min-h-10",
           active ? "bg-gold/20 text-ivory" : "text-gold-soft hover:bg-white/10",
         )}
       >
         <Icon className="size-5 shrink-0" aria-hidden />
         <span className={clsx(collapsed && "lg:sr-only")}>{label}</span>
+        {!!badge && (
+          <span className={clsx("ml-auto rounded-full bg-gold px-2 py-0.5 text-xs font-semibold text-forest-deep", collapsed && "lg:absolute lg:ml-0 lg:translate-x-4 lg:-translate-y-3 lg:px-1.5")}>
+            {badge}<span className="sr-only"> new</span>
+          </span>
+        )}
       </Link>
     );
   };
