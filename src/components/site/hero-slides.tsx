@@ -16,7 +16,7 @@ const SLIDES: Slide[] = [
     eyebrow: "Fine diamond jewellery for the trade",
     lead: "Diamonds that",
     accent: "catch every light.",
-    text: "Rings, earrings, pendants and more, made by us and ready for your counter. Browse our live stock with every shape, carat weight and price.",
+    text: "Rings, earrings, necklaces and bracelets, made by us and ready for your counter. Browse our live stock with every shape, carat weight and price.",
   },
   {
     kind: "earrings",
@@ -31,7 +31,7 @@ const SLIDES: Slide[] = [
     kind: "necklace",
     metal: "white",
     bg: "hero-bg-night",
-    eyebrow: "Necklaces · Pendants · Bracelets",
+    eyebrow: "Necklaces · Bracelets",
     lead: "Crafted by hand,",
     accent: "checked by eye.",
     text: "Every piece is inspected before it goes into stock, so what you see in the catalogue is what you receive.",

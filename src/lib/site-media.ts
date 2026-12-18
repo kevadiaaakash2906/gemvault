@@ -10,7 +10,8 @@ import type { JewelKind, Metal } from "@/components/site/jewels";
  * A tile with no video shows a drawing of the piece instead.
  *
  * Best results: square (1:1), about 720 × 720 pixels, 4 to 8 seconds, no sound, the piece on a black
- * background, MP4 (H.264) under about 2 MB each. You can add, remove, rename or reorder categories here.
+ * background, MP4 (H.264) under about 2 MB each. You can add, remove, rename or reorder categories here
+ * (the drawings also include "pendant" and "bridal", ready if you add those later).
  */
 export type Category = {
   name: string;
@@ -28,6 +29,4 @@ export const CATEGORIES: Category[] = [
   { name: "Earrings", kind: "earrings", metal: "white", video: "" },
   { name: "Bracelets", kind: "bracelet", metal: "gold", video: "" },
   { name: "Necklaces", kind: "necklace", metal: "white", video: "" },
-  { name: "Pendants", kind: "pendant", metal: "rose", video: "" },
-  { name: "Bridal", kind: "bridal", metal: "gold", video: "" },
 ];

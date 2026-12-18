@@ -28,10 +28,9 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
   const pv = co?.company === "pvinere";
   if (!can(session.role, "orders.edit") && !(pv && can(session.role, "pvinere.edit"))) return <SaleOnlyPage id={id} role={session.role} />;
   const owner = can(session.role, "costs.view");
-  const [{ data: o }, { data: buyers }, { data: types }, rates, costRes] = await Promise.all([
+  const [{ data: o }, { data: buyers }, rates, costRes] = await Promise.all([
     supabase.from("order_overview").select("*").eq("id", id).maybeSingle(),
     supabase.from("buyers").select("name").order("name").limit(500),
-    supabase.from("orders").select("jewelry_type").not("jewelry_type", "is", null).limit(2000),
     owner ? getRates() : Promise.resolve(null),
     owner ? supabase.from("order_costs").select("*").eq("order_id", id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
@@ -59,7 +58,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
         {o.memo_id && session.role !== "pv_staff" && <InvoiceLink memoId={String(o.memo_id)} />}
       </div>
       <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null} company={pv ? "pvinere" : undefined}
-        buyers={(buyers ?? []).map((b) => b.name)} types={[...new Set((types ?? []).map((t) => t.jewelry_type as string))].sort()} />
+        buyers={(buyers ?? []).map((b) => b.name)} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
         <OrderHoldPanel orderId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={(buyers ?? []).map((b) => b.name)} />
       )}

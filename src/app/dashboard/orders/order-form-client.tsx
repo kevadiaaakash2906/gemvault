@@ -8,20 +8,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { saveOrder, lookupMemo } from "@/app/actions/ledger";
 import { savePOrder } from "@/app/actions/pvinere";
 import { lookupStyle, type StyleLookup } from "@/app/actions/styles";
+import { normalizeJewelryType } from "@/lib/jewelry-types";
 import { orderSchema, type OrderValues } from "@/lib/validation";
 import { computeCosts, inr, num, usd } from "@/lib/ledger";
 import { Button, Field, Notice } from "@/components/ui";
+import { JewelryTypeSelect } from "@/components/jewelry-type-select";
 import { DiamondShapePicker } from "@/components/diamond-shape-picker";
 import { SimilarBuyerHint } from "@/components/similar-buyer-hint";
 
 export function OrderForm({
-  initial, isOwner, usdRate, buyers, types, company,
-}: { initial: OrderValues; isOwner: boolean; usdRate: number | null; buyers: string[]; types: string[]; company?: "pvinere" }) {
+  initial, isOwner, usdRate, buyers, company,
+}: { initial: OrderValues; isOwner: boolean; usdRate: number | null; buyers: string[]; company?: "pvinere" }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
   const [memoBuyer, setMemoBuyer] = useState<string | null>(null);   // set when the typed memo number already exists
   const [pending, start] = useTransition();
-  const { register, control, handleSubmit, getValues, setValue, formState: { errors } } = useForm<OrderValues>({ resolver: zodResolver(orderSchema), defaultValues: initial });
+  const { register, control, handleSubmit, getValues, setValue, formState: { errors } } = useForm<OrderValues>({ resolver: zodResolver(orderSchema), defaultValues: { ...initial, jewelry_type: normalizeJewelryType(initial.jewelry_type) } });
   const w = useWatch({ control });
   useEffect(() => { register("diamond_shape"); }, [register]);   // the picker sets this value itself
   const backTo = company === "pvinere" ? "/dashboard/pvinere" : "/dashboard/orders";
@@ -55,7 +57,7 @@ export function OrderForm({
       const r = await lookupStyle(v);
       setStyle(r);
       if (r.found && fill) {
-        if (!getValues("jewelry_type") && r.jewelry_type) setValue("jewelry_type", r.jewelry_type, { shouldDirty: true });
+        if (!getValues("jewelry_type") && r.jewelry_type) setValue("jewelry_type", normalizeJewelryType(r.jewelry_type), { shouldDirty: true });
         if (!getValues("diamond_shape") && r.diamond_shape) setValue("diamond_shape", r.diamond_shape, { shouldDirty: true });
       }
     });
@@ -95,11 +97,10 @@ export function OrderForm({
             {...register("sr_no")} />
           <Field id="customer" label="CUSTOMER" error={errors.customer?.message} {...register("customer")} />
           <Field id="order_date" label="Date" type="date" error={errors.order_date?.message} {...register("order_date")} />
-          <Field id="jewelry_type" label="Jewelry Type" list="types" error={errors.jewelry_type?.message} {...register("jewelry_type")} />
+          <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
           <DiamondShapePicker id="diamond_shape" value={w.diamond_shape ?? ""} error={errors.diamond_shape?.message}
             onChange={(v) => setValue("diamond_shape", v, { shouldDirty: true })} />
         </div>
-        <datalist id="types">{types.map((t) => <option key={t} value={t} />)}</datalist>
         {style && (
           <div className="flex items-center gap-4 rounded-md bg-parchment p-3" aria-live="polite">
             {style.thumbUrl

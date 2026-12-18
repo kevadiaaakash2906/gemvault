@@ -9,6 +9,8 @@ import type { ActionResult } from "@/app/actions/auth";
 import { styleSchema, type StyleValues } from "@/lib/validation";
 import { shrinkImage } from "@/lib/shrink";
 import { Button, Field, Notice } from "@/components/ui";
+import { normalizeJewelryType } from "@/lib/jewelry-types";
+import { JewelryTypeSelect } from "@/components/jewelry-type-select";
 import { DiamondShapePicker } from "@/components/diamond-shape-picker";
 import { MediaPanel, type StyleMediaView } from "./media-panel";
 
@@ -18,7 +20,7 @@ export function StyleEditor({
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
   const [pending, start] = useTransition();
-  const { register, control, setValue, handleSubmit, formState: { errors } } = useForm<StyleValues>({ resolver: zodResolver(styleSchema), defaultValues: initial });
+  const { register, control, setValue, handleSubmit, formState: { errors } } = useForm<StyleValues>({ resolver: zodResolver(styleSchema), defaultValues: { ...initial, jewelry_type: normalizeJewelryType(initial.jewelry_type) } });
   const shape = useWatch({ control, name: "diamond_shape" }) ?? "";
   useEffect(() => { register("diamond_shape"); }, [register]);   // the picker sets this value itself
 
@@ -38,7 +40,7 @@ export function StyleEditor({
         <input type="hidden" {...register("id")} />
         <Field id="style_no" label="Style No." readOnly={!isNew} hint={isNew ? "The number cannot be changed later." : "The style number cannot be changed."} error={errors.style_no?.message} {...register("style_no")} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="jewelry_type" label="Jewelry Type" error={errors.jewelry_type?.message} {...register("jewelry_type")} />
+          <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
           <DiamondShapePicker id="diamond_shape" value={shape} error={errors.diamond_shape?.message}
             onChange={(v) => setValue("diamond_shape", v, { shouldDirty: true })} />
         </div>
