@@ -22,6 +22,7 @@ export const PERMISSIONS = {
   "styles.edit": ["owner", "staff"],
   "styles.delete": ["owner", "staff"],
   "share.manage": ["owner", "staff"],   // private catalogue links for buyers
+  "catalogue.private": ["owner"],       // keep chosen pieces out of the buyer catalogue and share links
   "requests.view": ["owner", "staff"],    // enquiries, hold and memo requests sent by approved buyers
   "requests.manage": ["owner", "staff"],  // mark a buyer's request done or declined
   "requests.delete": ["owner"],           // delete a buyer's request for good

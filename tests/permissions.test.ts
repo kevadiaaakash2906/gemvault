@@ -9,8 +9,8 @@ describe("the three roles", () => {
   it("owner has full power (except acting as the seller who sends money, the staff member who accepts it, or P-Vinere staff logging their own expenses)", () => {
     expect(allowed("owner")).toEqual(ALL.filter((p) => p !== "money.send" && p !== "money.respond" && p !== "pvexpenses.manage").sort());
   });
-  it("staff see and edit everything except Team, the audit log and merging buyers or deleting buyer requests", () => {
-    expect(allowed("staff")).toEqual(ALL.filter((p) => !["team.manage", "audit.view", "buyers.manage", "money.send", "money.reverse", "money.delete", "pvexpenses.manage", "requests.delete"].includes(p)).sort());
+  it("staff see and edit everything except Team, the audit log and merging buyers, deleting buyer requests or making pieces private", () => {
+    expect(allowed("staff")).toEqual(ALL.filter((p) => !["team.manage", "audit.view", "buyers.manage", "money.send", "money.reverse", "money.delete", "pvexpenses.manage", "requests.delete", "catalogue.private"].includes(p)).sort());
     expect(can("staff", "settings.edit")).toBe(true);     // Rates
     expect(can("staff", "costs.view")).toBe(true);
     expect(can("staff", "team.manage")).toBe(false);
