@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -85,6 +85,7 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/styles/bulk" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment"><Upload className="size-4" aria-hidden /> Bulk upload</Link>
             <Link href="/dashboard/styles/prices" className="inline-flex min-h-11 items-center rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment">Set prices</Link>
             <Link href="/dashboard/styles?new=1" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add style</Link>
           </div>
