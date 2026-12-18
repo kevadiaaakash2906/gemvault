@@ -5,15 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeftRight, Banknote, Building2, Contact, Gem, HandCoins, Images, Inbox, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, Store, TrendingUp, Users, Wallet, X } from "lucide-react";
+import { ArrowLeftRight, Banknote, Building2, Contact, EyeOff, Gem, HandCoins, Images, Inbox, LayoutDashboard, LogOut, Menu, Package, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Settings, Store, TrendingUp, Users, Wallet, X } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 
-export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" | "inventory" | "requests"; badge?: number };
-const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote, inventory: Store, requests: Inbox };
+export type NavItem = { href: string; label: string; icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" | "inventory" | "requests" | "private"; badge?: number };
+const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote, inventory: Store, requests: Inbox, private: EyeOff };
 
 /** The menu is shown in these groups. A page the person may not open is simply missing from `items`, and an empty group is not drawn. */
 const GROUPS: { label: string; hrefs: string[] }[] = [
-  { label: "Sales", hrefs: ["/dashboard/requests", "/dashboard/inventory", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere", "/dashboard/adornet"] },
+  { label: "Sales", hrefs: ["/dashboard/requests", "/dashboard/inventory", "/dashboard/private", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere", "/dashboard/adornet"] },
   { label: "Ledger", hrefs: ["/dashboard/memos", "/dashboard/buyers", "/dashboard/receivables", "/dashboard/money", "/dashboard/returns", "/dashboard/styles", "/dashboard/out"] },
   { label: "Reports", hrefs: ["/dashboard/expenses", "/dashboard/profit"] },
   { label: "Admin", hrefs: ["/dashboard/settings", "/dashboard/team"] },
