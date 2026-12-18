@@ -19,11 +19,19 @@ const stockText = (n: number) => (n === 1 ? "Last piece" : `${n} in stock`);
 const NBSP = "\u00A0";
 type Sort = "name" | "stock" | "new";
 
+/** The card picture: the display photo, else a video's still picture, else the video's first frame, else an icon. */
 function Photo({ item, className }: { item: CatalogueItem; className: string }) {
-  return item.imageUrl
+  const video = item.imageUrl ? null : item.media?.find((m) => m.kind === "video");
+  const still = item.imageUrl ?? video?.thumb ?? null;
+  if (still) {
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={item.imageUrl} alt={item.title} loading="lazy" className={className} />
-    : <div className={clsx(className, "grid place-items-center bg-parchment text-gold")}><Gem className="size-10" aria-hidden /></div>;
+    return <img src={still} alt={item.title} loading="lazy" className={className} />;
+  }
+  if (video) {
+    // "#t=0.1" makes the browser show the first frame without playing; only the start of the file is fetched.
+    return <video src={`${video.url}#t=0.1`} muted playsInline preload="metadata" aria-label={item.title} className={clsx(className, "bg-black")} />;
+  }
+  return <div className={clsx(className, "grid place-items-center bg-parchment text-gold")}><Gem className="size-10" aria-hidden /></div>;
 }
 
 /** Everything we know about a design, as label and value pairs (empty ones are left out). */
@@ -63,35 +71,51 @@ function ZoomPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+/** The pictures of one design: the display photo first, then its other photos and videos, one at a time.
+ *  Small arrows on the picture (and a swipe on touch screens) step through them; dots show where you are. */
 function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number; onIndex: (i: number) => void }) {
   const media = item.media?.length ? item.media : item.imageUrl ? [{ kind: "photo" as const, url: item.imageUrl }] : [];
-  const cur = media[Math.min(index, media.length - 1)];
+  const at = Math.min(index, Math.max(media.length - 1, 0));
+  const cur = media[at];
+  const many = media.length > 1;
+  const go = (d: number) => onIndex((at + d + media.length) % media.length);
+  const [touchX, setTouchX] = useState<number | null>(null);
+  const arrow = "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-forest shadow-sm backdrop-blur transition hover:bg-white focus-visible:bg-white";
   return (
     <div className="flex flex-col bg-parchment">
-      <div className="relative aspect-square w-full md:aspect-auto md:min-h-[28rem] md:flex-1">
+      <div className="relative aspect-square w-full md:aspect-auto md:min-h-[28rem] md:flex-1"
+        onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (touchX === null || !many) return;
+          const dx = e.changedTouches[0].clientX - touchX;
+          setTouchX(null);
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        }}>
         <div className="absolute inset-0">
           {!cur ? <Photo item={item} className="size-full object-cover" />
             : cur.kind === "video"
               ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
               : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
         </div>
+        {many && (
+          <>
+            <button type="button" onClick={() => go(-1)} aria-label={`Previous photo or video of ${item.title}`} className={clsx(arrow, "left-2")}><ChevronLeft className="size-5" aria-hidden /></button>
+            <button type="button" onClick={() => go(1)} aria-label={`Next photo or video of ${item.title}`} className={clsx(arrow, "right-2")}><ChevronRight className="size-5" aria-hidden /></button>
+            <ol className={clsx("absolute inset-x-0 z-10 flex justify-center gap-1.5", cur?.kind === "video" ? "bottom-14" : "bottom-3")} aria-label="Photos and videos">
+              {media.map((m, n) => (
+                <li key={m.url}>
+                  <button type="button" onClick={() => onIndex(n)} aria-label={`${m.kind === "video" ? "Video" : "Photo"} ${n + 1} of ${media.length}`} aria-current={n === at}
+                    className="grid size-6 place-items-center">
+                    {m.kind === "video"
+                      ? <Play className={clsx("size-3 drop-shadow", n === at ? "fill-white text-white" : "fill-white/60 text-white/60")} aria-hidden />
+                      : <span className={clsx("block rounded-full shadow transition-all", n === at ? "size-2.5 bg-white" : "size-2 bg-white/60")} />}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </div>
-      {media.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto p-2" aria-label="Photos and videos">
-          {media.map((m, n) => (
-            <li key={m.url} className="shrink-0">
-              <button type="button" onClick={() => onIndex(n)} aria-label={`${m.kind === "video" ? "Video" : "Photo"} ${n + 1} of ${media.length}`} aria-current={n === index}
-                className={clsx("relative grid size-16 place-items-center overflow-hidden rounded-md border-2 bg-white", n === index ? "border-forest" : "border-transparent opacity-80 hover:opacity-100")}>
-                {m.kind === "photo" || m.thumb
-                  // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={m.thumb ?? m.url} alt="" className="size-full object-cover" />
-                  : <span className="size-full bg-noir" />}
-                {m.kind === "video" && <Play className="absolute size-6 fill-white text-white drop-shadow" aria-hidden />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
