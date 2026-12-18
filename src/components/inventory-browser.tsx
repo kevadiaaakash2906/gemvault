@@ -15,7 +15,8 @@ export type ListControl = { has: (key: string) => boolean; toggle: (item: Catalo
 
 const box = "mt-1 min-h-11 rounded-md border border-gold-soft bg-white px-3";
 const input = `${box} w-full`;
-const stockText = (n: number) => (n === 1 ? "Last piece" : `${n} in stock`);
+const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
+const stockTone = (n: number) => (n === 0 ? "bg-stone-200 text-stone-700" : n === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory");
 const NBSP = "\u00A0";
 type Sort = "name" | "stock" | "new";
 
@@ -129,6 +130,8 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const [priceFrom, setPriceFrom] = useState("");
   const [priceTo, setPriceTo] = useState("");
   const [onlyNew, setOnlyNew] = useState(false);
+  // Designs with every piece sold or out with customers: hidden unless asked for, so a buyer can still enquire.
+  const [showSoldOut, setShowSoldOut] = useState(false);
   const [sort, setSort] = useState<Sort>("name");
   const [open, setOpen] = useState<string | null>(null);
   const [mediaIdx, setMediaIdx] = useState(0);
@@ -143,15 +146,17 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const anyPrice = items.some((i) => i.price != null);
   const anyNew = items.some((i) => isNew(i.added));
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
+  const soldOut = items.filter((i) => i.count === 0).length;
+  const shown = useMemo(() => (showSoldOut ? items : items.filter((i) => i.count > 0)), [items, showSoldOut]);
   const filtered = useMemo(() => {
-    const f = filterCatalogue(items, {
+    const f = filterCatalogue(shown, {
       q, type, shape, ctMin: parseBound(ctFrom), ctMax: parseBound(ctTo),
       priceMin: parseBound(priceFrom), priceMax: parseBound(priceTo), newDays: onlyNew ? NEW_DAYS : null,
     });
     if (sort === "stock") return [...f].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
     if (sort === "new") return [...f].sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
     return f;
-  }, [items, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort]);
+  }, [shown, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort]);
   const filtering = !!(q || type || shape || ctFrom || ctTo || priceFrom || priceTo || onlyNew);
   const clear = () => { setQ(""); setType(""); setShape(""); setCtFrom(""); setCtTo(""); setPriceFrom(""); setPriceTo(""); setOnlyNew(false); };
 
@@ -232,11 +237,17 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
               New this week
             </label>
           )}
+          {soldOut > 0 && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input type="checkbox" checked={showSoldOut} onChange={(e) => setShowSoldOut(e.target.checked)} className="size-5 accent-forest" />
+              Show out of stock ({soldOut})
+            </label>
+          )}
           {filtering && <button type="button" onClick={clear} className="min-h-11 rounded-md px-3 text-sm font-medium text-forest underline-offset-4 hover:underline">Clear filters</button>}
         </div>
       </form>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft print:hidden">{filtered.length === items.length ? `${items.length} designs` : `Showing ${filtered.length} of ${items.length} designs`}</p>
+      <p role="status" aria-live="polite" className="text-sm text-ink-soft print:hidden">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4 print:grid-cols-3">
         {filtered.map((i) => {
@@ -248,7 +259,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 <div className="relative aspect-square w-full shrink-0 overflow-hidden">
                   <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
                   <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
-                    <span className={clsx("rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm", i.count === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory")}>{stockText(i.count)}</span>
+                    <span className={clsx("rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm", stockTone(i.count))}>{stockText(i.count)}</span>
                     {isNew(i.added) && <span className="rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
                   </span>
                   {(videos || extra) && (
@@ -271,8 +282,8 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
         })}
         {filtered.length === 0 && (
           <li className="col-span-full rounded-md border border-gold-soft bg-white p-10 text-center text-ink-soft">
-            {items.length === 0 ? "Nothing in stock right now." : "No designs match."}
-            {filtering && items.length > 0 && <> <button type="button" onClick={clear} className="font-medium text-forest underline underline-offset-4">Clear filters</button></>}
+            {shown.length === 0 ? (soldOut > 0 ? "Nothing in stock right now. Tick \"Show out of stock\" to see earlier designs." : "Nothing in stock right now.") : "No designs match."}
+            {filtering && shown.length > 0 && <> <button type="button" onClick={clear} className="font-medium text-forest underline underline-offset-4">Clear filters</button></>}
           </li>
         )}
       </ul>
@@ -290,10 +301,13 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 </p>
                 <h2 className="font-display text-3xl text-forest">{cur.title}</h2>
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className={clsx("rounded-full px-3 py-1 text-sm font-semibold", cur.count === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory")}>{stockText(cur.count)}</span>
+                  <span className={clsx("rounded-full px-3 py-1 text-sm font-semibold", stockTone(cur.count))}>{stockText(cur.count)}</span>
                   {cur.price != null && <span className="font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></span>}
                 </p>
               </div>
+              {cur.count === 0 && (
+                <p className="rounded-md bg-parchment p-3 text-sm">This design is sold out right now. {myList ? "Add it to your list and send us a request if you would like one made." : "Ask us if you would like one made."}</p>
+              )}
               {myList && <div>{listButton(cur, true)}</div>}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gold-soft pt-4 text-sm">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}

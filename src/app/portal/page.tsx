@@ -32,7 +32,7 @@ export default async function PortalPage() {
     <PortalShell active="/portal">
       <div className="print:hidden">
         <PortalHeading eyebrow="Buyer catalogue" title="Available" accent="now">
-          <p>{items.length} designs in stock. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add designs to your list, then send it to ask about them or to request a hold or memo.</p>
+          <p>{items.filter((i) => i.count > 0).length} designs in stock. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add designs to your list, then send it to ask about them or to request a hold or memo.</p>
         </PortalHeading>
       </div>
       <BuyerCatalogue items={items} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
