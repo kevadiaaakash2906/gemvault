@@ -30,5 +30,5 @@ export const CATEGORIES: Category[] = [
   { name: "Rings", kind: "ring", metal: "white", video: "" },
   { name: "Earrings", kind: "earrings", metal: "white", video: "" },
   { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/CLBR-0423A.mp4", poster: "/media/CLBR-0423A.jpg", model: "CLBR-0423A" },
-  { name: "Necklaces", kind: "necklace", metal: "white", video: "" },
+  { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/CHNK-0108A.mp4", poster: "/media/CHNK-0108A.jpg", model: "CHNK-0108A" },
 ];
