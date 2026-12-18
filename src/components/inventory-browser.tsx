@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
@@ -111,7 +111,11 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
 
   const types = useMemo(() => [...new Set(items.map((i) => i.type).filter((t): t is string => !!t))].sort(), [items]);
-  const shapes = useMemo(() => shapeOptions(items), [items]);
+  // Only the shapes that exist for the chosen jewellery type.
+  const shapesFor = useCallback((t: string) => shapeOptions(t ? items.filter((i) => i.type === t) : items), [items]);
+  const shapes = useMemo(() => shapesFor(type), [shapesFor, type]);
+  // A shape the new type has none of would show no designs, so it is cleared.
+  const pickType = (t: string) => { setType(t); if (shape && !shapesFor(t).includes(shape)) setShape(""); };
   const anyPrice = items.some((i) => i.price != null);
   const anyNew = items.some((i) => isNew(i.added));
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
@@ -168,7 +172,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
           <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
             <input id="q" value={q} autoComplete="off" placeholder="Style, type or shape" onChange={(e) => setQ(e.target.value)} className={input} /></div>
           <div><label htmlFor="type" className="block text-sm font-medium">Jewelry type</label>
-            <select id="type" value={type} onChange={(e) => setType(e.target.value)} className={input}><option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
+            <select id="type" value={type} onChange={(e) => pickType(e.target.value)} className={input}><option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
           <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
             <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
           <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
