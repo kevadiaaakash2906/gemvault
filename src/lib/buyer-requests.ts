@@ -37,6 +37,8 @@ export const requestSchema = z.object({
 });
 export type RequestValues = z.infer<typeof requestSchema>;
 
+export const deleteRequestSchema = z.object({ id: z.uuid("Invalid request.") });
+
 export const requestStatusSchema = z.object({
   id: z.uuid("Invalid request."),
   status: z.enum(REQUEST_STATUSES),

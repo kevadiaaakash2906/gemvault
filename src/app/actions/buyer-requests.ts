@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requirePermission, requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { requestSchema, requestStatusSchema } from "@/lib/buyer-requests";
+import { deleteRequestSchema, requestSchema, requestStatusSchema } from "@/lib/buyer-requests";
 import type { ActionResult } from "@/app/actions/auth";
 
 const MIGRATION = "supabase/migrations/20261218000029_buyer_portal.sql";
@@ -35,4 +35,19 @@ export async function setBuyerRequestStatus(values: unknown): Promise<ActionResu
   revalidatePath("/dashboard/requests");
   revalidatePath("/dashboard", "layout");
   return { success: p.data.status === "new" ? "Moved back to new." : p.data.status === "done" ? "Marked done." : "Marked declined." };
+}
+
+/** The owner deletes a request for good (a test, spam or a duplicate). The audit log keeps a note of it. */
+export async function deleteBuyerRequest(values: unknown): Promise<ActionResult> {
+  await requirePermission("requests.delete");
+  const p = deleteRequestSchema.safeParse(values);
+  if (!p.success) return { error: "Invalid request." };
+  const { error } = await (await createClient()).rpc("delete_buyer_request", { p_id: p.data.id });
+  if (error) {
+    if (error.code === "42883" || error.code === "PGRST202") return { error: "Deleting needs its database update first (supabase/migrations/20261218000030_delete_buyer_request.sql)." };
+    return { error: friendly(error) };
+  }
+  revalidatePath("/dashboard/requests");
+  revalidatePath("/dashboard", "layout");
+  return { success: "Request deleted." };
 }
