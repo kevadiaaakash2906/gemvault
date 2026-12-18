@@ -1,21 +1,12 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, newPasswordSchema, resetRequestSchema } from "@/lib/validation";
 import { registerBuyerSchema } from "@/lib/buyer-access";
+import { siteUrl } from "@/lib/site-url";
 
 export type ActionResult = { error?: string; success?: string };
-
-async function siteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return `${proto}://${host}`;
-}
 
 export async function login(values: unknown): Promise<ActionResult> {
   const parsed = loginSchema.safeParse(values);
