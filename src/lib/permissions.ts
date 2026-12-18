@@ -24,6 +24,7 @@ export const PERMISSIONS = {
   "share.manage": ["owner", "staff"],   // private catalogue links for buyers
   "requests.view": ["owner", "staff"],    // enquiries, hold and memo requests sent by approved buyers
   "requests.manage": ["owner", "staff"],  // mark a buyer's request done or declined
+  "requests.delete": ["owner"],           // delete a buyer's request for good
   "orders.view": ["owner", "staff", "seller", "pv_staff"],
   "orders.edit": ["owner", "staff"],
   "pvinere.edit": ["owner", "staff", "pv_staff"],   // add and edit P-Vinere pieces

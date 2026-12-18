@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
-import { setBuyerRequestStatus } from "@/app/actions/buyer-requests";
+import { deleteBuyerRequest, setBuyerRequestStatus } from "@/app/actions/buyer-requests";
 import { Button, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { REQUEST_KIND_SHORT, type RequestRow, type RequestStatus } from "@/lib/buyer-requests";
@@ -12,8 +12,8 @@ const when = (ts: string) => new Date(ts).toLocaleString("en-GB", { day: "2-digi
 const KIND_TONE = { enquiry: "bg-sky-100 text-sky-900", hold: "bg-amber-100 text-amber-900", memo: "bg-violet-100 text-violet-900" } as const;
 const STATUS_TEXT: Record<RequestStatus, string> = { new: "New", done: "Done", declined: "Declined" };
 
-/** One buyer request in the dashboard inbox: what they asked for, and buttons to mark it done or declined with a reply. */
-export function BuyerRequestRow({ row, canManage }: { row: RequestRow; canManage: boolean }) {
+/** One buyer request in the dashboard inbox: what they asked for, buttons to mark it done or declined with a reply, and (owners) delete. */
+export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: RequestRow; canManage: boolean; canDelete?: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [reply, setReply] = useState(row.staff_note ?? "");
@@ -26,6 +26,16 @@ export function BuyerRequestRow({ row, canManage }: { row: RequestRow; canManage
     const r = await setBuyerRequestStatus({ id: row.id, status, staffNote: reply.trim() || undefined });
     if (r.error) setError(r.error); else { toast.success(r.success ?? "Saved."); router.refresh(); }
   });
+
+  const remove = () => {
+    const who = row.buyer_name ?? row.full_name ?? row.email;
+    if (!window.confirm(`Delete this request from ${who} for good? The buyer will no longer see it under My requests. This cannot be undone.`)) return;
+    start(async () => {
+      setError(undefined);
+      const r = await deleteBuyerRequest({ id: row.id });
+      if (r.error) setError(r.error); else { toast.success(r.success ?? "Deleted."); router.refresh(); }
+    });
+  };
 
   return (
     <li className="space-y-3 rounded-md border border-gold-soft bg-white p-4">
@@ -61,9 +71,15 @@ export function BuyerRequestRow({ row, canManage }: { row: RequestRow; canManage
             {row.status !== "declined" && <Button type="button" variant="ghost" loading={pending} onClick={() => set("declined")}>Decline</Button>}
             {row.status !== "new" && <Button type="button" variant="ghost" loading={pending} onClick={() => set("new")}>Move back to new</Button>}
             {row.status !== "new" && reply.trim() !== (row.staff_note ?? "") && <Button type="button" variant="ghost" loading={pending} onClick={() => set(row.status)}>Save reply</Button>}
+            {canDelete && <Button type="button" variant="danger" loading={pending} onClick={remove} className="sm:ml-auto">Delete</Button>}
           </div>
         </div>
-      ) : row.staff_note && <p className="text-sm"><span className="text-ink-soft">Reply: </span>{row.staff_note}</p>}
+      ) : (
+        <>
+          {row.staff_note && <p className="text-sm"><span className="text-ink-soft">Reply: </span>{row.staff_note}</p>}
+          {canDelete && <Button type="button" variant="danger" loading={pending} onClick={remove}>Delete</Button>}
+        </>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
     </li>
   );

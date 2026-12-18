@@ -44,7 +44,7 @@ export default async function BuyerRequestsPage({ searchParams }: { searchParams
         </p>
       ) : (
         <ul className="space-y-3">
-          {rows.map((r) => <BuyerRequestRow key={r.id} row={r} canManage={can(session.role, "requests.manage")} />)}
+          {rows.map((r) => <BuyerRequestRow key={r.id} row={r} canManage={can(session.role, "requests.manage")} canDelete={can(session.role, "requests.delete")} />)}
           {rows.length === 0 && <li className="rounded-md border border-gold-soft bg-white p-8 text-center text-ink-soft">{status === "new" ? "No new requests." : "Nothing here."}</li>}
         </ul>
       )}
