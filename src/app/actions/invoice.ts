@@ -10,7 +10,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42883" || error.code === "PGRST202") return "This feature needs its database update first (supabase/migrations/20261203000015_invoice_settings.sql).";
   if (error.code === "23514") return "One of the values is outside the allowed range.";
   if (error.code === "42501" || error.code === "P0001") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 export async function saveInvoiceSettings(values: unknown): Promise<ActionResult> {

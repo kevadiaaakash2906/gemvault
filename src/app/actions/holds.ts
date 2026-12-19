@@ -13,7 +13,7 @@ const PRICE = /^\d{1,12}(\.\d{1,2})?$/;
 function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
   if (error.code === "42883" || error.code === "PGRST202") return "This feature needs its database update first (supabase/migrations/20261206000018_holds_are_memos.sql).";
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 type HoldInput = { held_by: string; since?: string; note?: string; memo?: string };

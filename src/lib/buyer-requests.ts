@@ -37,10 +37,10 @@ export const requestSchema = z.object({
 });
 export type RequestValues = z.infer<typeof requestSchema>;
 
-export const deleteRequestSchema = z.object({ id: z.uuid("Invalid request.") });
+export const deleteRequestSchema = z.object({ id: z.uuid("This page is out of date. Refresh it and try again.") });
 
 export const requestStatusSchema = z.object({
-  id: z.uuid("Invalid request."),
+  id: z.uuid("This page is out of date. Refresh it and try again."),
   status: z.enum(REQUEST_STATUSES),
   staffNote: z.string().trim().max(500, "The reply is too long (500 characters at most).").optional(),
 });

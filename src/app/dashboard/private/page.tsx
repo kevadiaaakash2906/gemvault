@@ -72,7 +72,7 @@ export default async function PrivatePiecesPage({ searchParams }: { searchParams
     <div className="max-w-5xl space-y-6">
       <div>
         <h1 className="font-display text-3xl text-forest">Private pieces</h1>
-        <p className="mt-1 text-ink-soft">
+        <p className="mt-1 max-w-prose text-ink-soft">
           Pieces you make private never appear in the buyer catalogue or on share links: they are not counted, and a design whose pieces are all private is not shown at all, not even as out of stock.
           You and your team still see them everywhere else. Only owners can change this. {privateCount > 0 && <strong className="font-medium text-forest">{privateCount} {privateCount === 1 ? "piece is" : "pieces are"} private now.</strong>}
         </p>

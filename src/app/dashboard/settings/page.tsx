@@ -13,7 +13,7 @@ export default async function SettingsPage() {
     <div className="max-w-xl space-y-6">
       <div>
         <h1 className="font-display text-3xl text-forest">Rates</h1>
-        <p className="mt-1 text-ink-soft">New orders use these to work out Gold Amount, Labor Amount and the dollar cost. Old orders keep the amounts they were saved with.</p>
+        <p className="mt-1 max-w-prose text-ink-soft">New orders use these to work out Gold Amount, Labor Amount and the dollar cost. Old orders keep the amounts they were saved with.</p>
       </div>
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <Link href="/dashboard/settings/invoice" className="text-gold-deep underline underline-offset-4">Invoice settings</Link>

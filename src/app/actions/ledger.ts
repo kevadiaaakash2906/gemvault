@@ -17,7 +17,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "23514") return "One of the values is outside the allowed range. Check the weights, prices and dates.";
   if (error.code === "22007" || error.code === "22008") return "One of the dates is not valid.";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 export async function saveOrder(values: unknown): Promise<SaveResult> {
@@ -141,7 +141,7 @@ export async function deleteReturn(values: unknown): Promise<ActionResult> {
 export async function deleteRecord(values: unknown): Promise<ActionResult> {
   await requirePermission("records.delete");
   const p = deleteSchema.safeParse(values);
-  if (!p.success) return { error: "Invalid request." };
+  if (!p.success) return { error: "This page is out of date. Refresh it and try again." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_record", { p_kind: p.data.kind, p_id: p.data.id });
   if (error) return { error: friendly(error) };

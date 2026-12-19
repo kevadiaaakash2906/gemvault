@@ -10,7 +10,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42883" || error.code === "PGRST202") return "This feature needs its database update first (supabase/migrations/20261208000021_pv_staff_access.sql).";
   if (error.code === "23514") return "One of the values is outside the allowed range. Check the weights, prices and dates.";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 /** Adds or edits a P-Vinere piece. Same fields and rules as an order, numbered on its own. */

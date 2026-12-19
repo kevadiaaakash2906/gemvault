@@ -27,7 +27,7 @@ export default async function BulkUploadPage() {
       <div>
         <p className="text-sm"><Link href="/dashboard/styles" className="text-forest underline-offset-4 hover:underline">Styles</Link> <span className="text-ink-soft">/ Bulk upload</span></p>
         <h1 className="mt-1 font-display text-3xl text-forest">Bulk upload photos and videos</h1>
-        <p className="mt-1 text-ink-soft">
+        <p className="mt-1 max-w-prose text-ink-soft">
           Name each file by its model number, for example <code className="rounded bg-parchment px-1">CLBR-0423A.mp4</code>. For a second photo of the same piece add a number:
           <code className="rounded bg-parchment px-1">CLBR-0423A (2).jpg</code>. A style without a photo gets its first photo as the main one; everything else goes into its gallery (up to 12).
         </p>

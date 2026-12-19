@@ -13,7 +13,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "23505") return "This payment was already recorded.";
   if (error.code === "23503") return "Something else still points to this buyer, so it could not be changed.";
   if (error.code === "42883" || error.code === "PGRST202") return "This feature needs its database update first (supabase/migrations/20261205000017_buyer_payments.sql).";
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 export async function renameBuyer(values: { id: string; name: string }): Promise<ActionResult> {

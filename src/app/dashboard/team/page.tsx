@@ -20,7 +20,7 @@ export default async function TeamPage() {
     <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="font-display text-3xl text-forest">Team</h1>
-        <p className="mt-1 text-ink-soft">
+        <p className="mt-1 max-w-prose text-ink-soft">
           Add people in Supabase (Authentication, then Users), then give them a name and a role here. You cannot change your own role.
         </p>
       </div>

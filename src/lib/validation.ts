@@ -21,12 +21,12 @@ export const newPasswordSchema = z
   .refine((v) => v.password === v.confirm, { message: "The two passwords do not match.", path: ["confirm"] });
 
 export const setRoleSchema = z.object({
-  userId: z.uuid("Invalid user."),
+  userId: z.uuid("This person could not be found. Refresh the page and try again."),
   role: z.enum(["owner", "staff", "seller"], { error: "Choose a role." }),
 });
 
 export const setActiveSchema = z.object({
-  userId: z.uuid("Invalid user."),
+  userId: z.uuid("This person could not be found. Refresh the page and try again."),
   active: z.boolean(),
 });
 

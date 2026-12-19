@@ -26,7 +26,7 @@ export default async function BuyerRequestsPage({ searchParams }: { searchParams
     <div className="max-w-5xl space-y-6">
       <div>
         <h1 className="font-display text-3xl text-forest">Buyer requests</h1>
-        <p className="mt-1 text-ink-soft">Lists that approved buyers send from the catalogue. Nothing is reserved automatically: put a piece on hold from <Link href="/dashboard/out" className="underline underline-offset-4">Out with customers</Link> or make a memo as usual, then mark the request done and add a short reply the buyer will see.</p>
+        <p className="mt-1 max-w-prose text-ink-soft">Lists that approved buyers send from the catalogue. Nothing is reserved automatically: put a piece on hold from <Link href="/dashboard/out" className="underline underline-offset-4">Out with customers</Link> or make a memo as usual, then mark the request done and add a short reply the buyer will see.</p>
       </div>
 
       <nav aria-label="Filter by status" className="flex flex-wrap gap-2">

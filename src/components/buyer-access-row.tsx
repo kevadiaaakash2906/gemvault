@@ -49,7 +49,8 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="size-5" checked={prices} onChange={(e) => setPrices(e.target.checked)} /> Show list prices</label>
           {approved ? (
             <>
-              <Button type="button" variant="ghost" loading={pending} disabled={prices === showPrices} onClick={save}>Save</Button>
+              {/* Only offered once the tick has changed, so there is never a greyed-out Save to puzzle over. */}
+              {prices !== showPrices && <Button type="button" variant="ghost" loading={pending} onClick={save}>Save</Button>}
               <Button type="button" variant="danger" loading={pending} onClick={revoke}>Remove access</Button>
             </>
           ) : (
@@ -66,7 +67,7 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
               {buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </div>
-          <Button type="button" variant="ghost" loading={pending} disabled={link === (buyerId ?? "")} onClick={saveLink}>{link ? "Link" : "Unlink"}</Button>
+          {link !== (buyerId ?? "") && <Button type="button" variant="ghost" loading={pending} onClick={saveLink}>{link ? "Link" : "Unlink"}</Button>}
         </div>
       )}
       {error && <Notice tone="error">{error}</Notice>}
