@@ -1,47 +1,83 @@
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
+import { ArrowLeft, LayoutGrid, LogOut, ReceiptText, Send } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { LUX } from "@/lib/lux-theme";
 
-const TABS = [
-  { href: "/portal", label: "Catalogue" },
-  { href: "/portal/requests", label: "My requests" },
-  { href: "/portal/account", label: "My account" },
+const PAGES = [
+  { href: "/portal", label: "Catalogue", icon: LayoutGrid },
+  { href: "/portal/requests", label: "Requests", icon: Send },
+  { href: "/portal/account", label: "Account", icon: ReceiptText },
 ] as const;
+type Page = (typeof PAGES)[number]["href"];
 
-/** The frame around every buyer page: logo, tabs and sign out. Tabs are hidden while the buyer waits for approval. */
-export function PortalShell({ active, tabs = true, children }: { active?: (typeof TABS)[number]["href"]; tabs?: boolean; children: React.ReactNode }) {
+/** The name to greet a buyer by: their company as they gave it at sign-up, else the start of their email. */
+export function buyerName(fullName: string | null, email: string): string {
+  const n = (fullName ?? "").replace(/^Buyer:\s*/i, "").trim();
+  return n || email.split("@")[0];
+}
+
+/**
+ * The frame around every buyer page: a slim bar with the logo and one round menu button (the buyer's initial),
+ * which opens Catalogue, Requests, Account and Sign out. While the buyer waits for approval the menu has only Sign out.
+ */
+export function PortalShell({ active, tabs = true, name, children }: { active?: Page; tabs?: boolean; name?: string; children: React.ReactNode }) {
+  const initial = (name?.trim()[0] ?? "V").toUpperCase();
   return (
     <div className={`${LUX} min-h-dvh bg-pearl`}>
-      <header className="lux-bar print:hidden">
-        <div className="flex items-center justify-between px-5 py-4">
-          <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-12 w-auto sm:h-14" />
-          <form action={logout}><button type="submit" className="min-h-11 rounded-full px-4 text-[0.72rem] font-medium uppercase tracking-[0.2em] text-rose-soft hover:bg-white/10 hover:text-white">Sign out</button></form>
+      <header className="lux-bar sticky top-0 z-30 print:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
+          <Link href="/portal" aria-label="Catalogue"><Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-10 w-auto" /></Link>
+          <details className="group relative">
+            <summary aria-label="Menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-white/10 font-display text-lg text-white ring-1 ring-white/20 transition hover:bg-white/20 group-open:bg-white group-open:text-noir [&::-webkit-details-marker]:hidden">
+              {initial}
+            </summary>
+            <div className="pop-in absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl bg-white text-noir shadow-2xl ring-1 ring-black/5">
+              {name && (
+                <div className="border-b border-gold-soft px-4 py-3">
+                  <p className="text-xs text-ink-soft">Signed in as</p>
+                  <p className="truncate font-medium">{name}</p>
+                </div>
+              )}
+              {tabs && (
+                <nav aria-label="Buyer pages" className="p-1.5">
+                  {PAGES.map(({ href, label, icon: Icon }) => (
+                    <Link key={href} href={href} aria-current={active === href ? "page" : undefined}
+                      className={clsx("flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition", active === href ? "bg-parchment font-medium text-forest" : "hover:bg-parchment/60")}>
+                      <Icon className="size-4 text-ink-soft" aria-hidden />{label}
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              <form action={logout} className={clsx("p-1.5", tabs && "border-t border-gold-soft")}>
+                <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-ink-soft transition hover:bg-parchment/60 hover:text-noir">
+                  <LogOut className="size-4" aria-hidden />Sign out
+                </button>
+              </form>
+            </div>
+          </details>
         </div>
-        {tabs && (
-          <nav aria-label="Buyer pages" className="flex gap-1 overflow-x-auto px-3 sm:px-5">
-            {TABS.map((t) => (
-              <Link key={t.href} href={t.href} aria-current={active === t.href ? "page" : undefined}
-                className={clsx("nav-link relative min-h-11 shrink-0 px-3 py-3 text-[0.72rem] font-medium uppercase tracking-[0.2em] transition-colors",
-                  active === t.href ? "text-white" : "text-rose-soft/80 hover:text-white")}>
-                {t.label}
-              </Link>
-            ))}
-          </nav>
-        )}
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 pb-28 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-28 sm:px-6 sm:py-8">{children}</main>
     </div>
   );
 }
 
-export function PortalHeading({ eyebrow, title, accent, children }: { eyebrow: string; title: string; accent?: string; children?: React.ReactNode }) {
+/** The top of a secondary buyer page: a quiet way back to the catalogue, then the title. */
+export function PortalTitle({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <div className="text-center sm:text-left">
-      <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-deep">{eyebrow}</p>
-      <h1 className="mt-2 font-display text-4xl font-light text-forest sm:text-5xl">{title}{accent && <> <em className="rose-text-dark">{accent}</em></>}</h1>
-      {children && <div className="mt-2 font-light text-ink-soft">{children}</div>}
+    <div className="space-y-3">
+      <Link href="/portal" className="inline-flex min-h-9 items-center gap-1.5 text-sm text-ink-soft hover:text-forest print:hidden"><ArrowLeft className="size-4" aria-hidden /> Catalogue</Link>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-light text-forest sm:text-4xl">{title}</h1>
+          {sub && <p className="mt-0.5 text-sm text-ink-soft">{sub}</p>}
+        </div>
+        {children}
+      </div>
     </div>
   );
 }
+
+export { RowChevron } from "./row-chevron";
