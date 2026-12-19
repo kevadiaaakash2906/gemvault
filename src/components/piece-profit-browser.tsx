@@ -11,13 +11,21 @@ import { ClientPager } from "@/components/client-pager";
 export type PieceRow = {
   kind: string; piece_id: string; sr_no: number; label: string; buyer: string; memo_no: string; date_sold: string | null;
   sale_price: number; cost: number | null; cost_known: boolean; profit: number | null;
+  company?: string;   // set on P-Vinere and ADORNET pieces; Vinere orders and trades have none
 };
 export type PieceInitial = { q: string; kind: string; missing: boolean; page: number };
 const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
 const money = (n: number) => <span className={n < 0 ? "text-danger" : ""}>{usd.format(n)}</span>;
 const th = (label: string, right?: boolean) => <th key={label} scope="col" className={`px-3 py-2 font-medium whitespace-nowrap ${right ? "text-right" : "text-left"}`}>{label}</th>;
 const costMissing = <span className="font-medium text-amber-700">Cost missing</span>;
-const href = (p: PieceRow) => `/dashboard/${p.kind === "Order" ? "orders" : "trading"}/${p.piece_id}`;
+/** The Type filter: Vinere orders, trades, or one of the other companies. */
+export const PIECE_KINDS = ["Order", "Trade", "pvinere", "adornet"] as const;
+const KIND_LABEL: Record<string, string> = { Order: "Vinere", Trade: "Trade", pvinere: "P-Vinere", adornet: "ADORNET" };
+const kindOf = (p: PieceRow) => (p.company === "pvinere" || p.company === "adornet" ? p.company : p.kind);
+const href = (p: PieceRow) => {
+  const k = kindOf(p);
+  return `/dashboard/${k === "Order" ? "orders" : k === "Trade" ? "trading" : k}/${p.piece_id}`;
+};
 
 /** The "Per piece" profit list. Search and filters work in the browser, so they are instant. */
 export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initial: PieceInitial }) {
@@ -27,7 +35,7 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
   const [page, setPage] = useState(initial.page);
 
   const filtered = useMemo(() => rows
-    .filter((r) => (!kind || r.kind === kind) && (!missing || !r.cost_known) && matchText([r.label, r.buyer, r.memo_no], q))
+    .filter((r) => (!kind || kindOf(r) === kind) && (!missing || !r.cost_known) && matchText([r.label, r.buyer, r.memo_no], q))
     .sort((a, b) => {
       const x = a.date_sold, y = b.date_sold;
       if (x !== y) { if (!x) return 1; if (!y) return -1; const c = y.localeCompare(x); if (c) return c; }
@@ -52,7 +60,7 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
         <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
           <input id="q" value={q} autoComplete="off" placeholder="Style, item, buyer or memo" onChange={(e) => change(() => setQ(e.target.value))} className={input} /></div>
         <div><label htmlFor="kind" className="block text-sm font-medium">Type</label>
-          <select id="kind" value={kind} onChange={(e) => change(() => setKind(e.target.value))} className={input}><option value="">Orders and trades</option><option value="Order">Orders</option><option value="Trade">Trades</option></select></div>
+          <select id="kind" value={kind} onChange={(e) => change(() => setKind(e.target.value))} className={input}><option value="">All pieces</option>{PIECE_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select></div>
         <div><label htmlFor="missing" className="block text-sm font-medium">Cost</label>
           <select id="missing" value={missing ? "1" : ""} onChange={(e) => change(() => setMissing(e.target.value === "1"))} className={input}><option value="">All sold pieces</option><option value="1">Cost missing</option></select></div>
         <button type="button" onClick={() => change(() => { setQ(""); setKind(""); setMissing(false); })} disabled={!anyFilter} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
@@ -68,7 +76,7 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
               const known = p.cost_known === true;
               return (
                 <tr key={`${p.kind}-${p.piece_id}`} className="hover:bg-ivory">
-                  <td className="px-3 py-2">{p.kind}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{KIND_LABEL[kindOf(p)]}</td>
                   <td className="px-3 py-2"><Link href={href(p)} className="font-medium text-forest underline underline-offset-4">{p.sr_no}</Link></td>
                   <td className="px-3 py-2">{p.label}</td><td className="px-3 py-2">{p.buyer}</td><td className="px-3 py-2">{p.memo_no}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{fmtDate(p.date_sold)}</td>
@@ -88,7 +96,7 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
         {visible.map((p) => {
           const known = p.cost_known === true;
           return (
-            <Tile key={`${p.kind}-${p.piece_id}`} title={`${p.kind} #${p.sr_no} · ${p.label}`} subtitle={p.buyer}
+            <Tile key={`${p.kind}-${p.piece_id}`} title={`${KIND_LABEL[kindOf(p)]} #${p.sr_no} · ${p.label}`} subtitle={p.buyer}
               right={<p className="font-medium">{known ? money(num(p.profit)) : costMissing}</p>}
               facts={[["Sold to", p.buyer], ["Memo", p.memo_no], ["Date sold", fmtDate(p.date_sold)], ["Sale price", usd.format(num(p.sale_price))], ["Cost", known ? usd.format(num(p.cost)) : "—"], ["Margin", known ? fmtPct(marginPct(num(p.profit), num(p.sale_price))) : "—"]]}
               href={href(p)} hrefLabel="Open / edit" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageTone, daysWaiting, fmtPct, marginPct, monthLabel, memoAfterSale, refundDue, signedUsd, waitingLabel } from "@/lib/reports";
+import { ageTone, daysWaiting, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, memoAfterSale, refundDue, signedUsd, waitingLabel } from "@/lib/reports";
 
 const today = new Date("2026-10-27T09:00:00Z");
 
@@ -80,5 +80,29 @@ describe("memoAfterSale", () => {
   });
   it("handles cents without drifting", () => {
     expect(memoAfterSale(0.1, 0, 0, 0.2)).toEqual({ bill: 0.3, balance: 0.3 });
+  });
+});
+
+describe("mergeMonths / mergeBuyers (P-Vinere and ADORNET on the Profit tab)", () => {
+  const months = [
+    { month: "2026-09-01", pieces_sold: 2, sales: 1500, costed_sales: 1500, order_profit: 400, trade_profit: 200, expenses: 100, net_profit: 500, no_cost_pieces: 0, no_cost_sales: 0 },
+    { month: null, pieces_sold: 1, sales: 50, costed_sales: 0, order_profit: 0, trade_profit: 0, expenses: 0, net_profit: 0, no_cost_pieces: 1, no_cost_sales: 50 },
+  ];
+  const pieces = [
+    { company: "pvinere", buyer_id: "b1", buyer: "ALPHA", date_sold: "2026-09-02", sale_price: "500", cost_known: true, profit: "300" },
+    { company: "adornet", buyer_id: "b2", buyer: "BETA", date_sold: "2026-10-01", sale_price: 900, cost_known: true, profit: 200 },
+    { company: "adornet", buyer_id: "b2", buyer: "BETA", date_sold: "2026-10-05", sale_price: 100, cost_known: false, profit: null },
+  ];
+  it("adds each company's profit to the month it was sold in, newest first, no-date last", () => {
+    const m = mergeMonths(months, pieces);
+    expect(m.map((x) => x.month)).toEqual(["2026-10-01", "2026-09-01", null]);
+    expect(m[1]).toMatchObject({ pieces_sold: 3, sales: 2000, costed_sales: 2000, order_profit: 400, pv_profit: 300, ad_profit: 0, net_profit: 800 });
+    expect(m[0]).toMatchObject({ pieces_sold: 2, sales: 1000, costed_sales: 900, ad_profit: 200, net_profit: 200, no_cost_pieces: 1, no_cost_sales: 100, expenses: 0 });
+  });
+  it("adds pieces to existing buyers and creates buyers who only bought from the other companies", () => {
+    const b = mergeBuyers([{ buyer_id: "b1", buyer: "ALPHA", pieces_sold: 2, sales: 1500, costed_sales: 1500, order_profit: 400, trade_profit: 200, profit: 600, no_cost_pieces: 0 }], pieces);
+    expect(b.map((x) => x.buyer)).toEqual(["ALPHA", "BETA"]);
+    expect(b[0]).toMatchObject({ pieces_sold: 3, sales: 2000, pv_profit: 300, profit: 900 });
+    expect(b[1]).toMatchObject({ pieces_sold: 2, sales: 1000, costed_sales: 900, ad_profit: 200, profit: 200, no_cost_pieces: 1 });
   });
 });
