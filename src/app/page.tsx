@@ -150,7 +150,6 @@ export default function Home() {
                     <p className="mt-4 font-display text-xl font-medium sm:text-2xl">
                       <span className="cat-label">{c.name}</span>
                     </p>
-                    {c.model && <p className="mt-1 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-mauve">Model {c.model}</p>}
                   </Link>
                 </li>
               ))}
