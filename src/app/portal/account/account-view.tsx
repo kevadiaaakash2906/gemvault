@@ -1,6 +1,9 @@
+"use client";
+
 import clsx from "clsx";
 import { fmtDate, usd } from "@/lib/ledger";
 import { SITE } from "@/lib/site";
+import { RowChevron } from "../row-chevron";
 
 export type MemoItem = { label: string; type: string | null; price: number | null; sold: string | null };
 type Memo = { memo_no: string; date: string; pieces: number; total: number; paid: number; balance: number; status: string; items: MemoItem[] };
@@ -9,110 +12,108 @@ export type Account =
   | { linked: true; buyer: string; billed: number; paid: number; balance: number; memos: Memo[];
       payments: { memo_no: string; paid_on: string; amount: number }[]; out: { label: string; since: string; memo_no: string | null }[] };
 
-const STATUS_TONE: Record<string, string> = { Paid: "bg-emerald-100 text-emerald-900", Partial: "bg-amber-100 text-amber-900", Unpaid: "bg-red-50 text-danger" };
+const DOT: Record<string, string> = { Paid: "bg-emerald-500", Partial: "bg-amber-400", Unpaid: "bg-rose" };
 const day = (d: string | null | undefined) => fmtDate(d ? d.slice(0, 10) : d);
+const card = "overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gold-soft/70";
 
-function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+/** A quiet "print" button for the statement. */
+export function PrintLink({ children }: { children: React.ReactNode }) {
   return (
-    <div className={clsx("rounded-xl border p-5", strong ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white")}>
-      <p className={clsx("text-xs font-medium uppercase tracking-[0.2em]", strong ? "text-rose-soft" : "text-ink-soft")}>{label}</p>
-      <p className="mt-1 font-display text-3xl">{value}</p>
-    </div>
+    <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm text-ink-soft ring-1 ring-gold-soft hover:bg-white hover:text-forest print:hidden">
+      {children}
+    </button>
+  );
+}
+
+function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="px-1 text-xs font-medium uppercase tracking-[0.2em] text-ink-soft">{title}{count ? ` · ${count}` : ""}</h2>
+      {children}
+    </section>
   );
 }
 
 /** The statement itself, apart from the page so it can be checked with sample data. */
 export function AccountView({ acc, failed }: { acc: Account | null; failed: boolean }) {
-  const error = failed;
+  if (!acc || !acc.linked) {
+    return (
+      <div className="py-12 text-center text-ink-soft">
+        <p>{failed ? "Your statement is not available right now." : "Your statement will appear here once we connect your account."}</p>
+        {SITE.email && <a href={`mailto:${SITE.email}?subject=${encodeURIComponent("Please link my buyer account")}`} className="mt-3 inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium text-forest ring-1 ring-gold-soft hover:bg-white">Ask us to connect it</a>}
+      </div>
+    );
+  }
+  const owes = acc.balance > 0;
   return (
-    <>
-      {!acc || !acc.linked ? (
-        <div className="rounded-md border border-gold-soft bg-white p-8 text-ink-soft">
-          <p>{error ? "Your account details are not available yet." : "Your account is not connected to our books yet."} Once we link it, you will see your memos, invoices, payments and balance here.</p>
-          {SITE.email && <p className="mt-2">To ask us to link it, write to <a href={`mailto:${SITE.email}?subject=${encodeURIComponent("Please link my buyer account")}`} className="font-medium text-forest underline underline-offset-4">{SITE.email}</a>.</p>}
-        </div>
-      ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Stat label="Total billed" value={usd.format(acc.billed)} />
-            <Stat label="Paid" value={usd.format(acc.paid)} />
-            <Stat label="Balance due" value={usd.format(acc.balance)} strong={acc.balance > 0} />
-          </div>
+    <div className="space-y-7">
+      <div className={clsx("rounded-3xl p-6 sm:p-7", owes ? "bg-forest text-ivory" : "bg-white ring-1 ring-gold-soft/70")}>
+        <p className={clsx("text-sm", owes ? "text-rose-soft" : "text-ink-soft")}>{owes ? "Balance due" : "You are all paid up"}</p>
+        <p className="mt-1 font-display text-5xl font-light tabular-nums">{usd.format(acc.balance)}</p>
+        <p className={clsx("mt-3 text-sm", owes ? "text-ivory/70" : "text-ink-soft")}>Billed {usd.format(acc.billed)} · Paid {usd.format(acc.paid)}</p>
+      </div>
 
-          {acc.out.length > 0 && (
-            <section aria-labelledby="out" className="space-y-3">
-              <h2 id="out" className="font-display text-2xl text-forest">Out with you on memo ({acc.out.length})</h2>
-              <ul className="divide-y divide-gold-soft rounded-md border border-gold-soft bg-white">
-                {acc.out.map((o, n) => (
-                  <li key={`${o.label}-${n}`} className="flex flex-wrap justify-between gap-2 px-4 py-3 text-sm">
-                    <span className="font-medium">{o.label}</span>
-                    <span className="text-ink-soft">{o.memo_no ? `Memo ${o.memo_no} · ` : ""}since {day(o.since)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section aria-labelledby="memos" className="space-y-3">
-            <h2 id="memos" className="font-display text-2xl text-forest">Memos and invoices</h2>
-            {acc.memos.length === 0 ? <p className="rounded-md border border-gold-soft bg-white p-6 text-ink-soft">No invoices yet.</p> : (
-              <ul className="space-y-3">
-                {acc.memos.map((m) => (
-                  <li key={m.memo_no} className="break-inside-avoid">
-                    <details className="group rounded-xl border border-gold-soft bg-white open:shadow-sm">
-                      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4">
-                        <span>
-                          <span className="font-display text-xl text-forest">Memo {m.memo_no}</span>
-                          <span className="ml-2 text-sm text-ink-soft">{day(m.date)} · {m.pieces} {m.pieces === 1 ? "piece" : "pieces"}</span>
-                        </span>
-                        <span className="flex items-center gap-3 text-sm">
-                          <span className="tabular-nums">{usd.format(m.total)}</span>
-                          {m.balance > 0 && <span className="tabular-nums text-ink-soft">due {usd.format(m.balance)}</span>}
-                          <span className={clsx("rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_TONE[m.status] ?? "bg-parchment")}>{m.status}</span>
-                        </span>
-                      </summary>
-                      <table className="w-full border-t border-gold-soft text-sm">
-                        <thead className="text-left text-ink-soft"><tr><th className="px-4 py-2 font-medium">Piece</th><th className="px-4 py-2 font-medium">Sold</th><th className="px-4 py-2 text-right font-medium">Price</th></tr></thead>
-                        <tbody className="divide-y divide-gold-soft">
-                          {m.items.map((i, n) => (
-                            <tr key={`${i.label}-${n}`}>
-                              <td className="px-4 py-2">{i.label}{i.type && <span className="text-ink-soft"> · {i.type}</span>}</td>
-                              <td className="px-4 py-2">{i.sold ? day(i.sold) : <span className="text-ink-soft">On memo</span>}</td>
-                              <td className="px-4 py-2 text-right tabular-nums">{i.price != null ? usd.format(i.price) : "—"}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                        <tfoot className="border-t border-gold-soft">
-                          <tr><td colSpan={2} className="px-4 py-2 text-right text-ink-soft">Paid</td><td className="px-4 py-2 text-right tabular-nums">{usd.format(m.paid)}</td></tr>
-                          <tr><td colSpan={2} className="px-4 py-2 text-right font-medium">Balance</td><td className="px-4 py-2 text-right font-semibold tabular-nums">{usd.format(m.balance)}</td></tr>
-                        </tfoot>
-                      </table>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section aria-labelledby="payments" className="space-y-3">
-            <h2 id="payments" className="font-display text-2xl text-forest">Payments received</h2>
-            {acc.payments.length === 0 ? <p className="rounded-md border border-gold-soft bg-white p-6 text-ink-soft">No payments yet.</p> : (
-              <table className="w-full overflow-hidden rounded-md border border-gold-soft bg-white text-sm">
-                <thead className="bg-parchment text-left"><tr><th className="px-4 py-2 font-medium">Date</th><th className="px-4 py-2 font-medium">Memo</th><th className="px-4 py-2 text-right font-medium">Amount</th></tr></thead>
-                <tbody className="divide-y divide-gold-soft">
-                  {acc.payments.map((p, n) => (
-                    <tr key={n} className={p.amount < 0 ? "text-ink-soft" : undefined}>
-                      <td className="px-4 py-2">{day(p.paid_on)}</td><td className="px-4 py-2">{p.memo_no}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">{p.amount < 0 ? `Refund ${usd.format(-p.amount)}` : usd.format(p.amount)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-          <p className="text-xs text-ink-soft">Figures are in US dollars and update as soon as we record a sale or payment. Questions about your statement? {SITE.email && <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a>}</p>
-        </>
+      {acc.out.length > 0 && (
+        <Section title="With you on memo" count={acc.out.length}>
+          <ul className={clsx(card, "divide-y divide-gold-soft/70")}>
+            {acc.out.map((o, n) => (
+              <li key={`${o.label}-${n}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span className="font-medium">{o.label}</span>
+                <span className="text-ink-soft">{o.memo_no ? `${o.memo_no} · ` : ""}{day(o.since)}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
       )}
-    </>
+
+      <Section title="Invoices" count={acc.memos.length}>
+        {acc.memos.length === 0 ? <p className="px-1 text-sm text-ink-soft">None yet.</p> : (
+          <ul className={clsx(card, "divide-y divide-gold-soft/70")}>
+            {acc.memos.map((m) => (
+              <li key={m.memo_no} className="break-inside-avoid">
+                <details className="group">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-parchment/40 [&::-webkit-details-marker]:hidden">
+                    <span className={clsx("size-2.5 shrink-0 rounded-full", DOT[m.status] ?? "bg-stone-300")} aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium">{m.memo_no}</span>
+                      <span className="block text-sm text-ink-soft">{day(m.date)} · {m.pieces} {m.pieces === 1 ? "piece" : "pieces"} · {m.status}</span>
+                    </span>
+                    <span className="text-right text-sm tabular-nums">
+                      <span className="block font-medium">{usd.format(m.total)}</span>
+                      {m.balance > 0 && <span className="block text-xs text-ink-soft">{usd.format(m.balance)} due</span>}
+                    </span>
+                    <RowChevron />
+                  </summary>
+                  <ul className="space-y-1.5 px-4 pb-4 pl-[2.375rem] text-sm">
+                    {m.items.map((i, n) => (
+                      <li key={`${i.label}-${n}`} className="flex justify-between gap-3">
+                        <span>{i.label}<span className="text-ink-soft">{i.type ? ` · ${i.type}` : ""}{i.sold ? "" : " · on memo"}</span></span>
+                        <span className="tabular-nums">{i.price != null ? usd.format(i.price) : "—"}</span>
+                      </li>
+                    ))}
+                    <li className="flex justify-between gap-3 border-t border-gold-soft/70 pt-1.5 text-ink-soft"><span>Paid</span><span className="tabular-nums">{usd.format(m.paid)}</span></li>
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Payments" count={acc.payments.length}>
+        {acc.payments.length === 0 ? <p className="px-1 text-sm text-ink-soft">None yet.</p> : (
+          <ul className={clsx(card, "divide-y divide-gold-soft/70")}>
+            {acc.payments.map((p, n) => (
+              <li key={n} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                <span><span className="font-medium">{day(p.paid_on)}</span><span className="text-ink-soft"> · {p.memo_no}</span></span>
+                <span className={clsx("tabular-nums", p.amount < 0 ? "text-ink-soft" : "font-medium text-forest")}>{p.amount < 0 ? `Refund ${usd.format(-p.amount)}` : usd.format(p.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <p className="px-1 text-xs text-ink-soft">In US dollars, updated as soon as we record a sale or payment.{SITE.email && <> Questions? <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a></>}</p>
+    </div>
   );
 }
