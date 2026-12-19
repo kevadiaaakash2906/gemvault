@@ -22,13 +22,11 @@ export type Category = {
   video?: string;
   /** Path of a still image under public/, shown before the video plays, e.g. "/media/rings.jpg". */
   poster?: string;
-  /** Model number of the piece in the video, shown under the tile, e.g. "CLBR-0423A". */
-  model?: string;
 };
 
 export const CATEGORIES: Category[] = [
-  { name: "Rings", kind: "ring", metal: "white", video: "" },
+  { name: "Rings", kind: "ring", metal: "white", video: "/media/rings.mp4", poster: "/media/rings.jpg" },
   { name: "Earrings", kind: "earrings", metal: "white", video: "" },
-  { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/CLBR-0423A.mp4", poster: "/media/CLBR-0423A.jpg", model: "CLBR-0423A" },
-  { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/CHNK-0108A.mp4", poster: "/media/CHNK-0108A.jpg", model: "CHNK-0108A" },
+  { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", poster: "/media/bracelets.jpg" },
+  { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/necklaces.mp4", poster: "/media/necklaces.jpg" },
 ];
