@@ -31,29 +31,51 @@ ${a.note ? `<p style="background:#f6efe6;padding:12px;border-radius:8px;white-sp
   return { subject, html, text };
 }
 
+/** "Vinere <alerts@x.com>" or "alerts@x.com" as a name and an address. */
+export function parseSender(raw: string, fallbackName: string): { name: string; email: string } {
+  const m = raw.trim().match(/^(.*?)\s*<([^>]+)>$/);
+  return m ? { name: m[1].trim() || fallbackName, email: m[2].trim() } : { name: fallbackName, email: raw.trim() };
+}
+
 /**
- * Emails the owner about a new buyer request through Resend (https://resend.com). Does nothing when RESEND_API_KEY
- * is not set. Never throws: a failed alert must not fail the buyer's request, which is already saved.
+ * Emails the owner about a new buyer request, through Brevo (https://brevo.com) when BREVO_API_KEY is set, else
+ * through Resend (https://resend.com) when RESEND_API_KEY is set, else not at all. Never throws: a failed alert must
+ * not fail the buyer's request, which is already saved.
  * Settings (Vercel > Project > Settings > Environment Variables):
- *   RESEND_API_KEY    the API key from Resend (secret)
+ *   BREVO_API_KEY     Brevo > SMTP & API > API keys (starts "xkeysib-"; not the SMTP password). Secret.
+ *   RESEND_API_KEY    used only when there is no Brevo key. Secret.
  *   ALERT_EMAIL_TO    who gets alerts, comma-separated (default: the site email)
- *   ALERT_EMAIL_FROM  the sender, on a domain verified in Resend (default: Resend's test sender, which only
- *                     delivers to the email address of your own Resend account)
+ *   ALERT_EMAIL_FROM  the sender, e.g. "Vinere <alerts@yourdomain.com>". With Brevo it must be a sender verified in
+ *                     Brevo (default: the site email). With Resend the default is its test sender.
  */
 export async function sendRequestAlert(a: RequestAlert): Promise<void> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return;
+  const brevo = process.env.BREVO_API_KEY;
+  const resend = process.env.RESEND_API_KEY;
+  if (!brevo && !resend) return;
   const to = (process.env.ALERT_EMAIL_TO || SITE.email).split(",").map((s) => s.trim()).filter(Boolean);
   if (!to.length) return;
   const { subject, html, text } = requestAlertEmail(a);
+  const from = process.env.ALERT_EMAIL_FROM;
+  const request: { url: string; headers: Record<string, string>; body: unknown } = brevo
+    ? {
+        url: "https://api.brevo.com/v3/smtp/email",
+        headers: { "api-key": brevo, accept: "application/json" },
+        body: { sender: parseSender(from || SITE.email, SITE.name), to: to.map((email) => ({ email })), replyTo: { email: a.buyerEmail },
+                subject, htmlContent: html, textContent: text },
+      }
+    : {
+        url: "https://api.resend.com/emails",
+        headers: { Authorization: `Bearer ${resend ?? ""}` },
+        body: { from: from || `${SITE.name} <onboarding@resend.dev>`, to, reply_to: a.buyerEmail, subject, html, text },
+      };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(request.url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.ALERT_EMAIL_FROM || `${SITE.name} <onboarding@resend.dev>`, to, reply_to: a.buyerEmail, subject, html, text }),
+      headers: { ...request.headers, "Content-Type": "application/json" },
+      body: JSON.stringify(request.body),
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) console.error(`Request alert email failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
+    if (!res.ok) console.error(`Request alert email failed (${brevo ? "Brevo" : "Resend"}): ${res.status} ${(await res.text()).slice(0, 300)}`);
   } catch (e) {
     console.error("Request alert email failed:", e instanceof Error ? e.message : e);
   }
