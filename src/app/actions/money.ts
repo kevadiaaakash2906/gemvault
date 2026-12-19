@@ -9,7 +9,7 @@ import { confirmDeleteSchema, moneyCancelSchema, moneyIdSchema, moneyReasonSchem
 
 function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.message ?? "Check the form and try again.";
 const done = (success: string): ActionResult => { revalidatePath("/dashboard", "layout"); return { success }; };

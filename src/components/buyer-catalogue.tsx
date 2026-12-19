@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { CheckCircle2, ChevronUp, Gem, Mail, MessageCircle, Minus, Plus, Trash2, X } from "lucide-react";
@@ -50,19 +50,40 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
   const [sent, setSent] = useState<Sent | null>(null);
   const [pending, start] = useTransition();
   const [full, setFull] = useState(false);
+  // The design just taken off the list, so a slip of the thumb can be undone for a few seconds.
+  const [undo, setUndo] = useState<{ item: ListItem; at: number } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const takeOff = useCallback((key: string) => {
+    const cur = parse(readRaw());
+    const at = cur.findIndex((i) => i.key === key);
+    if (at < 0) return;
+    writeList(cur.filter((i) => i.key !== key));
+    setFull(false);
+    setUndo({ item: cur[at], at });
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndo(null), 6000);
+  }, []);
+  const restore = () => {
+    if (!undo) return;
+    const cur = parse(readRaw()).filter((i) => i.key !== undo.item.key);
+    cur.splice(Math.min(undo.at, cur.length), 0, undo.item);
+    writeList(cur);
+    setUndo(null);
+  };
+  useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current); }, []);
 
   const keys = useMemo(() => new Set(list.map((i) => i.key)), [list]);
   // A picture for each design: its photo, else a video's still.
   const pic = useMemo(() => new Map(items.map((i) => [i.key, i.imageUrl ?? i.media?.find((m) => m.thumb)?.thumb ?? null] as const)), [items]);
   const toggle = useCallback((item: CatalogueItem) => {
     const cur = parse(readRaw());
-    if (cur.some((i) => i.key === item.key)) { writeList(cur.filter((i) => i.key !== item.key)); setFull(false); return; }
+    if (cur.some((i) => i.key === item.key)) { takeOff(item.key); return; }
     if (cur.length >= MAX_LIST) { setFull(true); return; }
     writeList([...cur, { key: item.key, title: item.title, kind: item.kind, qty: 1 }]);
-  }, []);
+  }, [takeOff]);
   const control: ListControl = useMemo(() => ({ has: (k) => keys.has(k), toggle }), [keys, toggle]);
   const setQty = (key: string, qty: number) => writeList(list.map((i) => (i.key === key ? { ...i, qty: Math.min(MAX_QTY, Math.max(1, qty || 1)) } : i)));
-  const remove = (key: string) => { writeList(list.filter((i) => i.key !== key)); setFull(false); };
+  const remove = takeOff;
 
   const close = () => { setOpen(false); setError(undefined); setSent(null); };
   const send = () => start(async () => {
@@ -183,6 +204,14 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+      {undo && (
+        <div role="status" className="pop-in fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 print:hidden">
+          <div className="flex max-w-md items-center gap-4 rounded-full bg-noir py-2 pl-5 pr-2 text-sm text-white shadow-2xl">
+            <span className="min-w-0 truncate">Removed {undo.item.title}</span>
+            <button type="button" onClick={restore} className="min-h-10 shrink-0 rounded-full bg-white/15 px-4 font-semibold hover:bg-white/25">Undo</button>
           </div>
         </div>
       )}

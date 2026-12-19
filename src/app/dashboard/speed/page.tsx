@@ -20,7 +20,7 @@ export default async function SpeedPage() {
     <div className="max-w-xl space-y-5">
       <div>
         <h1 className="font-display text-3xl text-forest">Speed check</h1>
-        <p className="mt-1 text-ink-soft">Measured from the website&apos;s server, right now.</p>
+        <p className="mt-1 max-w-prose text-ink-soft">Measured from the website&apos;s server, right now.</p>
       </div>
       <dl className="grid gap-3 rounded-md border border-gold-soft bg-white p-5 sm:grid-cols-2">
         <div><dt className="text-sm text-ink-soft">Website server region</dt><dd className="text-xl font-medium">{region}</dd></div>

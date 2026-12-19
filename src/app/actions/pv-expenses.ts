@@ -10,7 +10,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42883" || error.code === "PGRST202") return "This feature needs its database update first (supabase/migrations/20261210000023_pv_expenses.sql).";
   if (error.code === "23514") return "One of the values is outside the allowed range.";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 /** P-Vinere staff log an expense in rupees. It is only a record: no total or report uses it. */
@@ -27,7 +27,7 @@ export async function addPvExpense(values: unknown): Promise<ActionResult> {
 export async function deletePvExpense(values: unknown): Promise<ActionResult> {
   await requirePermission("pvexpenses.manage");
   const p = pvExpenseIdSchema.safeParse(values);
-  if (!p.success) return { error: "Invalid request." };
+  if (!p.success) return { error: "This page is out of date. Refresh it and try again." };
   const { error } = await (await createClient()).rpc("delete_pv_expense", { p_id: p.data.id });
   if (error) return { error: friendly(error) };
   revalidatePath("/dashboard/pv-expenses");

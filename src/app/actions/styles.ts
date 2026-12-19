@@ -15,7 +15,7 @@ function friendly(error: { code?: string; message: string }): string {
   if (error.code === "23505") return "That style number already exists.";
   if (error.code === "42883" || error.code === "PGRST202" || error.code === "42P01") return "More photos and videos need their database update first (supabase/migrations/20261218000029_buyer_portal.sql).";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 export async function saveStyle(values: unknown): Promise<StyleSaveResult> {
@@ -41,7 +41,7 @@ async function readImage(file: FormDataEntryValue | null, maxBytes: number, labe
 export async function uploadStylePhoto(formData: FormData): Promise<ActionResult> {
   await requirePermission("styles.edit");
   const styleId = String(formData.get("styleId") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "Invalid style." };
+  if (!/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "This style could not be found. Refresh the page and try again." };
   const main = await readImage(formData.get("photo"), MAX_MAIN_BYTES, "photo");
   if ("error" in main) return { error: main.error };
   const thumb = await readImage(formData.get("thumb"), MAX_THUMB_BYTES, "small picture");
@@ -71,7 +71,7 @@ export async function uploadStylePhoto(formData: FormData): Promise<ActionResult
 
 export async function deleteStyle(styleId: string): Promise<ActionResult> {
   await requirePermission("styles.delete");
-  if (!/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "Invalid style." };
+  if (!/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "This style could not be found. Refresh the page and try again." };
   const supabase = await createClient();
   const { data: old, error } = await supabase.rpc("delete_style", { p_style: styleId });
   if (error) return { error: friendly(error) };
@@ -110,7 +110,7 @@ const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{3
 export async function addStylePhoto(formData: FormData): Promise<ActionResult> {
   await requirePermission("styles.edit");
   const styleId = formData.get("styleId");
-  if (!isId(styleId)) return { error: "Invalid style." };
+  if (!isId(styleId)) return { error: "This style could not be found. Refresh the page and try again." };
   const main = await readImage(formData.get("photo"), MAX_MAIN_BYTES, "photo");
   if ("error" in main) return { error: main.error };
   const thumb = await readImage(formData.get("thumb"), MAX_THUMB_BYTES, "small picture");
@@ -141,7 +141,7 @@ export type VideoTicket = { error?: string; path?: string; token?: string };
 /** Step 1 of adding a video: a one-time upload link, so the browser can send the file straight to storage. */
 export async function startStyleVideo(styleId: string, type: string, size: number): Promise<VideoTicket> {
   await requirePermission("styles.edit");
-  if (!isId(styleId)) return { error: "Invalid style." };
+  if (!isId(styleId)) return { error: "This style could not be found. Refresh the page and try again." };
   const ext = VIDEO_EXT[type];
   if (!ext) return { error: "Use an MP4, WebM or MOV video." };
   if (!Number.isFinite(size) || size <= 0 || size > MAX_VIDEO_BYTES) return { error: "The video is too large (50 MB at most). Try a shorter clip." };
@@ -157,7 +157,7 @@ export async function finishStyleVideo(formData: FormData): Promise<ActionResult
   await requirePermission("styles.edit");
   const styleId = formData.get("styleId");
   const path = formData.get("path");
-  if (!isId(styleId) || typeof path !== "string" || !path.startsWith(`${styleId}/`) || bucketFor(path) !== "style-videos" || path.length > 200) return { error: "Invalid video." };
+  if (!isId(styleId) || typeof path !== "string" || !path.startsWith(`${styleId}/`) || bucketFor(path) !== "style-videos" || path.length > 200) return { error: "The video upload did not finish. Choose the video again." };
   const supabase = await createClient();
   let thumbPath: string | null = null;
   const poster = formData.get("thumb");
@@ -180,7 +180,7 @@ export async function finishStyleVideo(formData: FormData): Promise<ActionResult
 
 export async function deleteStyleMedia(id: string): Promise<ActionResult> {
   await requirePermission("styles.edit");
-  if (!isId(id)) return { error: "Invalid file." };
+  if (!isId(id)) return { error: "This file could not be found. Refresh the page and try again." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("delete_style_media", { p_id: id });
   if (error) return { error: friendly(error) };

@@ -30,7 +30,7 @@ export default async function BuyerAccessPage() {
     <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="font-display text-3xl text-forest">Buyer access</h1>
-        <p className="mt-1 text-ink-soft">Buyers sign up at /register with their email and a password. They see nothing until you approve them here. Link an approved buyer to their name in the books, and they can see their own memos, payments and balance under My account. People without a role who are not buyers (for example future staff) also appear in the waiting list, so approve only the buyers.</p>
+        <p className="mt-1 max-w-prose text-ink-soft">Buyers sign up at /register with their email and a password. They see nothing until you approve them here. Link an approved buyer to their name in the books, and they can see their own memos, payments and balance under My account. People without a role who are not buyers (for example future staff) also appear in the waiting list, so approve only the buyers.</p>
       </div>
       {error && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load the list. Please refresh the page.</p>}
 

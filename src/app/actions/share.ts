@@ -9,7 +9,7 @@ import type { ActionResult } from "@/app/actions/auth";
 function friendly(error: { code?: string; message: string }): string {
   if (error.code === "42883" || error.code === "PGRST202" || error.code === "42P01") return "This feature needs its database update first (supabase/migrations/20261212000025_share_and_prices.sql, then 20261213000026_share_more.sql).";
   if (error.code === "42501" || error.code === "P0001" || error.code === "P0002") return error.message;
-  return error.message.length < 200 ? error.message : "Something went wrong. Please try again.";
+  return error.message.length < 200 ? error.message : "That did not save. Check your internet connection and try again; if it keeps happening, refresh the page.";
 }
 
 /** Makes a private link buyers can open without logging in. */
@@ -28,7 +28,7 @@ export async function createShareLink(values: unknown): Promise<ActionResult> {
 export async function revokeShareLink(values: unknown): Promise<ActionResult> {
   await requirePermission("share.manage");
   const p = shareIdSchema.safeParse(values);
-  if (!p.success) return { error: "Invalid request." };
+  if (!p.success) return { error: "This page is out of date. Refresh it and try again." };
   const { error } = await (await createClient()).rpc("revoke_share_link", { p_id: p.data.id });
   if (error) return { error: friendly(error) };
   revalidatePath("/dashboard/inventory");
@@ -50,7 +50,7 @@ export async function setStylePrice(values: unknown): Promise<ActionResult> {
 export async function deleteShareLink(values: unknown): Promise<ActionResult> {
   await requirePermission("share.manage");
   const p = shareIdSchema.safeParse(values);
-  if (!p.success) return { error: "Invalid request." };
+  if (!p.success) return { error: "This page is out of date. Refresh it and try again." };
   const { error } = await (await createClient()).rpc("delete_share_link", { p_id: p.data.id });
   if (error) return { error: friendly(error) };
   revalidatePath("/dashboard/inventory");

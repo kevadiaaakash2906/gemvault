@@ -7,6 +7,8 @@ import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
 import { NEW_DAYS, filterCatalogue, isNew, parseBound, shapeOptions } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
+import { useStoredScroll, useStoredView } from "@/lib/stored-view";
+import { usePathname } from "next/navigation";
 
 export type MediaItem = { kind: "photo" | "video"; url: string; thumb?: string | null };
 export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: number | null; media?: MediaItem[] };
@@ -19,6 +21,8 @@ const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last pie
 const stockTone = (n: number) => (n === 0 ? "bg-stone-200 text-stone-700" : n === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory");
 const NBSP = "\u00A0";
 type Sort = "name" | "stock" | "new";
+/** The catalogue view a buyer starts with. Designs with no stock are hidden unless asked for, so a buyer can still enquire. */
+const VIEW_DEFAULTS = { q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false, showSoldOut: false, sort: "name" as Sort };
 
 /** The card picture: the display photo, else a video's still picture, else the video's first frame, else an icon. */
 function Photo({ item, className }: { item: CatalogueItem; className: string }) {
@@ -122,19 +126,22 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
 }
 
 export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem[]; list?: ListControl }) {
-  const [q, setQ] = useState("");
-  const [type, setType] = useState("");
-  const [shape, setShape] = useState("");
-  const [ctFrom, setCtFrom] = useState("");
-  const [ctTo, setCtTo] = useState("");
-  const [priceFrom, setPriceFrom] = useState("");
-  const [priceTo, setPriceTo] = useState("");
-  const [onlyNew, setOnlyNew] = useState(false);
-  // Designs with every piece sold or out with customers: hidden unless asked for, so a buyer can still enquire.
-  const [showSoldOut, setShowSoldOut] = useState(false);
+  // Filters, search, sort and scroll are remembered for this tab and page, so coming back puts the buyer where they were.
+  const pathname = usePathname();
+  const [view, setView] = useStoredView(`catalogue-view:${pathname}`, VIEW_DEFAULTS);
+  useStoredScroll(`catalogue-scroll:${pathname}`, pathname);
+  const { q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, showSoldOut, sort } = view;
+  const setQ = (v: string) => setView({ q: v });
+  const setShape = (v: string) => setView({ shape: v });
+  const setCtFrom = (v: string) => setView({ ctFrom: v });
+  const setCtTo = (v: string) => setView({ ctTo: v });
+  const setPriceFrom = (v: string) => setView({ priceFrom: v });
+  const setPriceTo = (v: string) => setView({ priceTo: v });
+  const setOnlyNew = (v: boolean) => setView({ onlyNew: v });
+  const setShowSoldOut = (v: boolean) => setView({ showSoldOut: v });
+  const setSort = (v: Sort) => setView({ sort: v });
   // The less-used filters fold away so the designs come first, especially on a phone.
   const [panel, setPanel] = useState(false);
-  const [sort, setSort] = useState<Sort>("name");
   const [open, setOpen] = useState<string | null>(null);
   const [mediaIdx, setMediaIdx] = useState(0);
   const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
@@ -144,7 +151,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const shapesFor = useCallback((t: string) => shapeOptions(t ? items.filter((i) => i.type === t) : items), [items]);
   const shapes = useMemo(() => shapesFor(type), [shapesFor, type]);
   // A shape the new type has none of would show no designs, so it is cleared.
-  const pickType = (t: string) => { setType(t); if (shape && !shapesFor(t).includes(shape)) setShape(""); };
+  const pickType = (t: string) => setView(shape && !shapesFor(t).includes(shape) ? { type: t, shape: "" } : { type: t });
   const anyPrice = items.some((i) => i.price != null);
   const anyNew = items.some((i) => isNew(i.added));
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
@@ -162,7 +169,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const filtering = !!(q || type || shape || ctFrom || ctTo || priceFrom || priceTo || onlyNew);
   /** How many of the folded-away filters are on, shown on the Filters button. */
   const extraCount = [shape, ctFrom || ctTo, priceFrom || priceTo, onlyNew, showSoldOut, sort !== "name"].filter(Boolean).length;
-  const clear = () => { setQ(""); setType(""); setShape(""); setCtFrom(""); setCtTo(""); setPriceFrom(""); setPriceTo(""); setOnlyNew(false); };
+  const clear = () => setView({ q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false });
 
   const idx = open ? filtered.findIndex((i) => i.key === open) : -1;
   const cur = idx >= 0 ? filtered[idx] : null;
@@ -283,7 +290,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
 
       <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 print:hidden">
         <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
-        {(filtering || showSoldOut) && <button type="button" onClick={() => { clear(); setShowSoldOut(false); }} className="text-sm font-medium text-forest underline-offset-4 hover:underline">Clear all</button>}
+        {(filtering || showSoldOut) && <button type="button" onClick={() => setView({ ...VIEW_DEFAULTS, sort })} className="text-sm font-medium text-forest underline-offset-4 hover:underline">Clear all</button>}
       </div>
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4 print:grid-cols-3">
@@ -342,10 +349,10 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                   {cur.price != null && <span className="font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></span>}
                 </p>
               </div>
+              {myList && <div>{listButton(cur, true)}</div>}
               {cur.count === 0 && (
                 <p className="rounded-md bg-parchment p-3 text-sm">This design is sold out right now. {myList ? "Add it to your list and send us a request if you would like one made." : "Ask us if you would like one made."}</p>
               )}
-              {myList && <div>{listButton(cur, true)}</div>}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gold-soft pt-4 text-sm">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}
                 <div><dt className="text-ink-soft">Available</dt><dd className="font-medium">{cur.count} {cur.count === 1 ? "piece" : "pieces"}</dd></div>
