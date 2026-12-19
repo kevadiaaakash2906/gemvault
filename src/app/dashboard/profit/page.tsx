@@ -5,10 +5,10 @@ import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { buildQuery, num, parsePage, pickSort, usd } from "@/lib/ledger";
-import { fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyPiece } from "@/lib/reports";
+import { PIECE_KINDS, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyPiece } from "@/lib/reports";
 import { Tile, TileEmpty } from "@/components/tiles";
 import { SalesProfitChart, TopBars, shortMonth } from "@/components/charts";
-import { PIECE_KINDS, PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
+import { PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
 
 export const metadata: Metadata = { title: "Profit" };
 const VIEWS = ["piece", "month", "buyer"] as const;
