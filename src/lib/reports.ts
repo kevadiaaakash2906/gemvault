@@ -63,6 +63,9 @@ export function memoAfterSale(bill: number, paid: number, currentPrice: number, 
 /* ---------- Profit tab: Vinere + Trading (from the database views) plus P-Vinere and ADORNET, added in here ---------- */
 
 export type Company = "pvinere" | "adornet";
+/** The Type filter of the per-piece list: Vinere orders, trades, or one of the other companies.
+ *  Kept here, not in the "use client" browser file: a server page gets only a reference to values exported from such a file, never the array itself. */
+export const PIECE_KINDS = ["Order", "Trade", "pvinere", "adornet"] as const;
 export const COMPANY_LABEL: Record<Company, string> = { pvinere: "P-Vinere", adornet: "ADORNET" };
 
 /** One sold P-Vinere or ADORNET piece (a row of company_piece_profit). */

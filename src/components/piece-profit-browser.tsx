@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
-import { fmtPct, marginPct } from "@/lib/reports";
+import { PIECE_KINDS, fmtPct, marginPct } from "@/lib/reports";
 import { matchText } from "@/lib/order-search";
 import { Tile, TileEmpty } from "@/components/tiles";
 import { ClientPager } from "@/components/client-pager";
@@ -18,8 +18,6 @@ const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white 
 const money = (n: number) => <span className={n < 0 ? "text-danger" : ""}>{usd.format(n)}</span>;
 const th = (label: string, right?: boolean) => <th key={label} scope="col" className={`px-3 py-2 font-medium whitespace-nowrap ${right ? "text-right" : "text-left"}`}>{label}</th>;
 const costMissing = <span className="font-medium text-amber-700">Cost missing</span>;
-/** The Type filter: Vinere orders, trades, or one of the other companies. */
-export const PIECE_KINDS = ["Order", "Trade", "pvinere", "adornet"] as const;
 const KIND_LABEL: Record<string, string> = { Order: "Vinere", Trade: "Trade", pvinere: "P-Vinere", adornet: "ADORNET" };
 const kindOf = (p: PieceRow) => (p.company === "pvinere" || p.company === "adornet" ? p.company : p.kind);
 const href = (p: PieceRow) => {
