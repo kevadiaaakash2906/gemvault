@@ -30,3 +30,26 @@ export const CATEGORIES: Category[] = [
   { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", poster: "/media/bracelets.jpg" },
   { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/necklaces.mp4", poster: "/media/necklaces.jpg" },
 ];
+
+/**
+ * A photo or a looping video for one spot on the home page. Give `video` for a clip (with an optional
+ * `image` as its still while it loads), or only `image` for a photo. Leave both empty to keep the drawing.
+ * Paths start at `public/`, so `public/media/hero-1.jpg` is written "/media/hero-1.jpg".
+ */
+export type Media = { video?: string; image?: string; alt?: string };
+
+/**
+ * The three opening slides, in order. Square or portrait files look best (about 1000 × 1000 pixels),
+ * with the piece centred; photos as JPG or WebP, videos as silent MP4 under about 4 MB.
+ */
+export const HERO_MEDIA: Media[] = [
+  { video: "", image: "", alt: "" }, // Slide 1: "Diamonds that catch every light"
+  { video: "", image: "", alt: "" }, // Slide 2: earrings
+  { video: "", image: "", alt: "" }, // Slide 3: necklaces and bracelets
+];
+
+/** The "Our craft" section beside "Every piece checked by hand". A workshop or close-up shot suits it. */
+export const CRAFT_MEDIA: Media = { video: "", image: "", alt: "" };
+
+/** True when a spot has a file to show instead of its drawing. */
+export const hasMedia = (m?: Media): m is Media => Boolean(m?.video || m?.image);

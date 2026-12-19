@@ -4,6 +4,8 @@ import { useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { Jewel, type JewelKind, type Metal } from "./jewels";
+import { MediaFrame } from "./media-frame";
+import { HERO_MEDIA, hasMedia } from "@/lib/site-media";
 import { Sparkles } from "./sparkles";
 
 type Slide = { kind: JewelKind; metal: Metal; bg: string; eyebrow: string; lead: string; accent: string; text: string };
@@ -99,7 +101,13 @@ export function HeroSlides() {
                   <div className="halo pointer-events-none absolute inset-[-20%] rounded-full" aria-hidden />
                   <div className="slide-art">
                     <div className="float">
-                      <Jewel kind={s.kind} metal={s.metal} className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.45)]" />
+                      {hasMedia(HERO_MEDIA[i]) ? (
+                        <div className="aspect-square overflow-hidden rounded-[2rem] border border-white/15 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]">
+                          <MediaFrame media={HERO_MEDIA[i]} eager={i === 0} />
+                        </div>
+                      ) : (
+                        <Jewel kind={s.kind} metal={s.metal} className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.45)]" />
+                      )}
                     </div>
                   </div>
                 </div>

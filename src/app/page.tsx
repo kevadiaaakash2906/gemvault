@@ -6,12 +6,13 @@ import { ArrowRight, BadgeCheck, Gem, Layers, Mail, MapPin, MessageCircle, Phone
 import { HeroSlides } from "@/components/site/hero-slides";
 import { BigDiamond, Jewel } from "@/components/site/jewels";
 import { LoopVideo } from "@/components/site/loop-video";
+import { MediaFrame } from "@/components/site/media-frame";
 import { ShapeExplorer } from "@/components/site/shape-explorer";
 import { SiteMotion } from "@/components/site/site-motion";
 import { Sparkles } from "@/components/site/sparkles";
 import { LUX } from "@/lib/lux-theme";
 import { SITE, whatsappLink } from "@/lib/site";
-import { CATEGORIES } from "@/lib/site-media";
+import { CATEGORIES, CRAFT_MEDIA, hasMedia } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -185,12 +186,18 @@ export default function Home() {
         <section data-sparkle-trail className="relative overflow-hidden bg-noir text-white">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_50%,rgba(196,132,111,0.3),transparent_55%)]" aria-hidden />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
-            <div data-reveal="zoom" className="relative mx-auto aspect-square w-full max-w-md">
-              <Sparkles className="text-white/80" />
-              <div data-parallax="0.08" className="size-full">
-                <div className="spin-slow size-full"><BigDiamond className="size-full drop-shadow-[0_0_40px_rgba(240,207,194,0.35)]" /></div>
+            {hasMedia(CRAFT_MEDIA) ? (
+              <div data-reveal="zoom" className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-[2rem] border border-white/15 shadow-[0_30px_80px_-30px_rgba(240,207,194,0.35)]">
+                <MediaFrame media={CRAFT_MEDIA} />
               </div>
-            </div>
+            ) : (
+              <div data-reveal="zoom" className="relative mx-auto aspect-square w-full max-w-md">
+                <Sparkles className="text-white/80" />
+                <div data-parallax="0.08" className="size-full">
+                  <div className="spin-slow size-full"><BigDiamond className="size-full drop-shadow-[0_0_40px_rgba(240,207,194,0.35)]" /></div>
+                </div>
+              </div>
+            )}
             <div data-reveal="right" style={d(150)}>
               <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-soft">Our craft</p>
               <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">Every piece checked <em className="rose-text">by hand</em> before it reaches you</h2>
