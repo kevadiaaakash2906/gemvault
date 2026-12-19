@@ -9,7 +9,8 @@ import { Notice } from "@/components/ui";
 import { GemMark } from "@/components/gem-mark";
 import { SalesProfitChart, TopBars, shortMonth } from "@/components/charts";
 import { fmtDate, num, usd } from "@/lib/ledger";
-import { ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
+import { ageTone, daysWaiting, mergeBuyers, mergeMonths, waitingLabel, type CompanyPiece } from "@/lib/reports";
+import { fetchAllRows } from "@/lib/fetch-all";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -77,15 +78,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const showProfit = can(role, "reports.profit");
   const supabase = await createClient();
   // Everything on this page is asked for at the same time: one round trip to the database, not several.
-  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes] = await Promise.all([
+  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes, companyRes] = await Promise.all([
     showMoney ? supabase.from("receivables_summary").select("*").maybeSingle() : null,
     showMoney ? supabase.from("buyer_receivables").select("buyer,balance_due,oldest_unpaid_on").gt("balance_due", 0).order("oldest_unpaid_on", { ascending: true, nullsFirst: false }).limit(5) : null,
     showMoney ? supabase.from("recent_payments").select("buyer,memo_no,amount,paid_on").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(6) : null,
-    showProfit ? supabase.from("monthly_profit").select("month,net_profit,sales").not("month", "is", null).order("month", { ascending: false }).limit(12) : null,
+    showProfit ? supabase.from("monthly_profit").select("*").not("month", "is", null).order("month", { ascending: false }).limit(12) : null,
     can(role, "team.manage") ? supabase.from("user_roles").select("user_id", { count: "exact", head: true }) : null,
     can(role, "money.send") || can(role, "money.respond") ? supabase.from("money_summary").select("pending_total,pending_count").maybeSingle() : null,   // money waiting to be accepted
-    showProfit ? supabase.from("buyer_profit").select("buyer_id,buyer,sales,profit").order("sales", { ascending: false }).limit(5) : null,
+    showProfit ? supabase.from("buyer_profit").select("*") : null,
+    showProfit ? fetchAllRows(supabase, "company_piece_profit", "sr_no") : null,   // P-Vinere and ADORNET sales, added in like on the Profit tab
   ]);
+  const companyPieces = (companyRes?.rows ?? []) as unknown as CompanyPiece[];
   const waitingMoney = num(ledgerRes?.data?.pending_count);
 
   const billed = num(summaryRes?.data?.total_billed);
@@ -95,12 +98,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const percentCollected = billed > 0 ? Math.min(100, Math.round((paid / billed) * 100)) : 0;
   const waiting = waitingRes?.data ?? [];
   const payments = paymentsRes?.data ?? [];
-  const points = [...(monthsRes?.data ?? [])].reverse()   // oldest first, so the bars read left to right in time
-    .map((m) => ({ label: shortMonth(m.month), sales: num(m.sales), profit: num(m.net_profit) }));
+  const points = mergeMonths(monthsRes?.data ?? [], companyPieces).filter((m) => m.month).slice(0, 12).reverse()   // oldest first, so the bars read left to right in time
+    .map((m) => ({ label: shortMonth(m.month), sales: m.sales, profit: m.net_profit }));
   const latest = points.at(-1);
   const before = points.at(-2);
-  const topBuyers = (topRes?.data ?? []).filter((b) => num(b.sales) > 0)
-    .map((b) => ({ key: String(b.buyer_id), name: String(b.buyer), value: num(b.sales), note: `Profit ${usd.format(num(b.profit))}` }));
+  const topBuyers = mergeBuyers(topRes?.data ?? [], companyPieces).filter((b) => b.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 5)
+    .map((b) => ({ key: b.buyer_id, name: b.buyer, value: b.sales, note: `Profit ${usd.format(b.profit)}` }));
   const actions = [
     can(role, "orders.edit") && { href: "/dashboard/orders/new", label: "Add order" },
     can(role, "trades.edit") && { href: "/dashboard/trading/new", label: "Add trading item" },
