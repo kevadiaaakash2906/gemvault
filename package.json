@@ -11,7 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.31",
+    "@astryxdesign/theme-neutral": "^0.7.31",
     "@hookform/resolvers": "^5.2.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "clsx": "^2.1.1",
@@ -25,6 +28,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.31",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
