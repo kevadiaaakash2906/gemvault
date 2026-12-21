@@ -94,6 +94,11 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   --color-mauve: #75606a;
 }
 
+/* The staff app's page ground, read from the Vinere Astryx theme so it stays one value with the theme. */
+@theme inline {
+  --color-app-ground: var(--color-background-body);
+}
+
 /* Buyer-facing pages (see src/lib/lux-theme.ts): the app's own colour names are mapped to the jewellery palette,
    so shared pieces such as buttons, inputs and the catalogue grid follow it on these pages only. */
 .lux {

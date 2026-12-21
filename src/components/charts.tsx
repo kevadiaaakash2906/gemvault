@@ -15,21 +15,25 @@ function ChartSvg({ data, label, d, short, className }: { data: MonthPoint[]; la
   const { W, H, L, R, T, B } = d;
   const innerW = W - L - R, innerH = H - T - B;
   const values = data.flatMap((p) => [p.sales, p.profit]);
-  const hi = Math.max(0, ...values);
+  // Round the top of the scale up to a tidy value (2.5, 5, 7.5 or 10 times a power of ten), so its label reads cleanly.
+  const raw = Math.max(0, ...values);
+  const step = raw > 0 ? 10 ** Math.floor(Math.log10(raw)) : 1;
+  const hi = raw > 0 ? Math.ceil(raw / (step / 4)) * (step / 4) : 0;
   const lo = Math.min(0, ...values);
   const span = hi - lo || 1;
   const y = (v: number) => T + ((hi - v) / span) * innerH;
   const zero = y(0);
   const group = innerW / data.length;
   const barW = Math.min(22, group * 0.32);
-  const ticks = [...new Set([hi, 0, lo])];
+  // Label the top, zero and (when it is a real loss, not a sliver) the bottom, so labels near zero never overlap.
+  const ticks = [...new Set([hi, 0, ...(lo < 0 && (0 - lo) / span > 0.12 ? [lo] : [])])];
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={className}>
       {ticks.map((t) => (
         <g key={t}>
           <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-ink-soft/60" : "stroke-gold-soft"} strokeWidth={1} />
-          <text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-ink-soft text-[10px]">{compact.format(Math.abs(t) < 0.5 ? 0 : t)}</text>
+          <text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-ink-soft text-xs">{Math.abs(t) < 0.5 ? "$0" : compact.format(t)}</text>
         </g>
       ))}
       {data.map((p, i) => {
@@ -43,7 +47,7 @@ function ChartSvg({ data, label, d, short, className }: { data: MonthPoint[]; la
           <g key={`${p.label}-${i}`}>
             {bar(p.sales, cx - barW - 1, "fill-gold", "sales")}
             {bar(p.profit, cx + 1, p.profit < 0 ? "fill-danger" : "fill-forest", "net profit")}
-            <text x={cx} y={H - 8} textAnchor="middle" className="fill-ink-soft text-[10px]">{short ? p.label.slice(0, 3) : p.label}</text>
+            <text x={cx} y={H - 8} textAnchor="middle" className="fill-ink-soft text-xs">{short ? p.label.slice(0, 3) : p.label}</text>
           </g>
         );
       })}

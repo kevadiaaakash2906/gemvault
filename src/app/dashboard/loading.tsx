@@ -1,13 +1,27 @@
+import { Card } from "@astryxdesign/core/Card";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/Stack";
+
+/** Shown while a staff page loads (pages without a placeholder of their own use this one too):
+ *  a page title, then a main column and a side column, so the Overview does not jump when it arrives. */
 export default function Loading() {
   return (
-    <div role="status" aria-live="polite" className="max-w-4xl space-y-4">
+    <VStack gap={6} maxWidth={1200} role="status" aria-live="polite">
       <span className="sr-only">Loading…</span>
-      <div className="h-9 w-48 animate-pulse rounded bg-parchment" />
-      <div className="h-5 w-72 animate-pulse rounded bg-parchment" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-md bg-parchment" />)}
-      </div>
-      <div className="h-64 animate-pulse rounded-md bg-parchment" />
-    </div>
+      <VStack gap={2}>
+        <Skeleton width={180} height={14} />
+        <Skeleton width={320} height={36} index={1} />
+      </VStack>
+      <section className="grid items-start gap-6 lg:grid-cols-3">
+        <VStack gap={6} className="lg:col-span-2">
+          <Card padding={6}><Skeleton height={220} index={2} /></Card>
+          <Card padding={6}><Skeleton height={300} index={3} /></Card>
+        </VStack>
+        <VStack gap={6}>
+          <Card padding={5}><Skeleton height={260} index={4} /></Card>
+          <Card padding={5}><Skeleton height={260} index={5} /></Card>
+        </VStack>
+      </section>
+    </VStack>
   );
 }
