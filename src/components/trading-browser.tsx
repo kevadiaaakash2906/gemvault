@@ -26,7 +26,7 @@ const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 // Astryx theme's tokens; everything around it is Astryx components.
 const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
 const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
-const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-white group-hover:bg-ax-muted";
+const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-ax-card group-hover:bg-ax-muted";
 const effective = (r: TradeRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
 const outWith = (h: HoldInfo | undefined) => (h ? h.held_by : "—");
 
@@ -71,7 +71,7 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
       <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}` : `Showing ${filtered.length} of ${rows.length} items`}</Text>
 
       {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
-      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-white lg:block">
+      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-ax-card lg:block">
         <table data-table="trading" className="w-full text-xs tabular-nums text-ax-text">
           <caption className="sr-only">Trading</caption>
           <thead><tr>

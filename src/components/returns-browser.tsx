@@ -52,7 +52,7 @@ export function ReturnsBrowser({ rows, initial }: { rows: ReturnRow[]; initial: 
     window.history.replaceState(null, "", `/dashboard/returns${qs}`);
   }, [q, current]);
 
-  const empty = <Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No returns yet. To record one, open the piece and choose Return this piece." : "No returns match. Try another search."}</Text>;
+  const empty = <VStack padding={6}><Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No returns yet." : "No returns match. Try another search."}</Text></VStack>;
 
   return (
     <>
@@ -69,7 +69,7 @@ export function ReturnsBrowser({ rows, initial }: { rows: ReturnRow[]; initial: 
           <Table<Row> data={visible as Row[]} columns={COLUMNS} idKey="id" density="compact" hasHover verticalAlign="top" aria-label="Returns" emptyState={empty} />
         </VStack>
         <VStack className="lg:hidden">
-          {visible.length === 0 ? <VStack padding={6}>{empty}</VStack> : (
+          {visible.length === 0 ? empty : (
             <List hasDividers edge="padded" aria-label="Returns">
               {visible.map((r) => (
                 <ListItem

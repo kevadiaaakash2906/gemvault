@@ -32,7 +32,7 @@ export function BuyersBrowser({ rows, initialQ }: { rows: BuyerRow[]; initialQ: 
     window.history.replaceState(null, "", `/dashboard/buyers${buildQuery({ q: q.trim() || undefined })}`);
   }, [q]);
 
-  const empty = <Text color="secondary" justify="center" display="block">No buyers match. Try another name.</Text>;
+  const empty = <VStack padding={6}><Text color="secondary" justify="center" display="block">No buyers match. Try another name.</Text></VStack>;
 
   return (
     <>
@@ -48,7 +48,7 @@ export function BuyersBrowser({ rows, initialQ }: { rows: BuyerRow[]; initialQ: 
           <Table<Row> data={shown as Row[]} columns={COLUMNS} idKey="id" density="compact" hasHover aria-label="Buyers" emptyState={empty} />
         </VStack>
         <VStack className="lg:hidden">
-          {shown.length === 0 ? <VStack padding={6}>{empty}</VStack> : (
+          {shown.length === 0 ? empty : (
             <List hasDividers edge="padded" aria-label="Buyers">
               {shown.map((b) => (
                 <ListItem

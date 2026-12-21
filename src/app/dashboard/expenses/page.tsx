@@ -25,18 +25,16 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
     Promise.resolve(supabase.from("expenses_kpi").select("*").maybeSingle()),
   ]);
   const rows = exp.rows as unknown as ExpenseRow[];
-  const grand = rows.reduce((n, e) => n + num(e.amount), 0);
   const cards: Kpi[] = !k ? [] : [
-    { label: "Total expenses", value: usd.format(num(k.total)), sub: "all time spend" },
-    { label: "Record count", value: String(num(k.entries)), sub: "expense entries" },
-    { label: "Top category", value: k.top_category ?? "—", sub: "highest spend area" },
-    { label: "Avg per entry", value: usd.format(num(k.avg_amount)), sub: "mean expense size" },
+    { label: "Total expenses", value: usd.format(num(k.total)), sub: `across ${num(k.entries)} ${num(k.entries) === 1 ? "entry" : "entries"}` },
+    { label: "Top category", value: k.top_category ?? "—", sub: "where the most money goes" },
+    { label: "Average entry", value: usd.format(num(k.avg_amount)), sub: "per expense recorded" },
   ];
   return (
     <VStack gap={5}>
       <PageHeader
         title="Expenses"
-        description={`${rows.length} ${rows.length === 1 ? "entry" : "entries"} · all entries total ${usd.format(grand)}`}
+        description="What the business spends, by category. Each entry counts against the month's profit."
         actions={<>
           <DownloadButton href="/dashboard/export?sheet=expenses" />
           {manage && <Button href="/dashboard/expenses/new" label="Add expense" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}

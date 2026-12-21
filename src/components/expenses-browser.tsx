@@ -41,7 +41,7 @@ export function ExpensesBrowser({ rows, manage, initial }: { rows: ExpenseRow[];
   }, [q, category, current]);
 
   const change = (fn: () => void) => { fn(); setPage(1); };
-  const empty = <Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No expenses yet. Add the first one with Add expense." : "No expenses match. Try clearing the filters."}</Text>;
+  const empty = <VStack padding={6}><Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No expenses yet. Add the first one with Add expense." : "No expenses match. Try clearing the filters."}</Text></VStack>;
 
   const columns: TableColumn<Row>[] = [
     { key: "sr_no", header: "Sr. No.", renderCell: (e) => (manage ? <Link href={`/dashboard/expenses/${e.id}`} type="label">{e.sr_no}</Link> : <Text hasTabularNumbers>{e.sr_no}</Text>) },
@@ -72,7 +72,7 @@ export function ExpensesBrowser({ rows, manage, initial }: { rows: ExpenseRow[];
           <Table<Row> data={visible as Row[]} columns={columns} idKey="id" density="compact" hasHover aria-label="Expenses" emptyState={empty} />
         </VStack>
         <VStack className="lg:hidden">
-          {visible.length === 0 ? <VStack padding={6}>{empty}</VStack> : (
+          {visible.length === 0 ? empty : (
             <List hasDividers edge="padded" aria-label="Expenses">
               {visible.map((e) => (
                 <ListItem

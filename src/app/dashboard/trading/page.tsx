@@ -65,28 +65,26 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     const c = Array.isArray(r.trade_costs) ? r.trade_costs[0] : r.trade_costs;
     return sum + num(c?.purchase_price);
   }, 0);
+  const stockNote = `${stockCount} ${stockCount === 1 ? "piece" : "pieces"} not sold yet`;
   const cards: Kpi[] = !k ? [] : owner ? [
-    { label: "Total trades", value: String(num(k.total_trades)), sub: "buy & sell records" },
-    { label: "Total invested", value: usd.format(num(k.invested)), sub: "capital deployed" },
-    { label: "Total sales", value: usd.format(num(k.sales)), sub: "revenue from sold items" },
-    { label: "Net P/L", value: signedUsd(num(k.net_pl)), sub: "closed trades only", tone: num(k.net_pl) < 0 ? "bad" : "good" },
-    { label: "Collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "balance due across all", tone: "warn" },
-    { label: "Stock on hand", value: String(stockCount), sub: "pieces bought, not sold yet" },
-    { label: "Stock value", value: usd.format(stockValue), sub: "unsold pieces at purchase price" },
+    { label: "Total invested", value: usd.format(num(k.invested)), sub: `in ${num(k.total_trades)} ${num(k.total_trades) === 1 ? "item" : "items"}` },
+    { label: "Total sales", value: usd.format(num(k.sales)), sub: "from the items sold" },
+    { label: "Net profit / loss", value: signedUsd(num(k.net_pl)), sub: "on sold items only", tone: num(k.net_pl) < 0 ? "bad" : undefined },
+    { label: "Collected", value: usd.format(num(k.collected)), sub: "from buyers so far" },
+    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "still owed by buyers", tone: num(k.outstanding) > 0 ? "warn" : undefined },
+    { label: "Stock value", value: usd.format(stockValue), sub: `${stockNote}, at purchase price` },
   ] : [
-    { label: "Total trades", value: String(num(k.total_trades)), sub: "buy & sell records" },
-    { label: "Total sales", value: usd.format(num(k.sales)), sub: "revenue from sold items" },
-    { label: "Collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "balance due across all", tone: "warn" },
-    { label: "Stock on hand", value: String(stockCount), sub: "pieces bought, not sold yet" },
+    { label: "Total sales", value: usd.format(num(k.sales)), sub: "from the items sold" },
+    { label: "Collected", value: usd.format(num(k.collected)), sub: "from buyers so far" },
+    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "still owed by buyers", tone: num(k.outstanding) > 0 ? "warn" : undefined },
+    { label: "Stock on hand", value: String(stockCount), sub: "pieces not sold yet" },
   ];
 
   return (
     <VStack gap={5}>
       <PageHeader
         title="Trading"
-        description={`${rows.length} ${rows.length === 1 ? "item" : "items"}`}
+        description="Pieces bought from other dealers to sell on, with what each cost and sold for."
         actions={<>
           <HStack className="hidden lg:flex"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
           <DownloadButton href="/dashboard/export?sheet=trading" />

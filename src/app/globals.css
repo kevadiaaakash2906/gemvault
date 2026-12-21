@@ -100,6 +100,7 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   /* Aliases of Astryx theme tokens, for the few native controls the app keeps (form fields that submit plain form
      data): they take the exact values Astryx's own inputs use, so both look the same and follow the theme. */
   --color-ax-surface: var(--color-background-surface);
+  --color-ax-card: var(--color-background-card);
   --color-ax-muted: var(--color-background-muted);
   --color-ax-text: var(--color-text-primary);
   --color-ax-text-secondary: var(--color-text-secondary);
