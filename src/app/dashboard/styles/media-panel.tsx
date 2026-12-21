@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { Play, Trash2 } from "lucide-react";
@@ -21,8 +22,6 @@ const MAX_MEDIA = 12;
 /** Extra photos and videos for a style, shown as a gallery in the catalogue. */
 export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMediaView[] }) {
   const router = useRouter();
-  const photos = useRef<HTMLInputElement>(null);
-  const video = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<ActionResult>();
   const [status, setStatus] = useState("");
   const [pending, start] = useTransition();
@@ -49,7 +48,6 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
       }
     }
     setStatus("");
-    if (photos.current) photos.current.value = "";
     if (added) { if (added === files.length) setMsg({ success: added === 1 ? "Photo added." : `${added} photos added.` }); router.refresh(); }
   });
 
@@ -75,7 +73,6 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
     const r = await finishStyleVideo(fd);
     setStatus("");
     setMsg(r);
-    if (video.current) video.current.value = "";
     if (r.success) router.refresh();
   });
 
@@ -112,15 +109,12 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
         </ul>
       ) : <Text color="secondary">None yet.</Text>}
       {room > 0 ? (
-        <HStack gap={6} wrap="wrap">
-          <VStack gap={1}>
-            <label htmlFor="more-photos" className="text-sm font-medium text-ax-text">Add photos (you can pick several)</label>
-            <input id="more-photos" ref={photos} type="file" accept="image/*" multiple disabled={pending} onChange={(e) => addPhotos([...(e.target.files ?? [])])} className="block min-h-11 text-sm text-ax-text" />
-          </VStack>
-          <VStack gap={1}>
-            <label htmlFor="more-video" className="text-sm font-medium text-ax-text">Add a video (MP4, WebM or MOV, up to 50 MB)</label>
-            <input id="more-video" ref={video} type="file" accept="video/mp4,video/webm,video/quicktime" disabled={pending} onChange={(e) => addVideo(e.target.files?.[0])} className="block min-h-11 text-sm text-ax-text" />
-          </VStack>
+        <HStack gap={6} wrap="wrap" vAlign="start">
+          {/* Each pick is uploaded at once, so the fields are always empty again afterwards. */}
+          <FileInput label="Add photos (you can pick several)" accept="image/*" isMultiple value={[]} isDisabled={pending}
+            onChange={(f) => addPhotos(Array.isArray(f) ? f : f ? [f] : [])} />
+          <FileInput label="Add a video (MP4, WebM or MOV, up to 50 MB)" accept="video/mp4,video/webm,video/quicktime" value={null} isDisabled={pending}
+            onChange={(f) => addVideo(f instanceof File ? f : undefined)} />
         </HStack>
       ) : <Text type="supporting" color="secondary">The gallery is full. Remove one to add another.</Text>}
       {status && <Text type="supporting" color="secondary" role="status">{status}</Text>}

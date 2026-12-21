@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -69,7 +70,7 @@ export function StyleEditor({
 
 function PhotoPanel({ styleId, photoUrl }: { styleId: string; photoUrl: string | null }) {
   const router = useRouter();
-  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [blobs, setBlobs] = useState<{ photo: Blob; thumb: Blob } | null>(null);
   const [msg, setMsg] = useState<ActionResult>();
@@ -98,7 +99,7 @@ function PhotoPanel({ styleId, photoUrl }: { styleId: string; photoUrl: string |
       fd.set("thumb", new File([blobs.thumb], "thumb.jpg", { type: "image/jpeg" }));
       const r = await uploadStylePhoto(fd);
       setMsg(r);
-      if (r.success) { setBlobs(null); setPreview(null); if (input.current) input.current.value = ""; router.refresh(); }
+      if (r.success) { setBlobs(null); setPreview(null); setFile(null); router.refresh(); }
     });
 
   const shown = preview ?? photoUrl;
@@ -112,10 +113,8 @@ function PhotoPanel({ styleId, photoUrl }: { styleId: string; photoUrl: string |
       ) : (
         <Text color="secondary">No photo yet.</Text>
       )}
-      <VStack gap={1}>
-        <label htmlFor="photo-file" className="text-sm font-medium text-ax-text">Choose a photo (it is shrunk automatically)</label>
-        <input id="photo-file" ref={input} type="file" accept="image/*" onChange={(e) => choose(e.target.files?.[0])} className="block min-h-11 text-sm text-ax-text" />
-      </VStack>
+      <FileInput label="Choose a photo (it is shrunk automatically)" accept="image/*" value={file}
+        onChange={(f) => { const one = f instanceof File ? f : null; setFile(one); void choose(one ?? undefined); }} />
       {blobs && (
         <HStack gap={3} vAlign="center" wrap="wrap">
           <Button type="button" onClick={upload} loading={pending}>Save this photo</Button>

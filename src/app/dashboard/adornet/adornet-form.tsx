@@ -55,7 +55,7 @@ export function AdornetForm({ initial, buyers }: { initial: AdornetValues; buyer
     });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-4xl space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
 

@@ -16,7 +16,7 @@ export default async function NewAdornetPage() {
     supabase.from("buyers").select("name").order("name").limit(500),
   ]);
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
       <PageHeader title="Add ADORNET piece" />
       <AdornetForm initial={emptyAdornet()} buyers={(buyers ?? []).map((b) => b.name)} />

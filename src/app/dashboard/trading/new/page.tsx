@@ -15,7 +15,7 @@ export default async function NewTradePage() {
   const supabase = await createClient();
   const { data: buyers } = await supabase.from("buyers").select("name").order("name").limit(500);
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-3xl">
       <BackLink href="/dashboard/trading" label="All trading items" />
       <PageHeader title="Add trading item" />
       <TradeForm initial={emptyTrade(owner)} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />

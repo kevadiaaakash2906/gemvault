@@ -25,7 +25,7 @@ export function ExpenseForm({ initial, categories }: { initial: ExpenseValues; c
       router.refresh();
     });
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-2xl space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
       <Card padding={6}>

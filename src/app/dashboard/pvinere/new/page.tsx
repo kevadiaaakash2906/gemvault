@@ -21,7 +21,7 @@ export default async function NewPOrderPage() {
   ]);
   const suggested = String(Number(last?.[0]?.sr_no ?? 0) + 1);
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href="/dashboard/pvinere" label="All P-Vinere orders" />
       <PageHeader title="Add P-Vinere order" />
       <OrderForm company="pvinere" initial={emptyOrder(rates, suggested)} isOwner={owner} usdRate={rates?.usdRate ?? null}

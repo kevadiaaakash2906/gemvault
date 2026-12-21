@@ -45,7 +45,7 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
       ...(purchase ? [["Purchase price", usd.format(Number(purchase))] as [string, string]] : []),
     ];
     return (
-      <VStack gap={5}>
+      <VStack gap={5} className="max-w-4xl">
         <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
         <PageHeader title={`ADORNET ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
         <Facts facts={facts} label="Piece details" />
@@ -63,7 +63,7 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
     purchase_price: purchase, sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold),
   };
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
       <PageHeader title={`ADORNET ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
       <AdornetForm initial={initial} buyers={names} />

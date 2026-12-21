@@ -13,7 +13,7 @@ export default async function NewExpensePage() {
   const supabase = await createClient();
   const { data } = await supabase.from("expenses").select("category").limit(2000);
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-2xl">
       <BackLink href="/dashboard/expenses" label="All expenses" />
       <PageHeader title="Add expense" />
       <ExpenseForm initial={emptyExpense} categories={[...new Set((data ?? []).map((c) => c.category as string))].sort()} />

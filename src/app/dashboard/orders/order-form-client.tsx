@@ -12,6 +12,7 @@ import { orderSchema, type OrderValues } from "@/lib/validation";
 import { computeCosts, inr, num, usd } from "@/lib/ledger";
 import { AspectRatio } from "@astryxdesign/core/AspectRatio";
 import { Card } from "@astryxdesign/core/Card";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Link } from "@astryxdesign/core/Link";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
@@ -91,7 +92,7 @@ export function OrderForm({
     });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-4xl space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
 
@@ -153,11 +154,11 @@ export function OrderForm({
             <Field id="gold_rate" label="Gold rate (₹ per g)" inputMode="decimal" error={errors.cost?.gold_rate?.message} {...register("cost.gold_rate")} />
             <Field id="diam_amount" label="Diam Amount (₹)" inputMode="decimal" error={errors.cost?.diam_amount?.message} {...register("cost.diam_amount")} />
             <Field id="l_charges" label="L CHARGES" inputMode="decimal" error={errors.cost?.l_charges?.message} {...register("cost.l_charges")} />
-            <label className="flex min-h-11 items-center gap-2 self-end text-sm text-ax-text"><input type="checkbox" className="size-5 accent-ax-accent" {...register("cost.flat_labor")} /> Flat labour (not per gram)</label>
+            <VStack vAlign="end"><CheckboxInput label="Flat labour (not per gram)" value={!!w.cost?.flat_labor} onChange={(c) => setValue("cost.flat_labor", c, { shouldDirty: true })} /></VStack>
           </Grid>
           {preview && (
             <VStack aria-live="polite">
-              <Facts label="Cost worked out" facts={[["Gold Amount", inr.format(preview.gold)], ["Labor Amount", inr.format(preview.labor)], ["Sub Total", inr.format(preview.sub)], [`$ (at ${usdRate})`, usd.format(preview.usd)]]} />
+              <Facts label="Cost worked out" facts={[["Gold Amount", inr.format(preview.gold)], ["Labor Amount", inr.format(preview.labor)], ["Sub Total", inr.format(preview.sub)], [`$ (at ${usdRate})`, usd.format(preview.usd)]]} isBare />
             </VStack>
           )}
           <Text type="supporting" color="secondary">Staff can add orders but never see these amounts.</Text>

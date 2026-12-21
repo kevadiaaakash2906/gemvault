@@ -56,7 +56,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
     cost: owner ? { gold_rate: impliedRate, diam_amount: s(c?.diam_amount), l_charges: s(c?.l_charges ?? rates?.defaultLabor), flat_labor: flat } : undefined,
   };
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href={listPath} label={pv ? "All P-Vinere orders" : "All orders"} />
       <PageHeader title={`${pv ? "P-Vinere" : "Order"} ${o.sr_no}`} actions={o.memo_id && session.role !== "pv_staff" && <InvoiceLink memoId={String(o.memo_id)} />} />
       <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null} company={pv ? "pvinere" : undefined}
@@ -95,7 +95,7 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
     ...(showCost && costRes.data ? [["Cost", usd.format(Number(costRes.data.usd_cost))] as [string, string]] : []),
   ];
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href={pv ? "/dashboard/pvinere" : "/dashboard/orders"} label={pv ? "All P-Vinere orders" : "All orders"} />
       <PageHeader title={`${pv ? "P-Vinere" : "Order"} ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
       <Facts facts={facts} label="Order details" />

@@ -50,7 +50,7 @@ export function TradeForm({ initial, isOwner, buyers }: { initial: TradeValues; 
       router.refresh();
     });
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-3xl space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
       <FormSection title="Item">

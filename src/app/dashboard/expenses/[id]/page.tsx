@@ -22,7 +22,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
   ]);
   if (!e) notFound();
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-2xl">
       <BackLink href="/dashboard/expenses" label="All expenses" />
       <PageHeader title={`Expense ${e.sr_no}`} />
       <ExpenseForm

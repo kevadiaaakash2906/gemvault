@@ -21,7 +21,7 @@ export default async function NewOrderPage() {
   ]);
   const suggested = String(Number(last?.[0]?.sr_no ?? 0) + 1);
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-4xl">
       <BackLink href="/dashboard/orders" label="All orders" />
       <PageHeader title="Add order" />
       <OrderForm initial={emptyOrder(rates, suggested)} isOwner={owner} usdRate={rates?.usdRate ?? null}

@@ -96,7 +96,7 @@ export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }:
                 ))}
               </List>
             )}
-            <Facts label="Memo totals" facts={[["Billed", usd.format(memo.bill)], ["Paid", usd.format(memo.paid)], ["Balance due", usd.format(memo.balance)]]} columns={3} />
+            <Facts label="Memo totals" facts={[["Billed", usd.format(memo.bill)], ["Paid", usd.format(memo.paid)], ["Balance due", usd.format(memo.balance)]]} columns={3} isBare />
             {after && <Text type="supporting">After saving this sale: billed <Text type="supporting" weight="medium">{usd.format(after.bill)}</Text>, balance due <Text type="supporting" weight="medium">{usd.format(after.balance)}</Text>.</Text>}
           </VStack>
         </Card>

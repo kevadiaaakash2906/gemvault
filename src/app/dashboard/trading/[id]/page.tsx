@@ -38,7 +38,7 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
     cost: owner ? { vendor: s(costRes.data?.vendor), purchase_price: s(costRes.data?.purchase_price) } : undefined,
   };
   return (
-    <VStack gap={5}>
+    <VStack gap={5} className="max-w-3xl">
       <BackLink href="/dashboard/trading" label="All trading items" />
       <PageHeader title={`Trading item ${t.sr_no}`} actions={t.memo_id && <InvoiceLink memoId={String(t.memo_id)} />} />
       <TradeForm initial={initial} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />

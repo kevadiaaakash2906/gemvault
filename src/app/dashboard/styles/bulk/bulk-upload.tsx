@@ -188,6 +188,7 @@ export function BulkUpload({ styles }: { styles: BulkStyle[] }) {
                         {r.matched ? (
                           <Link href={`/dashboard/styles?edit=${style?.id}`} type="label">{style?.styleNo}</Link>
                         ) : r.kind && r.state !== "done" ? (
+                          // A native input because it needs list= for the model-number suggestions, which Astryx TextInput does not forward.
                           <input aria-label={`Model number for ${r.file.name}`} list="style-numbers" value={r.typed} disabled={busy} placeholder="Type model no."
                             onChange={(e) => patch(r.n, { typed: e.target.value })}
                             className="block min-h-10 w-44 rounded-ax-element border border-ax-border-control bg-ax-surface px-2 text-sm text-ax-text focus-visible:outline-2 focus-visible:outline-ax-accent" />
