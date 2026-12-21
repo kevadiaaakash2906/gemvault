@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -18,10 +21,11 @@ export default async function NewOrderPage() {
   ]);
   const suggested = String(Number(last?.[0]?.sr_no ?? 0) + 1);
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Add order</h1>
+    <VStack gap={5} className="max-w-4xl">
+      <BackLink href="/dashboard/orders" label="All orders" />
+      <PageHeader title="Add order" />
       <OrderForm initial={emptyOrder(rates, suggested)} isOwner={owner} usdRate={rates?.usdRate ?? null}
         buyers={(buyers ?? []).map((b) => b.name)} />
-    </div>
+    </VStack>
   );
 }

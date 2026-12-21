@@ -2,10 +2,16 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
 import clsx from "clsx";
 import { createClient } from "@supabase/supabase-js";
-import { CheckCircle2, Film, ImageIcon, Loader2, Trash2, UploadCloud, XCircle } from "lucide-react";
+import { Film, ImageIcon, Loader2, Trash2, UploadCloud } from "lucide-react";
 import { addStylePhoto, finishStyleVideo, startStyleVideo, uploadStylePhoto } from "@/app/actions/styles";
 import { Button, Notice } from "@/components/ui";
 import { matchStyle, mediaKind, videoType } from "@/lib/bulk-media";
@@ -124,71 +130,81 @@ export function BulkUpload({ styles }: { styles: BulkStyle[] }) {
 
   const unmatched = rows.filter((r) => r.kind && !plans.get(r.n)?.styleKey && r.state !== "done").length;
 
+  const status = (r: (typeof rows)[number], plan: NonNullable<ReturnType<typeof plans.get>>) => {
+    const line = (dot: "success" | "error" | "warning" | "accent" | "neutral", text: string) => (
+      <HStack gap={1.5} vAlign="center" as="span"><StatusDot variant={dot} label={text} /><Text type="supporting">{text}</Text></HStack>
+    );
+    if (r.state === "uploading") return <HStack gap={1.5} vAlign="center" as="span"><Loader2 className="size-4 animate-spin text-ax-text-secondary" aria-hidden /><Text type="supporting">Uploading…</Text></HStack>;
+    if (r.state === "done") return line("success", "Uploaded");
+    if (r.state === "failed") return line("error", r.note ?? "Failed");
+    if (plan.action === "main") return line("accent", "Main photo");
+    if (plan.action === "gallery") return line("neutral", "Gallery");
+    return line("warning", plan.reason ?? "Needs a style");
+  };
+
   return (
-    <div className="space-y-4">
+    <VStack gap={4}>
       <label
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy) add([...e.dataTransfer.files]); }}
-        className={clsx("flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-8 text-center transition",
-          over ? "border-forest bg-forest/5" : "border-gold-soft bg-white hover:bg-parchment/50", busy && "pointer-events-none opacity-60")}>
-        <UploadCloud className="size-9 text-gold-deep" aria-hidden />
-        <span className="font-medium text-forest">Drop photos and videos here, or tap to choose</span>
-        <span className="text-sm text-ink-soft">JPG, PNG or WebP photos; MP4, WebM or MOV videos up to 50 MB. Up to {MAX_FILES} at a time.</span>
+        className={clsx("flex cursor-pointer flex-col items-center gap-2 rounded-ax-container border-2 border-dashed p-8 text-center transition-colors",
+          over ? "border-ax-accent bg-ax-muted" : "border-ax-border bg-ax-card hover:bg-ax-muted", busy && "pointer-events-none opacity-60")}>
+        <UploadCloud className="size-9 text-ax-accent" aria-hidden />
+        <Text type="label">Drop photos and videos here, or tap to choose</Text>
+        <Text type="supporting" color="secondary">JPG, PNG or WebP photos; MP4, WebM or MOV videos up to 50 MB. Up to {MAX_FILES} at a time.</Text>
         <input ref={input} type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" disabled={busy} onChange={(e) => add([...(e.target.files ?? [])])} className="sr-only" />
       </label>
 
       {rows.length > 0 && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-soft">
-              {rows.length} {rows.length === 1 ? "file" : "files"} · <strong className="font-medium text-forest">{todo.length} ready</strong>
-              {done > 0 && <> · {done} uploaded</>}{unmatched > 0 && <> · <span className="text-amber-800">{unmatched} need a style</span></>}
-            </p>
-            <div className="flex gap-2">
+          <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
+            <Text type="supporting" color="secondary">
+              {rows.length} {rows.length === 1 ? "file" : "files"} · <Text type="supporting" weight="medium">{todo.length} ready</Text>
+              {done > 0 && <> · {done} uploaded</>}{unmatched > 0 && <> · {unmatched} need a style</>}
+            </Text>
+            <HStack gap={2}>
               <Button type="button" variant="ghost" disabled={busy} onClick={() => { setRows([]); setMsg(undefined); }}>Clear</Button>
               <Button type="button" loading={busy} disabled={!todo.length} onClick={uploadAll}>Upload {todo.length || ""} {todo.length === 1 ? "file" : "files"}</Button>
-            </div>
-          </div>
+            </HStack>
+          </HStack>
           {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
 
           <datalist id="style-numbers">{styles.map((s) => <option key={s.id} value={s.styleNo} />)}</datalist>
-          <ul className="divide-y divide-gold-soft overflow-hidden rounded-md border border-gold-soft bg-white">
-            {rows.map((r) => {
-              const plan = plans.get(r.n)!;
-              const style = plan.styleKey ? byKey.get(plan.styleKey) : undefined;
-              const Icon = r.kind === "video" ? Film : ImageIcon;
-              return (
-                <li key={r.n} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
-                  <Icon className="size-5 shrink-0 text-gold-deep" aria-hidden />
-                  <div className="min-w-0 flex-1 basis-48">
-                    <p className="truncate text-sm font-medium" title={r.file.name}>{r.file.name}</p>
-                    <p className="text-xs text-ink-soft">{mb(r.file.size)}</p>
-                  </div>
-                  <div className="min-w-0 basis-52 text-sm">
-                    {r.matched ? (
-                      <Link href={`/dashboard/styles?edit=${style?.id}`} className="font-medium text-forest underline-offset-4 hover:underline">{style?.styleNo}</Link>
-                    ) : r.kind && r.state !== "done" ? (
-                      <input aria-label={`Model number for ${r.file.name}`} list="style-numbers" value={r.typed} disabled={busy} placeholder="Type model no."
-                        onChange={(e) => patch(r.n, { typed: e.target.value })} className="block min-h-10 w-full rounded-md border border-gold-soft bg-white px-2" />
-                    ) : <span className="text-ink-soft">—</span>}
-                  </div>
-                  <div className="flex min-w-40 items-center gap-2 text-sm">
-                    {r.state === "uploading" ? <><Loader2 className="size-4 animate-spin text-forest" aria-hidden /> Uploading…</>
-                      : r.state === "done" ? <><CheckCircle2 className="size-4 text-forest" aria-hidden /> Uploaded</>
-                      : r.state === "failed" ? <><XCircle className="size-4 shrink-0 text-danger" aria-hidden /><span className="text-danger">{r.note}</span></>
-                      : plan.action === "main" ? <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-medium text-forest">Main photo</span>
-                      : plan.action === "gallery" ? <span className="rounded-full bg-parchment px-2.5 py-0.5 font-medium">Gallery</span>
-                      : <span className="text-amber-800">{plan.reason}</span>}
-                  </div>
-                  <button type="button" disabled={busy} onClick={() => setRows((rs) => rs.filter((x) => x.n !== r.n))} aria-label={`Remove ${r.file.name} from the list`}
-                    className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-parchment hover:text-danger disabled:opacity-40"><Trash2 className="size-4" aria-hidden /></button>
-                </li>
-              );
-            })}
-          </ul>
+          <Card padding={0}>
+            <List hasDividers edge="padded" aria-label="Files to upload">
+              {rows.map((r) => {
+                const plan = plans.get(r.n)!;
+                const style = plan.styleKey ? byKey.get(plan.styleKey) : undefined;
+                const Icon = r.kind === "video" ? Film : ImageIcon;
+                return (
+                  <ListItem
+                    key={r.n}
+                    startContent={<Icon className="size-5 shrink-0 text-ax-text-secondary" aria-hidden />}
+                    label={r.file.name}
+                    description={mb(r.file.size)}
+                    endContent={
+                      <HStack gap={4} vAlign="center" wrap="wrap" justify="end">
+                        {r.matched ? (
+                          <Link href={`/dashboard/styles?edit=${style?.id}`} type="label">{style?.styleNo}</Link>
+                        ) : r.kind && r.state !== "done" ? (
+                          // A native input because it needs list= for the model-number suggestions, which Astryx TextInput does not forward.
+                          <input aria-label={`Model number for ${r.file.name}`} list="style-numbers" value={r.typed} disabled={busy} placeholder="Type model no."
+                            onChange={(e) => patch(r.n, { typed: e.target.value })}
+                            className="block min-h-10 w-44 rounded-ax-element border border-ax-border-control bg-ax-surface px-2 text-sm text-ax-text focus-visible:outline-2 focus-visible:outline-ax-accent" />
+                        ) : <Text color="secondary">—</Text>}
+                        {status(r, plan)}
+                        <AxButton label={`Remove ${r.file.name} from the list`} isIconOnly variant="ghost" size="sm" isDisabled={busy}
+                          icon={<Trash2 className="size-4" aria-hidden />} onClick={() => setRows((rs) => rs.filter((x) => x.n !== r.n))} />
+                      </HStack>
+                    }
+                  />
+                );
+              })}
+            </List>
+          </Card>
         </>
       )}
-    </div>
+    </VStack>
   );
 }

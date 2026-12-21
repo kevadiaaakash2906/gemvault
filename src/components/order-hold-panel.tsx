@@ -4,6 +4,11 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clearOrderHold, clearTradeHold, finalizeHold, setOrderHold, setTradeHold } from "@/app/actions/holds";
 import { lookupMemo } from "@/app/actions/ledger";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { fmtDate } from "@/lib/ledger";
@@ -59,46 +64,55 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
 
   if (hold) {
     return (
-      <section aria-labelledby="out-with" className="space-y-4 rounded-md border border-amber-300 bg-amber-50 p-4 sm:p-5">
-        <div>
-          <h2 id="out-with" className="font-display text-xl text-forest">Out with {hold.held_by}{hold.memo_no ? ` · Memo ${hold.memo_no}` : ""}</h2>
-          <p className="text-sm">Since {fmtDate(hold.held_since)}. Not sold: it is on the memo but not billed, and it still counts as stock.{hold.note ? ` Note: ${hold.note}` : ""}</p>
-        </div>
+      <Card padding={6}>
+      <VStack gap={4} as="section" aria-labelledby="out-with">
+        <VStack gap={1}>
+          <HStack gap={2} vAlign="center">
+            <StatusDot variant="accent" label="Out with a customer" />
+            <Heading level={2} id="out-with">Out with {hold.held_by}{hold.memo_no ? ` · Memo ${hold.memo_no}` : ""}</Heading>
+          </HStack>
+          <Text type="supporting" color="secondary">Since {fmtDate(hold.held_since)}. Not sold: it is on the memo but not billed, and it still counts as stock.{hold.note ? ` Note: ${hold.note}` : ""}</Text>
+        </VStack>
         {!hold.memo_no ? (
-          <p className="text-sm text-ink-soft">This piece was marked out before memos were required. Put it back in stock, then mark it out again with a memo number.</p>
+          <Text type="supporting" color="secondary">This piece was marked out before memos were required. Put it back in stock, then mark it out again with a memo number.</Text>
         ) : (
-          <form onSubmit={(e) => { e.preventDefault(); keep(); }} className="space-y-3 rounded-md border border-gold-soft bg-white p-4">
-            <p className="font-medium">The buyer kept it</p>
-            <p className="text-sm text-ink-soft">It is sold on memo {hold.memo_no} to {hold.held_by}, and added to that memo&apos;s bill. If it comes back later, use Return this piece.</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <Card variant="muted" padding={4}>
+          <form onSubmit={(e) => { e.preventDefault(); keep(); }} className="space-y-3">
+            <Text type="label" display="block">The buyer kept it</Text>
+            <Text type="supporting" color="secondary" display="block">It is sold on memo {hold.memo_no} to {hold.held_by}, and added to that memo&apos;s bill. If it comes back later, use Return this piece.</Text>
+            <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
               <Field id="keep_price" label="Sale price (US$)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} required autoComplete="off" />
               <Field id="keep_date" label="Date sold (empty = today)" type="date" value={soldOn} onChange={(e) => setSoldOn(e.target.value)} />
-            </div>
+            </Grid>
             <Button type="submit" loading={pending}>Buyer kept it: record sale</Button>
           </form>
+          </Card>
         )}
         {error && <Notice tone="error">{error}</Notice>}
-        <Button type="button" variant="ghost" loading={pending} onClick={back}>It came back: put it back in stock</Button>
-      </section>
+        <HStack><Button type="button" variant="ghost" loading={pending} onClick={back}>It came back: put it back in stock</Button></HStack>
+      </VStack>
+      </Card>
     );
   }
   return (
-    <form onSubmit={(e) => { e.preventDefault(); put(); }} className="space-y-4 rounded-md border border-gold-soft bg-white p-4 sm:p-5">
-      <div>
-        <h2 className="font-display text-xl text-forest">Out with a customer (not sold)</h2>
-        <p className="text-sm text-ink-soft">Use this when a customer has the piece to look at or sell. It goes on a memo for that customer, but it is not a sale, so it stays out of revenue, profit and the amounts owed until the customer keeps it.</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <Card padding={6}>
+    <form onSubmit={(e) => { e.preventDefault(); put(); }} className="space-y-4">
+      <VStack gap={1}>
+        <Heading level={2}>Out with a customer (not sold)</Heading>
+        <Text type="supporting" color="secondary">Use this when a customer has the piece to look at or sell. It goes on a memo for that customer, but it is not a sale, so it stays out of revenue, profit and the amounts owed until the customer keeps it.</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
         <Field id="held_memo" label="Memo no." value={memo} onChange={onMemo} maxLength={20} required autoComplete="off"
           hint={known ? `Existing memo found: it belongs to ${known}.` : "Use the same number for every piece going to the same customer. If the memo exists, the customer and date are filled in."} />
         <Field id="held_by" label="Who has it" value={who} onChange={(e) => setWho(e.target.value)} list="hold-buyers" maxLength={120} required autoComplete="off" readOnly={!!known} />
         <Field id="held_since" label="Since (empty = today)" type="date" value={since} onChange={(e) => setSince(e.target.value)} />
-      </div>
+      </Grid>
       <datalist id="hold-buyers">{buyers.map((b) => <option key={b} value={b} />)}</datalist>
       <Field id="held_note" label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" loading={pending}>Mark as out</Button>
     </form>
+    </Card>
   );
 }
 

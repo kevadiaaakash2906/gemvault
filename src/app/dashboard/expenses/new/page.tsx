@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ExpenseForm, emptyExpense } from "../expense-form";
@@ -10,9 +13,10 @@ export default async function NewExpensePage() {
   const supabase = await createClient();
   const { data } = await supabase.from("expenses").select("category").limit(2000);
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Add expense</h1>
+    <VStack gap={5} className="max-w-2xl">
+      <BackLink href="/dashboard/expenses" label="All expenses" />
+      <PageHeader title="Add expense" />
       <ExpenseForm initial={emptyExpense} categories={[...new Set((data ?? []).map((c) => c.category as string))].sort()} />
-    </div>
+    </VStack>
   );
 }

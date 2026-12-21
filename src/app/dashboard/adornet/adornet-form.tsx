@@ -7,6 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { saveAdornet } from "@/app/actions/adornet";
 import { lookupMemo } from "@/app/actions/ledger";
 import { adornetSchema, type AdornetValues } from "@/lib/adornet";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { FormSection } from "@/components/form-section";
 import { Button, Field, Notice } from "@/components/ui";
 import { normalizeJewelryType } from "@/lib/jewelry-types";
 import { JewelryTypeSelect } from "@/components/jewelry-type-select";
@@ -51,40 +55,38 @@ export function AdornetForm({ initial, buyers }: { initial: AdornetValues; buyer
     });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-4xl space-y-8">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
 
-      <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-        <legend className="px-2 font-display text-xl text-forest">Piece</legend>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <FormSection title="Piece">
+        <Grid columns={{ minWidth: 200, repeat: "fit" }} gap={4}>
           <Field id="style_no" label="Style No." error={errors.style_no?.message} {...register("style_no")} />
           <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
           <Field id="in_ct" label="Carat Weight (ct)" inputMode="decimal" error={errors.in_ct?.message} {...register("in_ct")} />
           <DiamondShapePicker id="diamond_shape" value={w.diamond_shape ?? ""} error={errors.diamond_shape?.message}
             onChange={(v) => setValue("diamond_shape", v, { shouldDirty: true })} />
           <Field id="purchase_price" label="Purchase Price (US$)" inputMode="decimal" error={errors.purchase_price?.message} {...register("purchase_price")} />
-        </div>
-      </fieldset>
+        </Grid>
+      </FormSection>
 
-      <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-        <legend className="px-2 font-display text-xl text-forest">Sale</legend>
-        <p className="text-sm text-ink-soft">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer is filled in. Pieces with the same memo number share one bill and one set of payments, even across the other tabs.</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <FormSection title="Sale">
+        <Text type="supporting" color="secondary">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer is filled in. Pieces with the same memo number share one bill and one set of payments, even across the other tabs.</Text>
+        <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />
           <Field id="sold_to" label="Sold To" list="buyers" error={errors.sold_to?.message} readOnly={!!memoBuyer}
             hint={memoBuyer ? `Memo belongs to ${memoBuyer}. For a different buyer, use a different memo number.` : undefined} {...register("sold_to")} />
           <Field id="sale_price" label="Sale Price (US$)" inputMode="decimal" error={errors.sale_price?.message} {...register("sale_price")} />
           <Field id="date_sold" label="Date Sold" type="date" error={errors.date_sold?.message} {...register("date_sold")} />
-        </div>
+        </Grid>
         {!memoBuyer && <SimilarBuyerHint value={w.sold_to ?? ""} buyers={buyers} onPick={(name) => setValue("sold_to", name, { shouldDirty: true })} />}
         <datalist id="buyers">{buyers.map((b) => <option key={b} value={b} />)}</datalist>
-      </fieldset>
+      </FormSection>
 
-      <div className="flex gap-3">
+      <HStack gap={3}>
         <Button type="submit" loading={pending}>Save piece</Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
-      </div>
+      </HStack>
     </form>
   );
 }

@@ -1,11 +1,15 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { Play, Trash2 } from "lucide-react";
 import { addStylePhoto, deleteStyleMedia, finishStyleVideo, startStyleVideo } from "@/app/actions/styles";
 import type { ActionResult } from "@/app/actions/auth";
+import { Card } from "@astryxdesign/core/Card";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { Notice } from "@/components/ui";
 import { supabaseEnv } from "@/lib/env";
 import { MAX_VIDEO_BYTES, VIDEO_EXT } from "@/lib/files";
@@ -18,8 +22,6 @@ const MAX_MEDIA = 12;
 /** Extra photos and videos for a style, shown as a gallery in the catalogue. */
 export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMediaView[] }) {
   const router = useRouter();
-  const photos = useRef<HTMLInputElement>(null);
-  const video = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<ActionResult>();
   const [status, setStatus] = useState("");
   const [pending, start] = useTransition();
@@ -46,7 +48,6 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
       }
     }
     setStatus("");
-    if (photos.current) photos.current.value = "";
     if (added) { if (added === files.length) setMsg({ success: added === 1 ? "Photo added." : `${added} photos added.` }); router.refresh(); }
   });
 
@@ -72,7 +73,6 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
     const r = await finishStyleVideo(fd);
     setStatus("");
     setMsg(r);
-    if (video.current) video.current.value = "";
     if (r.success) router.refresh();
   });
 
@@ -87,42 +87,41 @@ export function MediaPanel({ styleId, media }: { styleId: string; media: StyleMe
   };
 
   return (
-    <section aria-labelledby="gallery" className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-      <div>
-        <h2 id="gallery" className="font-display text-xl text-forest">More photos and videos</h2>
-        <p className="text-sm text-ink-soft">Shown after the main photo in the catalogue, where buyers can zoom in and play videos. Up to {MAX_MEDIA} per style.</p>
-      </div>
+    <Card padding={6}>
+    <VStack gap={4} as="section" aria-labelledby="gallery">
+      <VStack gap={1}>
+        <Heading level={2} id="gallery">More photos and videos</Heading>
+        <Text type="supporting" color="secondary">Shown after the main photo in the catalogue, where buyers can zoom in and play videos. Up to {MAX_MEDIA} per style.</Text>
+      </VStack>
       {media.length > 0 ? (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {media.map((m) => (
-            <li key={m.id} className="relative aspect-square overflow-hidden rounded-md border border-gold-soft bg-parchment">
+            <li key={m.id} className="relative aspect-square overflow-hidden rounded-ax-element border border-ax-border bg-ax-muted">
               {m.kind === "video" && !m.thumb && m.url
                 ? <video src={m.url} muted playsInline preload="metadata" className="size-full object-cover" />
                 // eslint-disable-next-line @next/next/no-img-element
                 : (m.thumb ?? m.url) && <img src={(m.thumb ?? m.url)!} alt="" className="size-full object-cover" />}
               {m.kind === "video" && <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white"><Play className="size-3 fill-white" aria-hidden /> Video</span>}
               <button type="button" onClick={() => remove(m.id)} disabled={pending} aria-label={m.kind === "video" ? "Remove this video" : "Remove this photo"}
-                className="absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-white/90 text-danger shadow hover:bg-white disabled:opacity-50"><Trash2 className="size-4" aria-hidden /></button>
+                className="absolute right-1 top-1 grid size-9 place-items-center rounded-full bg-ax-surface/90 text-ax-error shadow hover:bg-ax-surface disabled:opacity-50"><Trash2 className="size-4" aria-hidden /></button>
             </li>
           ))}
         </ul>
-      ) : <p className="text-ink-soft">None yet.</p>}
+      ) : <Text color="secondary">None yet.</Text>}
       {room > 0 ? (
-        <div className="flex flex-wrap gap-6">
-          <div>
-            <label htmlFor="more-photos" className="block text-sm font-medium">Add photos (you can pick several)</label>
-            <input id="more-photos" ref={photos} type="file" accept="image/*" multiple disabled={pending} onChange={(e) => addPhotos([...(e.target.files ?? [])])} className="mt-1 block min-h-11 text-sm" />
-          </div>
-          <div>
-            <label htmlFor="more-video" className="block text-sm font-medium">Add a video (MP4, WebM or MOV, up to 50 MB)</label>
-            <input id="more-video" ref={video} type="file" accept="video/mp4,video/webm,video/quicktime" disabled={pending} onChange={(e) => addVideo(e.target.files?.[0])} className="mt-1 block min-h-11 text-sm" />
-          </div>
-        </div>
-      ) : <p className="text-sm text-ink-soft">The gallery is full. Remove one to add another.</p>}
-      {status && <p role="status" className="text-sm text-ink-soft">{status}</p>}
+        <HStack gap={6} wrap="wrap" vAlign="start">
+          {/* Each pick is uploaded at once, so the fields are always empty again afterwards. */}
+          <FileInput label="Add photos (you can pick several)" accept="image/*" isMultiple value={[]} isDisabled={pending}
+            onChange={(f) => addPhotos(Array.isArray(f) ? f : f ? [f] : [])} />
+          <FileInput label="Add a video (MP4, WebM or MOV, up to 50 MB)" accept="video/mp4,video/webm,video/quicktime" value={null} isDisabled={pending}
+            onChange={(f) => addVideo(f instanceof File ? f : undefined)} />
+        </HStack>
+      ) : <Text type="supporting" color="secondary">The gallery is full. Remove one to add another.</Text>}
+      {status && <Text type="supporting" color="secondary" role="status">{status}</Text>}
       {msg?.error && <Notice tone="error">{msg.error}</Notice>}
       {msg?.success && <Notice tone="success">{msg.success}</Notice>}
-      {pending && !status && <span className="sr-only" role="status">Working…</span>}
-    </section>
+      {pending && !status && <Text className="sr-only" role="status">Working…</Text>}
+    </VStack>
+    </Card>
   );
 }

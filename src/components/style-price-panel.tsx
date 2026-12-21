@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setStylePrice } from "@/app/actions/share";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Text";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 
@@ -14,6 +16,7 @@ export function StylePricePanel({ styleId, initial }: { styleId: string; initial
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (
+    <Card padding={6} className="max-w-2xl">
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -23,13 +26,14 @@ export function StylePricePanel({ styleId, initial }: { styleId: string; initial
           if (r.error) setError(r.error); else { toast.success(r.success ?? "Saved."); router.refresh(); }
         });
       }}
-      className="max-w-2xl space-y-4 rounded-md border border-gold-soft bg-white p-5" autoComplete="off"
+      className="space-y-4" autoComplete="off"
     >
-      <h2 className="font-display text-xl text-forest">List price</h2>
+      <Heading level={2}>List price</Heading>
       <Field id="list_price" label="Price per piece (US$)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)}
         hint="Shown to buyers only on share links that have prices switched on. Leave empty for no price." />
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" loading={pending}>Save price</Button>
     </form>
+    </Card>
   );
 }

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { Facts } from "@/components/facts";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can, type Role } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -52,11 +56,9 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
     cost: owner ? { gold_rate: impliedRate, diam_amount: s(c?.diam_amount), l_charges: s(c?.l_charges ?? rates?.defaultLabor), flat_labor: flat } : undefined,
   };
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">{pv ? "P-Vinere" : "Order"} {o.sr_no}</h1>
-        {o.memo_id && session.role !== "pv_staff" && <InvoiceLink memoId={String(o.memo_id)} />}
-      </div>
+    <VStack gap={5} className="max-w-4xl">
+      <BackLink href={listPath} label={pv ? "All P-Vinere orders" : "All orders"} />
+      <PageHeader title={`${pv ? "P-Vinere" : "Order"} ${o.sr_no}`} actions={o.memo_id && session.role !== "pv_staff" && <InvoiceLink memoId={String(o.memo_id)} />} />
       <OrderForm initial={initial} isOwner={owner} usdRate={rates?.usdRate ?? null} company={pv ? "pvinere" : undefined}
         buyers={(buyers ?? []).map((b) => b.name)} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
@@ -69,7 +71,7 @@ export default async function EditOrderPage({ params }: { params: Promise<{ id: 
       {can(session.role, "records.delete") && o.sale_price === null && (
         <DeleteButton kind="order" id={id} redirectTo={listPath} label="Delete this order" />
       )}
-    </div>
+    </VStack>
   );
 }
 
@@ -93,16 +95,12 @@ async function SaleOnlyPage({ id, role }: { id: string; role: Role }) {
     ...(showCost && costRes.data ? [["Cost", usd.format(Number(costRes.data.usd_cost))] as [string, string]] : []),
   ];
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">{pv ? "P-Vinere" : "Order"} {o.sr_no}</h1>
-        {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
-      </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border border-gold-soft bg-white p-4 text-sm sm:grid-cols-4">
-        {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v || "—"}</dd></div>)}
-      </dl>
+    <VStack gap={5} className="max-w-4xl">
+      <BackLink href={pv ? "/dashboard/pvinere" : "/dashboard/orders"} label={pv ? "All P-Vinere orders" : "All orders"} />
+      <PageHeader title={`${pv ? "P-Vinere" : "Order"} ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
+      <Facts facts={facts} label="Order details" />
       <OrderSaleForm id={id} alreadySold={o.sale_price !== null} initialMemo={initialMemo && initialMemo.found ? initialMemo : null} buyers={(buyers ?? []).map((b) => b.name)}
         initial={{ sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold) }} />
-    </div>
+    </VStack>
   );
 }

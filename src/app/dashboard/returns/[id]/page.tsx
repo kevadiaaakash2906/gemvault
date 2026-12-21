@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@astryxdesign/core/Link";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { Facts } from "@/components/facts";
+import { PageHeader } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
@@ -18,9 +22,9 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
   if (!r) notFound();
   const refund = num(r.refund);
   const facts: [string, React.ReactNode][] = [
-    ["Piece", <Link key="p" href={`/dashboard/${r.kind === "order" ? "orders" : "trading"}/${r.piece_id}`} className="underline underline-offset-4">{r.kind === "order" ? "Order" : "Trade"} #{r.sr_no} · {r.label}</Link>],
+    ["Piece", <Link key="p" href={`/dashboard/${r.kind === "order" ? "orders" : "trading"}/${r.piece_id}`}>{r.kind === "order" ? "Order" : "Trade"} #{r.sr_no} · {r.label}</Link>],
     ["Buyer", r.buyer],
-    ["Memo", <Link key="m" href={`/dashboard/memos/${r.memo_id}`} className="underline underline-offset-4">{r.memo_no}</Link>],
+    ["Memo", <Link key="m" href={`/dashboard/memos/${r.memo_id}`}>{r.memo_no}</Link>],
     ["Sold on", fmtDate(r.date_sold)],
     ["Returned on", fmtDate(r.returned_on)],
     ["Sale price", usd.format(num(r.sale_price))],
@@ -29,14 +33,10 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
   ];
 
   return (
-    <div className="max-w-3xl space-y-6">
-      <div>
-        <Link href="/dashboard/returns" className="text-sm text-gold-deep underline underline-offset-4">← All returns</Link>
-        <h1 className="mt-1 font-display text-3xl text-forest">Return · {r.label}</h1>
-      </div>
-      <dl className="grid gap-4 rounded-md border border-gold-soft bg-white p-5 sm:grid-cols-2">
-        {facts.map(([k, v]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-medium break-words">{v}</dd></div>)}
-      </dl>
+    <VStack gap={5} className="max-w-3xl">
+      <BackLink href="/dashboard/returns" label="All returns" />
+      <PageHeader title={`Return · ${r.label}`} />
+      <Facts facts={facts} label="Return details" columns={2} />
       {can(session.role, "returns.delete") && (
         <DeletePermanently kind="return" id={id} title="Delete this return permanently" redirectTo="/dashboard/returns"
           lines={[
@@ -45,6 +45,6 @@ export default async function ReturnPage({ params }: { params: Promise<{ id: str
             "A full copy is kept in the audit log.",
           ]} />
       )}
-    </div>
+    </VStack>
   );
 }
