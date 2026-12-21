@@ -5,5 +5,6 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts"]),
+  // .claude and .impeccable hold third-party agent skills and tools, not app code.
+  globalIgnores([".next/**", "node_modules/**", "next-env.d.ts", ".claude/**", ".impeccable/**"]),
 ]);
