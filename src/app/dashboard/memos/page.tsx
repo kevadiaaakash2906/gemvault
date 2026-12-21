@@ -5,6 +5,9 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { parsePage, pickSort } from "@/lib/ledger";
 import { MEMO_SORTS, MEMO_TABS } from "@/lib/memo-filters";
+import { Banner } from "@astryxdesign/core/Banner";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { MemoList, type MemoRow } from "@/components/memo-list";
 
 export const metadata: Metadata = { title: "Memos" };
@@ -30,17 +33,17 @@ export default async function MemosPage({ searchParams }: { searchParams: Promis
   const { rows, failed } = await fetchAll(supabase);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Memos</h1>
-        <p className="text-ink-soft">Each memo is one buyer&apos;s bill. A memo with pieces out is billed only for the pieces the buyer has kept.</p>
-      </div>
-      {failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all memos. If you have not run the database update 20261209000022_memo_list.sql yet, run it first, then refresh.</p>}
+    <VStack gap={5}>
+      <VStack gap={1}>
+        <Heading level={1} type="display-2">Memos</Heading>
+        <Text color="secondary">Each memo is one buyer&apos;s bill. A memo with pieces out is billed only for the pieces the buyer has kept.</Text>
+      </VStack>
+      {failed && <Banner status="error" collapsible={false} title="Could not load all memos." description="If you have not run the database update 20261209000022_memo_list.sql yet, run it first, then refresh." />}
       <MemoList rows={rows} canPay={can(session.role, "payments.record")}
         initial={{
           q: (sp.q ?? "").slice(0, 80), tab: pickSort(sp.tab, MEMO_TABS, "all"), sort: pickSort(sp.sort, MEMO_SORTS, "newest"),
           group: sp.group === "1", page: parsePage(sp.page),
         }} />
-    </div>
+    </VStack>
   );
 }

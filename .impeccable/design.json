@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T09:44:10.920511+00:00",
+  "generatedAt": "2026-12-21T11:15:52.107901+00:00",
   "title": "Design System: Vinere",
   "extensions": {
     "colorMeta": {
@@ -395,6 +395,36 @@
           "#e5d6dd",
           "#efe6ea"
         ]
+      },
+      "brick": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#b3362f",
+        "tonalRamp": [
+          "#2e0f0d",
+          "#4f1a17",
+          "#6e1f1a",
+          "#9b2c2c",
+          "#b3362f",
+          "#e8806f",
+          "#f0a093",
+          "#f7e3df"
+        ],
+        "dark": "#e8806f"
+      },
+      "brick-wash": {
+        "role": "status",
+        "displayName": "Brick Wash",
+        "canonical": "#f7e3df",
+        "dark": "#3d1f1c",
+        "onColor": "#6e1f1a",
+        "onColorDark": "#f0a093"
+      },
+      "brick-ink": {
+        "role": "status",
+        "displayName": "Brick Ink",
+        "canonical": "#9b2c2c",
+        "dark": "#f0a093"
       }
     },
     "typographyMeta": {
@@ -482,17 +512,26 @@
         "note": "Side menu becomes a phone top bar and drawer below this; the Overview's three-column grid starts here."
       }
     ],
-    "stage": "Stage 1: app shell and Overview rebuilt with Astryx; the staff page area draws its ground with bg-app-ground (alias of --color-background-body); other staff sections still bridged by the .lux remap in src/app/globals.css.",
-    "tokenSource": "src/themes/vinere/vinereTheme.ts (build: npx astryx theme build src/themes/vinere/vinereTheme.ts)"
+    "stage": "Stage 1 (app shell, Overview) and stage 2 batch 1 (shared parts in ui.tsx, kpi.tsx, statement.tsx, download-button.tsx, column-picker.tsx, toast.tsx; Memos; Who owes me; Orders; P-Vinere header) rebuilt with Astryx. Native controls kept (form fields, the Orders spreadsheet) draw through the ax-* @theme inline aliases in src/app/globals.css. Remaining staff sections still bridged by the .lux remap. Public and buyer pages keep their own controls in src/components/site/form-controls.tsx.",
+    "tokenSource": "src/themes/vinere/vinereTheme.ts (build: npx astryx theme build src/themes/vinere/vinereTheme.ts)",
+    "componentOverrides": [
+      {
+        "component": "button",
+        "variant": "variant:primary",
+        "backgroundColor": "light-dark(#140e12, #e2a690)",
+        "color": "light-dark(#ffffff, #140e12)",
+        "purpose": "Primary buttons are near-black like the website's main buttons; rose gold stays for links, selection, rings and bars."
+      }
+    ]
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The single first action in a header row.",
+      "description": "The single first action in a header row: near-black, as on the website's main buttons.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Add order</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;background:#9a5a47;color:#fff;border:1px solid transparent;border-radius:6px;padding:8px 14px;cursor:pointer;transition:background 125ms} .ds-btn-primary:hover{background:#874d3c} .ds-btn-primary:active{background:#764233} .ds-btn-primary:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;background:#140e12;color:#fff;border:1px solid transparent;border-radius:6px;padding:8px 14px;cursor:pointer;transition:background 125ms} .ds-btn-primary:hover{background:#2a2026} .ds-btn-primary:active{background:#3a2e34} .ds-btn-primary:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
@@ -541,15 +580,30 @@
       "description": "Non-collapsible page notice with its action at the end.",
       "html": "<div class=\"ds-banner\"><span>2 money transfers ($3,400) waiting for you to accept</span><button class=\"ds-banner-btn\">Open Money</button></div>",
       "css": ".ds-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f5ead6;color:#5a3d0e;border-radius:9px;padding:12px 16px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;max-width:640px} .ds-banner-btn{font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-size:12px;font-weight:500;background:#fff;color:#140e12;border:1px solid #d9c7bf;border-radius:6px;padding:4px 10px;cursor:pointer} .ds-banner-btn:hover{background:#f8f4f1} .ds-banner-btn:active{background:#f1ebe7} .ds-banner-btn:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
+    },
+    {
+      "name": "Summary Strip",
+      "kind": "card",
+      "refersTo": "summary-strip",
+      "description": "One ruled card of page figures, hairline-separated; urgency as a dot beside the note, figures always ink.",
+      "html": "<dl class=\"ds-strip\"><div class=\"ds-fig\"><dt class=\"ds-lab\">Memos open</dt><dd class=\"ds-val\">42</dd><dd class=\"ds-note\">of 310 in total</dd></div><div class=\"ds-fig\"><dt class=\"ds-lab\">Still owed</dt><dd class=\"ds-val\">$184,250</dd><dd class=\"ds-note\"><span class=\"ds-dot ds-dot-warn\" role=\"img\" aria-label=\"Needs attention\"></span>12 overdue</dd></div><div class=\"ds-fig\"><dt class=\"ds-lab\">Long overdue</dt><dd class=\"ds-val\">$31,900</dd><dd class=\"ds-note\"><span class=\"ds-dot ds-dot-err\" role=\"img\" aria-label=\"Needs attention now\"></span>3 buyers</dd></div></dl>",
+      "css": ".ds-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;background:#fff;border:1px solid #140e1217;border-radius:9px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;color:#140e12;max-width:640px} .ds-fig{padding:16px 20px;border-left:1px solid #140e1217;min-width:0} .ds-fig:first-child{border-left:0} .ds-lab{font-size:12px;color:#75606a} .ds-val{margin:4px 0 0;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;color:#140e12} .ds-note{margin:4px 0 0;font-size:12px;color:#75606a;display:flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:9999px;display:inline-block} .ds-dot-warn{background:#b7832c} .ds-dot-err{background:#b3362f}"
+    },
+    {
+      "name": "Register Table",
+      "kind": "custom",
+      "description": "Desktop register (Memos, Who owes me): rose label link, status as dot and word, right-aligned tabular money, one secondary row action.",
+      "html": "<table class=\"ds-reg\"><thead><tr><th>Memo</th><th>Buyer</th><th class=\"ds-num\">Balance</th><th>Status</th><th><span class=\"ds-sr\">Actions</span></th></tr></thead><tbody><tr><td><a class=\"ds-rl\" href=\"#\">M-1042</a></td><td>Halden &amp; Co</td><td class=\"ds-num\">$12,400.00</td><td><span class=\"ds-st\"><span class=\"ds-dot ds-dot-warn\"></span>Overdue</span></td><td><button class=\"ds-act\">Record payment</button></td></tr><tr><td><a class=\"ds-rl\" href=\"#\">M-1041</a></td><td>Ruth Ames</td><td class=\"ds-num\">$0.00</td><td><span class=\"ds-st\"><span class=\"ds-dot ds-dot-ok\"></span>Paid</span></td><td></td></tr></tbody></table>",
+      "css": ".ds-reg{border-collapse:collapse;background:#fff;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;color:#140e12;min-width:560px} .ds-reg th{text-align:left;font-weight:500;font-size:12px;color:#75606a;padding:8px 12px;border-bottom:1px solid #140e1217} .ds-reg td{padding:8px 12px;border-bottom:1px solid #140e1217} .ds-reg tbody tr:hover{box-shadow:inset 0 0 0 2px #9a5a474D} .ds-num{text-align:right;font-variant-numeric:tabular-nums} .ds-rl{color:#9a5a47;font-weight:600;text-decoration:none} .ds-rl:hover{text-decoration:underline} .ds-rl:focus-visible{outline:2px solid #9a5a47;outline-offset:2px} .ds-st{display:inline-flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:9999px;display:inline-block} .ds-dot-warn{background:#b7832c} .ds-dot-ok{background:#198100} .ds-act{font:inherit;font-size:12px;font-weight:500;background:#fff;color:#140e12;border:1px solid #d9c7bf;border-radius:6px;padding:4px 10px;cursor:pointer} .ds-act:hover{background:#140e120f} .ds-act:active{background:#140e1217} .ds-act:focus-visible{outline:2px solid #9a5a47;outline-offset:2px} .ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
     }
   ],
   "narrative": {
     "northStar": "The House Ledger",
-    "overview": "The staff app is the back room of the same jewellery house the buyers see from the street. The public website's world (near-black, rose gold, Cormorant headings over Jost text) is carried into the tool, but the tool spends it carefully: the near-black holds the frame, the work happens on warm white paper, and rose gold appears only where a hand should act or a figure has been earned. Pages read like a statement from the firm's books: a few ruled totals, the people behind them in quiet registers alongside, one clear next action.\n\nColour is rationed. A screen should be mostly warm white and ink, with the sidebar's near-black at its edge and rose gold in at most a few places: the primary action, links, the current menu item, a collected bar. Status colour (overdue, warning) appears as a small dot or banner, never as a tinted card, and even status is warmed into the palette: warnings are ochre, information is mauve; there is no stray blue or yellow.\n\nScope of this record: **stage 1** of the staff redesign, which covers the app shell (`src/components/app-frame.tsx`, `src/app/dashboard/layout.tsx`), the Overview (`src/app/dashboard/page.tsx`) and the shared loading placeholder (`src/app/dashboard/loading.tsx`). The other staff sections are not yet rebuilt; they still use the older Tailwind colour names, remapped to this palette by the `.lux` class in `src/app/globals.css` (the bridge described under Colors). They are expected to move onto the components below in later stages.",
+    "overview": "The staff app is the back room of the same jewellery house the buyers see from the street. The public website's world (near-black, rose gold, Cormorant headings over Jost text) is carried into the tool, but the tool spends it carefully: the near-black holds the frame, the work happens on warm white paper, and rose gold appears only where a hand should be guided or a figure has been earned. The main action is near-black, as on the website's own buttons. Pages read like a statement from the firm's books: a few ruled totals, the people behind them in quiet registers alongside, one clear next action.\n\nColour is rationed. A screen should be mostly warm white and ink, with the sidebar's near-black at its edge and rose gold in at most a few places: links, the current menu item, focus and hover rings, a collected bar. Status colour (overdue, warning, error) appears as a small dot or banner, never as a tinted card or a coloured figure, and even status is warmed into the palette: warnings are ochre, information is mauve, errors are brick red; there is no stray blue or yellow.\n\nScope of this record: **stage 1** of the staff redesign (the app shell in `src/components/app-frame.tsx` and `src/app/dashboard/layout.tsx`, the Overview in `src/app/dashboard/page.tsx`, the shared loading placeholder in `src/app/dashboard/loading.tsx`) plus **stage 2 batch 1**: the shared parts (`src/components/ui.tsx`, `kpi.tsx`, `statement.tsx`, `download-button.tsx`, `column-picker.tsx`, `toast.tsx`), Memos (`memo-list.tsx`), Who owes me (`receivables-browser.tsx`), Orders (`orders-browser.tsx`) and the P-Vinere page header. The remaining staff sections are not yet rebuilt; they still use the older Tailwind colour names, remapped to this palette by the `.lux` class in `src/app/globals.css` (the bridge described under Colors), and move onto the components below in later batches. The public website and buyer pages (sign-in, sign-up, password reset, buyer catalogue) are outside this system: they keep their own controls in `src/components/site/form-controls.tsx`, drawn through `.lux`.",
     "keyCharacteristics": [
       "Near-black side menu, always dark, around a light content area.",
       "Warm white ground (#f6f1ec) under white cards; hairline warm borders, no heavy shadows.",
-      "Rose gold (#9a5a47 on light, #e2a690 on dark) for actions, links, selection, focus and the leading chart series.",
+      "Near-black primary buttons, as on the website; rose gold (#9a5a47 on light, #e2a690 on dark) for links, selection, focus and hover rings, bars and the leading chart series.",
       "Cormorant only for page and section headings; Jost for every label, figure and control.",
       "Money in tabular numbers, right-aligned against its label.",
       "Built entirely from Astryx components through one theme; no page-level colour or spacing overrides."
@@ -557,12 +611,12 @@
     "rules": [
       {
         "name": "The Rationed Rose Rule",
-        "body": "Rose gold marks what can be acted on or what has been earned (the primary button, links, the selected menu item, the collected bar). If a screen shows rose gold on something that is neither, remove it.",
+        "body": "Rose gold marks where a hand is guided or what has been earned (links, the selected menu item, focus and hover rings, the collected bar). The primary button is near-black, not rose. If a screen shows rose gold on something that is none of these, remove it.",
         "section": "colors"
       },
       {
         "name": "The Warm Status Rule",
-        "body": "Warnings, information and selection are drawn in the palette's own warm hues (ochre, mauve, rose). A cool blue or a lemon yellow on a staff screen is a leak from the base theme; fix it in the theme.",
+        "body": "Warnings, information, errors and selection are drawn in the palette's own warm hues (warnings ochre, information mauve, errors brick red, selection rose). A cool blue, a lemon yellow or a bright base-theme red on a staff screen is a leak from the base theme; fix it in the theme.",
         "section": "colors"
       },
       {
@@ -589,22 +643,28 @@
     "dos": [
       "**Do** build staff pages from Astryx components and the Vinere theme; colour and spacing come from theme tokens.",
       "**Do** keep the side menu near-black (#140e12) in a dark-mode Theme and the content in a light-mode Theme.",
-      "**Do** use exactly one primary (rose gold #9a5a47) button per header row; the rest are secondary.",
+      "**Do** use exactly one primary (near-black #140e12, from the theme override) button per header row; the rest are secondary.",
       "**Do** set every money amount in tabular Jost, right-aligned opposite its label.",
       "**Do** use Cormorant only for `Heading` page and section titles.",
       "**Do** show dense data as `List`/`ListItem` or `Table` rows, with a `StatusDot` and text for age or state.",
       "**Do** keep work areas white on the warm ground (#f6f1ec, `bg-app-ground`), separated by hairlines.",
-      "**Do** close a statement total with a strong rule above it and a double strong rule below."
+      "**Do** close a statement total with a strong rule above it and a double strong rule below; reuse `MoneyStatement` rather than rebuilding it.",
+      "**Do** show a register as an Astryx `Table` at `lg` and up and a divided, padded `List` below, with `Pagination` under it.",
+      "**Do** keep page summaries in one ruled `KpiStrip` card, figures in ink, with any urgency as a `StatusDot` beside the note.",
+      "**Do** draw any native control the app keeps with the `ax-*` aliases, never with `.lux` names or hex."
     ],
     "donts": [
       "**Don't** set hex values, `style={{}}`, arbitrary Tailwind values or `:root` overrides in a page; change the theme instead.",
-      "**Don't** use rose gold for decoration, large fills or backgrounds; it marks actions, links, selection and earned figures only.",
+      "**Don't** use rose gold for decoration, large fills, backgrounds or the primary button; it marks links, selection, focus and hover rings, bars and earned figures only.",
+      "**Don't** colour a figure by its status (no red, amber or green numbers); status goes in a dot and a word.",
+      "**Don't** give a register row more than one secondary action.",
       "**Don't** use Rose Gold Light (#e2a690) on light surfaces or Rose Gold Deep (#9a5a47) on the near-black menu.",
       "**Don't** set figures, labels or buttons in Cormorant.",
       "**Don't** lead a page with a hero metric and a row of same-size stat cards; lead with the statement.",
       "**Don't** use `Badge` for anything but counts.",
-      "**Don't** let blue or yellow from the base theme reach a staff screen; warnings are ochre (#b7832c), information is mauve (#6b5560).",
-      "**Don't** add new uses of the `.lux` Tailwind names (`forest`, `gold`, `ivory`) in rebuilt staff pages; they exist only to carry older sections until they are rebuilt."
+      "**Don't** let blue or yellow from the base theme reach a staff screen; warnings are ochre (#b7832c), information is mauve (#6b5560), errors are brick (#b3362f).",
+      "**Don't** add new uses of the `.lux` Tailwind names (`forest`, `gold`, `ivory`) in rebuilt staff pages; they exist only to carry older sections until they are rebuilt.",
+      "**Don't** use the staff `ui.tsx` parts on public or buyer pages, or `site/form-controls.tsx` in the staff app; the two sides keep their own controls."
     ]
   }
 }

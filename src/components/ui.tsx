@@ -1,31 +1,69 @@
+import { Children, isValidElement, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import clsx from "clsx";
-import type { ButtonHTMLAttributes, ComponentProps } from "react";
-import { Loader2 } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button as AxButton } from "@astryxdesign/core/Button";
 
+/** The plain text inside a button's children, for its accessible label. */
+function textOf(node: ReactNode): string {
+  return Children.toArray(node)
+    .map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : isValidElement<{ children?: ReactNode }>(c) ? textOf(c.props.children) : ""))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const VARIANT = { primary: "primary", ghost: "secondary", danger: "destructive" } as const;
+
+/**
+ * The app's button: Astryx's Button with the props the pages already use. `ghost` is Astryx's secondary button and
+ * `danger` its destructive one; `loading` shows its spinner. Children are shown as they are (icons included).
+ */
 export function Button({
   variant = "primary",
   loading,
   className,
   children,
   disabled,
+  type = "button",
+  onClick,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger"; loading?: boolean }) {
+  const label = props["aria-label"] ?? (textOf(children) || "Button");
+  const fullWidth = className?.split(/\s+/).includes("w-full");
+  // A leading icon (an element before the text) goes into Astryx's icon slot, so it sits beside the label.
+  const parts = Children.toArray(children);
+  const lead = parts.length > 1 && isValidElement(parts[0]) && textOf(parts[0]) === "" ? parts[0] : undefined;
+  const rest = lead ? parts.slice(1) : children;
   return (
-    <button
-      {...props}
-      disabled={disabled || loading}
-      className={clsx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-        variant === "primary" && "bg-forest text-ivory hover:bg-forest-deep",
-        variant === "ghost" && "border border-gold-soft bg-white text-charcoal hover:bg-parchment",
-        variant === "danger" && "bg-danger text-white hover:bg-red-900",
-        className,
-      )}
+    <AxButton
+      {...(props as Record<string, unknown>)}
+      label={label}
+      variant={VARIANT[variant]}
+      type={type as "button" | "submit" | "reset"}
+      onClick={onClick}
+      isDisabled={disabled}
+      isLoading={loading}
+      width={fullWidth ? "100%" : undefined}
+      className={className}
+      icon={lead}
     >
-      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
-      {children}
-    </button>
+      {rest}
+    </AxButton>
   );
+}
+
+/** Native fields (they submit plain form data and work with react-hook-form), drawn with the Astryx theme's control tokens. */
+const control =
+  "block w-full rounded-ax-element border border-ax-border-control bg-ax-surface px-3 text-base text-ax-text placeholder:text-ax-text-secondary/70 " +
+  "focus-visible:border-ax-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ax-accent " +
+  "aria-[invalid=true]:border-ax-error read-only:bg-ax-muted read-only:text-ax-text-secondary disabled:cursor-not-allowed disabled:opacity-60";
+
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
+  return <label htmlFor={htmlFor} className="block text-sm font-medium text-ax-text">{children}</label>;
+}
+
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return <p id={id} role="alert" className="text-sm text-ax-error">{children}</p>;
 }
 
 export function Field({
@@ -37,42 +75,23 @@ export function Field({
 }: ComponentProps<"input"> & { label: string; error?: string; hint?: string; id: string }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...props}
-        className="block min-h-11 w-full rounded-md border border-gold-soft bg-white px-3 text-base placeholder:text-ink-soft/60 aria-[invalid=true]:border-danger read-only:bg-parchment read-only:text-ink-soft"
+        className={clsx(control, "min-h-11 md:min-h-10")}
       />
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm text-ink-soft">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
+      {hint && !error && <p id={`${id}-hint`} className="text-sm text-ax-text-secondary">{hint}</p>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
 }
 
-export function Notice({ tone, children }: { tone: "error" | "success"; children: React.ReactNode }) {
-  return (
-    <p
-      role={tone === "error" ? "alert" : "status"}
-      className={clsx(
-        "rounded-md border px-3 py-2 text-sm",
-        tone === "error" ? "border-danger/40 bg-red-50 text-danger" : "border-forest/30 bg-emerald-50 text-forest",
-      )}
-    >
-      {children}
-    </p>
-  );
+/** A short message on a page: Astryx's Banner, red for a problem, green for a done action. */
+export function Notice({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
+  return <Banner status={tone} title={children} collapsible={false} />;
 }
 
 export function SelectField({
@@ -84,23 +103,17 @@ export function SelectField({
 }: ComponentProps<"select"> & { label: string; error?: string; id: string }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <select
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
-        className="block min-h-11 w-full rounded-md border border-gold-soft bg-white px-3 text-base aria-[invalid=true]:border-danger"
+        className={clsx(control, "min-h-11 md:min-h-10")}
       >
         {children}
       </select>
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
 }
@@ -113,22 +126,16 @@ export function TextAreaField({
 }: ComponentProps<"textarea"> & { label: string; error?: string; id: string }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <textarea
         id={id}
         rows={3}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
-        className="block w-full rounded-md border border-gold-soft bg-white px-3 py-2 text-base aria-[invalid=true]:border-danger"
+        className={clsx(control, "py-2")}
       />
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
 }

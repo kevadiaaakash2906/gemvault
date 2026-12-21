@@ -17,6 +17,7 @@ import { SalesProfitChart, shortMonth } from "@/components/charts";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { ageTone, daysWaiting, mergeBuyers, mergeMonths, type CompanyPiece } from "@/lib/reports";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { MoneyStatement, StatementLine } from "@/components/statement";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -38,22 +39,6 @@ function MoreLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** One line of the account statement: a label on the left, the amount on the right. */
-function StatementLine({ label, value, note, isTotal }: { label: string; value: string; note?: string; isTotal?: boolean }) {
-  return (
-    <HStack gap={4} justify="between" vAlign="end" paddingBlock={2}>
-      <VStack gap={0}>
-        <Text type={isTotal ? "label" : "body"} color={isTotal ? "primary" : "secondary"}>{label}</Text>
-        {note && <Text type="supporting" color="secondary">{note}</Text>}
-      </VStack>
-      {isTotal ? (
-        <Text type="large" size="3xl" weight="medium" hasTabularNumbers>{value}</Text>
-      ) : (
-        <Text type="large" weight="medium" hasTabularNumbers>{value}</Text>
-      )}
-    </HStack>
-  );
-}
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const session = await requireSession();
@@ -99,7 +84,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const paid = num(summaryRes?.data?.total_paid);
   const owed = num(summaryRes?.data?.balance_due);
   const buyersOwing = num(summaryRes?.data?.buyers_owing);
-  const percentCollected = billed > 0 ? Math.min(100, Math.round((paid / billed) * 100)) : 0;
   const waiting = waitingRes?.data ?? [];
   const payments = paymentsRes?.data ?? [];
   const points = mergeMonths(monthsRes?.data ?? [], companyPieces).filter((m) => m.month).slice(0, 12).reverse()   // oldest first, so the bars read left to right in time
@@ -160,23 +144,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </VStack>
                     <MoreLink href="/dashboard/receivables">Who owes me</MoreLink>
                   </HStack>
-                  <VStack gap={0}>
-                    <StatementLine label="Billed to buyers" value={usd.format(billed)} />
-                    <Divider />
-                    <StatementLine label="Collected" value={usd.format(paid)} />
-                    <Divider variant="strong" />
-                    <StatementLine
-                      label="Still owed"
-                      note={buyersOwing > 0 ? `${buyersOwing} ${buyersOwing === 1 ? "buyer" : "buyers"}` : "Nobody owes you anything"}
-                      value={usd.format(owed)}
-                      isTotal
-                    />
-                    <VStack gap={0.5} as="span" aria-hidden>
-                      <Divider variant="strong" />
-                      <Divider variant="strong" />
-                    </VStack>
-                  </VStack>
-                  <ProgressBar label="Collected so far" value={percentCollected} hasValueLabel />
+                  <MoneyStatement billed={billed} paid={paid} owed={owed} buyersOwing={buyersOwing} />
                 </VStack>
               </Card>
             )}

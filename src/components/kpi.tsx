@@ -1,22 +1,45 @@
 import clsx from "clsx";
-import { CountUp } from "@/components/count-up";
+import { Card } from "@astryxdesign/core/Card";
+import { HStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
 
 export type Kpi = { label: string; value: string; sub: string; tone?: "good" | "warn" | "bad" };
-const TONE = { good: "text-emerald-700", warn: "text-amber-600", bad: "text-danger" } as const;
 
-/** A row of summary cards at the top of a page. No card is ever left alone on a row: a lone last card on a phone fills the whole row. */
+/**
+ * The summary at the top of a page, drawn like a line of a ledger: one card with the figures side by side,
+ * separated by hairlines, rather than a row of separate tiles. Two figures a row on phones, all in one row on wide screens.
+ * Figures stay in ink; a figure that needs attention gets an ochre or red dot beside its note (no coloured numbers).
+ */
 export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
   const n = cards.length;
-  const wide = n % 3 === 0 || n === 5 ? "lg:grid-cols-3" : "lg:grid-cols-4";
+  const cols = n <= 3 ? "lg:grid-cols-3" : n === 4 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
   return (
-    <dl aria-label={label} className={clsx("grid grid-cols-2 gap-3", wide)}>
-      {cards.map((c, i) => (
-        <div key={c.label} className={clsx("rounded-md border border-gold-soft bg-white p-4", n % 2 === 1 && i === n - 1 && "col-span-2 lg:col-span-1")}>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{c.label}</dt>
-          <dd className={clsx("mt-1 font-display text-xl [overflow-wrap:anywhere] sm:text-3xl", c.tone ? TONE[c.tone] : "text-forest")}><CountUp value={c.value} /></dd>
-          <dd className="mt-0.5 text-sm text-ink-soft">{c.sub}</dd>
-        </div>
-      ))}
-    </dl>
+    <Card padding={0}>
+      <dl aria-label={label} className={clsx("grid grid-cols-2", cols)}>
+        {cards.map((c, i) => (
+          <div
+            key={c.label}
+            className={clsx(
+              "min-w-0 space-y-1 border-ax-border px-5 py-4",
+              i % 2 === 1 && "border-l",                 // phones: a line between the two figures of a row
+              i >= 2 && "border-t",                      // phones: a line above every row after the first
+              "lg:border-t-0 lg:border-l",               // wide screens: one row, a line before each figure
+              i === 0 && "lg:border-l-0",
+              n % 2 === 1 && i === n - 1 && "col-span-2 lg:col-span-1",
+            )}
+          >
+            <dt><Text type="supporting" color="secondary">{c.label}</Text></dt>
+            <dd className="wrap-anywhere"><Text type="large" size="xl" weight="medium" hasTabularNumbers>{c.value}</Text></dd>
+            <dd>
+              <HStack gap={1.5} vAlign="center" as="span">
+                {(c.tone === "warn" || c.tone === "bad") && <StatusDot variant={c.tone === "bad" ? "error" : "warning"} label={c.tone === "bad" ? "Needs attention now" : "Needs attention"} />}
+                <Text type="supporting" color="secondary">{c.sub}</Text>
+              </HStack>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }

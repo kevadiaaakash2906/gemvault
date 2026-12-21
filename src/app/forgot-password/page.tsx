@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth-shell";
-import { Notice } from "@/components/ui";
+import { Notice } from "@/components/site/form-controls";
 import { ForgotForm } from "./forgot-form";
 
 export const metadata: Metadata = { title: "Reset password" };

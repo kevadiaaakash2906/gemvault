@@ -197,22 +197,22 @@ export const vinereTheme = {
     "--color-info-muted": "light-dark(#efe6ea, #3a2d33)",
     "--color-on-info": "light-dark(#ffffff, #111111)",
     "--color-text-info": "light-dark(#5b4652, #d4c0ca)",
-    "--color-text-success": "light-dark(#2f7d33, #90ca90)",
+    "--color-text-success": "light-dark(#45603e, #a9c59b)",
     "--color-text-warning": "light-dark(#7a5414, #e2bf7c)",
-    "--color-text-error": "light-dark(#c0262c, #ffaea7)",
+    "--color-text-error": "light-dark(#9b2c2c, #f0a093)",
     "--color-on-info-muted": "light-dark(#3e2e37, #e5d6dd)",
-    "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
+    "--color-on-success-muted": "light-dark(#30452a, #a9c59b)",
     "--color-on-warning-muted": "light-dark(#5a3d0e, #e2bf7c)",
-    "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
+    "--color-on-error-muted": "light-dark(#6e1f1a, #f0a093)",
     "--color-icon-accent": "light-dark(#9a5a47, #e2a690)",
     "--color-icon-primary": "light-dark(#140e12, #f6efe9)",
     "--color-icon-secondary": "light-dark(#75606a, #bfaab2)",
     "--color-icon-disabled": "light-dark(#b3a3aa, #6e5d65)",
-    "--color-success": "light-dark(#198100, #64af4c)",
+    "--color-success": "light-dark(#5e7d55, #8fb07f)",
     "--color-warning": "light-dark(#b7832c, #d9a650)",
-    "--color-error": "light-dark(#c9303a, #ff705d)",
-    "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
-    "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
+    "--color-error": "light-dark(#b3362f, #e8806f)",
+    "--color-success-muted": "light-dark(#e6eddf, #24301f)",
+    "--color-error-muted": "light-dark(#f7e3df, #3d1f1c)",
     "--color-warning-muted": "light-dark(#f5ead6, #3a2c18)",
     "--color-border": "light-dark(#140e1217, #f6efe91f)",
     "--color-border-emphasized": "light-dark(#e3d3cb, #4a3a42)",
@@ -404,6 +404,10 @@ export const vinereTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:primary": {
+        "backgroundColor": "light-dark(#140e12, #e2a690)",
+        "color": "light-dark(#ffffff, #140e12)"
       }
     },
     "badge": {

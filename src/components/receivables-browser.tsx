@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Pagination } from "@astryxdesign/core/Pagination";
+import { Selector } from "@astryxdesign/core/Selector";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Table, type TableColumn } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
-import { AMBER_AFTER_DAYS, RED_AFTER_DAYS, ageTone, daysWaiting, waitingLabel, type AgeTone } from "@/lib/reports";
-import { Tile, TileEmpty } from "@/components/tiles";
-import { ClientPager } from "@/components/client-pager";
+import { AMBER_AFTER_DAYS, RED_AFTER_DAYS, ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
 
 export type ReceivableRow = {
   buyer_id: string; buyer: string; memos: number; open_memos: number; total_billed: number; total_paid: number; balance_due: number; oldest_unpaid_on: string | null;
@@ -14,13 +21,41 @@ export type ReceivableRow = {
 type SortKey = "balance" | "oldest" | "buyer";
 export type ReceivablesInitial = { q: string; show: "owing" | "all"; sort: SortKey; page: number };
 const SORT_OPTIONS: [SortKey, string][] = [["balance", "Biggest balance"], ["oldest", "Longest waiting"], ["buyer", "Buyer name"]];
-const TONE: Record<AgeTone, string> = { ok: "", amber: "font-medium text-amber-700", red: "font-semibold text-danger" };
-const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
 const memosHref = (buyer: string) => `/dashboard/memos${buildQuery({ q: buyer })}`;
-const wait = (since: string | null) => {
+
+/** How long the oldest unpaid bill has waited: amber and red dots past the thresholds. */
+function Waiting({ since }: { since: string | null }) {
   const d = daysWaiting(since);
-  return <span className={TONE[ageTone(d)]}>{waitingLabel(d)}</span>;
-};
+  const tone = ageTone(d);
+  return (
+    <HStack gap={1.5} vAlign="center" as="span">
+      {tone !== "ok" && <StatusDot variant={tone === "red" ? "error" : "warning"} label={tone === "red" ? "Long overdue" : "Overdue"} />}
+      <Text type="supporting" weight={tone === "ok" ? undefined : "semibold"}>{tone === "red" ? "Long overdue · " : tone === "amber" ? "Overdue · " : ""}{waitingLabel(d)}</Text>
+    </HStack>
+  );
+}
+
+const money = (v: number, strong?: boolean) => (
+  <Text type={strong ? "label" : "body"} hasTabularNumbers>{usd.format(v)}</Text>
+);
+
+type Row = ReceivableRow & Record<string, unknown>;
+const COLUMNS: TableColumn<Row>[] = [
+  {
+    key: "buyer", header: "Buyer",
+    renderCell: (r) => (
+      <VStack gap={0}>
+        <Link href={memosHref(r.buyer)} type="label">{r.buyer}</Link>
+        <Text type="supporting" color="secondary">{r.open_memos} open {r.open_memos === 1 ? "memo" : "memos"} of {r.memos}</Text>
+      </VStack>
+    ),
+  },
+  { key: "total_billed", header: "Total billed", align: "end", renderCell: (r) => money(num(r.total_billed)) },
+  { key: "total_paid", header: "Total paid", align: "end", renderCell: (r) => money(num(r.total_paid)) },
+  { key: "balance_due", header: "Balance due", align: "end", renderCell: (r) => money(num(r.balance_due), true) },
+  { key: "oldest_unpaid_on", header: "Oldest unpaid bill", renderCell: (r) => <Text type="supporting" color="secondary">{fmtDate(r.oldest_unpaid_on)}</Text> },
+  { key: "waiting", header: "Waiting", renderCell: (r) => <Waiting since={r.oldest_unpaid_on} /> },
+];
 
 export function ReceivablesBrowser({ rows, initial }: { rows: ReceivableRow[]; initial: ReceivablesInitial }) {
   const [q, setQ] = useState(initial.q);
@@ -43,7 +78,7 @@ export function ReceivablesBrowser({ rows, initial }: { rows: ReceivableRow[]; i
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const empty = show === "owing" && !q.trim() ? "Nobody owes you anything right now." : "No buyers match.";
+  const empty = show === "owing" && !q.trim() ? "Nobody owes you anything right now." : "No buyers match. Try another name, or show all buyers.";
 
   useEffect(() => {
     const qs = buildQuery({ q: q.trim() || undefined, show: show === "all" ? "all" : undefined, sort: sort === "balance" ? undefined : sort, page: current > 1 ? String(current) : undefined });
@@ -54,49 +89,50 @@ export function ReceivablesBrowser({ rows, initial }: { rows: ReceivableRow[]; i
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[2fr_1fr_1fr]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search buyer</label>
-          <input id="q" value={q} autoComplete="off" onChange={(e) => change(() => setQ(e.target.value))} className={input} /></div>
-        <div><label htmlFor="show" className="block text-sm font-medium">Show</label>
-          <select id="show" value={show} onChange={(e) => change(() => setShow(e.target.value === "all" ? "all" : "owing"))} className={input}><option value="owing">Buyers who owe me</option><option value="all">All buyers</option></select></div>
-        <div><label htmlFor="sort" className="block text-sm font-medium">Sort by</label>
-          <select id="sort" value={sort} onChange={(e) => change(() => setSort(e.target.value as SortKey))} className={input}>{SORT_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-      </form>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+          <VStack className="sm:col-span-2"><TextInput type="search" label="Search buyer" placeholder="Buyer name" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
+          <Selector label="Show" value={show} options={[{ value: "owing", label: "Buyers who owe me" }, { value: "all", label: "All buyers" }]} onChange={(v) => change(() => setShow(v === "all" ? "all" : "owing"))} />
+          <Selector label="Sort by" value={sort} options={SORT_OPTIONS.map(([value, label]) => ({ value, label }))} onChange={(v) => v && change(() => setSort(v as SortKey))} />
+        </form>
+      </Card>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length} {filtered.length === 1 ? "buyer" : "buyers"}</p>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? "buyer" : "buyers"}</Text>
 
-      <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
-        <table className="w-full min-w-[44rem] text-sm">
-          <caption className="sr-only">Who owes me</caption>
-          <thead className="bg-parchment"><tr className="text-left">
-            <th scope="col" className="px-3 py-2 font-medium">Buyer</th><th scope="col" className="px-3 py-2 text-right font-medium">Total billed</th><th scope="col" className="px-3 py-2 text-right font-medium">Total paid</th><th scope="col" className="px-3 py-2 text-right font-medium">Balance due</th><th scope="col" className="px-3 py-2 font-medium">Oldest unpaid bill</th><th scope="col" className="px-3 py-2 font-medium">Waiting</th>
-          </tr></thead>
-          <tbody className="divide-y divide-gold-soft">
-            {visible.map((r) => (
-              <tr key={r.buyer_id} className="hover:bg-ivory">
-                <td className="px-3 py-2"><Link href={memosHref(r.buyer)} className="font-medium text-forest underline underline-offset-4">{r.buyer}</Link><p className="text-xs text-ink-soft">{r.open_memos} open {r.open_memos === 1 ? "memo" : "memos"} of {r.memos}</p></td>
-                <td className="px-3 py-2 text-right">{usd.format(num(r.total_billed))}</td><td className="px-3 py-2 text-right">{usd.format(num(r.total_paid))}</td>
-                <td className="px-3 py-2 text-right font-medium">{usd.format(num(r.balance_due))}</td>
-                <td className="px-3 py-2 whitespace-nowrap">{fmtDate(r.oldest_unpaid_on)}</td><td className="px-3 py-2 whitespace-nowrap">{wait(r.oldest_unpaid_on)}</td>
-              </tr>
-            ))}
-            {visible.length === 0 && <tr><td colSpan={6} className="px-3 py-10 text-center text-ink-soft">{empty}</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <Card padding={0}>
+        <section className="hidden lg:block">
+          <Table<Row> data={visible as Row[]} columns={COLUMNS} idKey="buyer_id" density="compact" hasHover aria-label="Who owes me"
+            emptyState={<Text color="secondary" justify="center" display="block">{empty}</Text>} />
+        </section>
+        <section className="lg:hidden">
+          {visible.length === 0 ? (
+            <VStack padding={6}><Text color="secondary" justify="center" display="block">{empty}</Text></VStack>
+          ) : (
+            <List hasDividers edge="padded" aria-label="Who owes me">
+              {visible.map((r) => (
+                <ListItem
+                  key={r.buyer_id}
+                  href={memosHref(r.buyer)}
+                  align="start"
+                  label={r.buyer}
+                  description={
+                    <VStack gap={1} as="span">
+                      <Text type="supporting" color="secondary">{r.open_memos} open {r.open_memos === 1 ? "memo" : "memos"} · since {fmtDate(r.oldest_unpaid_on)}</Text>
+                      <Waiting since={r.oldest_unpaid_on} />
+                    </VStack>
+                  }
+                  endContent={<Text type="label" hasTabularNumbers>{usd.format(num(r.balance_due))}</Text>}
+                />
+              ))}
+            </List>
+          )}
+        </section>
+      </Card>
 
-      <ul className="space-y-3 md:hidden" aria-label="Who owes me">
-        {visible.map((r) => (
-          <Tile key={r.buyer_id} title={r.buyer} subtitle={`${r.open_memos} open ${r.open_memos === 1 ? "memo" : "memos"}`}
-            right={<><p className="font-medium">{usd.format(num(r.balance_due))}</p><p>{wait(r.oldest_unpaid_on)}</p></>}
-            facts={[["Total billed", usd.format(num(r.total_billed))], ["Total paid", usd.format(num(r.total_paid))], ["Balance due", usd.format(num(r.balance_due))], ["Oldest unpaid bill", fmtDate(r.oldest_unpaid_on)], ["Waiting", wait(r.oldest_unpaid_on)], ["Memos", r.memos]]}
-            href={memosHref(r.buyer)} hrefLabel="View memos and record payment" />
-        ))}
-        {visible.length === 0 && <TileEmpty>{empty}</TileEmpty>}
-      </ul>
-
-      <ClientPager page={current} pages={pages} onPage={setPage} />
-      <p className="text-sm text-ink-soft">Payments are recorded against a whole memo, so a part-paid memo counts as waiting from the date of its earliest sale. Amber: {AMBER_AFTER_DAYS}+ days. Red: {RED_AFTER_DAYS}+ days.</p>
+      {pages > 1 && <Pagination page={current} totalPages={pages} onChange={setPage} label="Buyer pages" />}
+      <Text type="supporting" color="secondary">
+        Payments are recorded against a whole memo, so a part-paid memo counts as waiting from the date of its earliest sale. Amber dot: {AMBER_AFTER_DAYS} days or more. Red dot: {RED_AFTER_DAYS} days or more.
+      </Text>
     </>
   );
 }

@@ -39,6 +39,9 @@ export const vinereTheme = defineTheme({
   components: {
     "app-shell-sidenav": { base: { backgroundColor: NOIR } },
     "side-nav": { base: { backgroundColor: NOIR } },
+    // Main buttons are near-black like the website's ("Request trade access"); rose gold stays for links,
+    // selection and highlights. In the dark menu the theme's dark values apply instead.
+    button: { "variant:primary": { backgroundColor: `light-dark(${NOIR}, ${ROSE_LIGHT})`, color: `light-dark(#ffffff, ${NOIR})` } },
   },
 
   tokens: {
@@ -85,12 +88,20 @@ export const vinereTheme = defineTheme({
     "--shadow-inset-hover": `inset 0px 0px 0px 2px ${ROSE_DEEP}4D`,
     "--shadow-inset-selected": `inset 0px 0px 0px 2px ${ROSE_DEEP}80`,
 
-    // Status colours tuned to the palette: a warm ochre for warnings, a muted mauve for information.
+    // Status colours tuned to the palette: a warm ochre for warnings, a muted mauve for information, a brick red for errors, a muted sage for done and paid.
     "--color-warning": ["#b7832c", "#d9a650"],
     "--color-warning-muted": ["#f5ead6", "#3a2c18"],
     "--color-text-warning": ["#7a5414", "#e2bf7c"],
     "--color-on-warning": NOIR,
     "--color-on-warning-muted": ["#5a3d0e", "#e2bf7c"],
+    "--color-success": ["#5e7d55", "#8fb07f"],
+    "--color-success-muted": ["#e6eddf", "#24301f"],
+    "--color-text-success": ["#45603e", "#a9c59b"],
+    "--color-on-success-muted": ["#30452a", "#a9c59b"],
+    "--color-error": ["#b3362f", "#e8806f"],
+    "--color-error-muted": ["#f7e3df", "#3d1f1c"],
+    "--color-text-error": ["#9b2c2c", "#f0a093"],
+    "--color-on-error-muted": ["#6e1f1a", "#f0a093"],
     "--color-info": ["#6b5560", "#c9b3bd"],
     "--color-info-muted": ["#efe6ea", "#3a2d33"],
     "--color-text-info": ["#5b4652", "#d4c0ca"],

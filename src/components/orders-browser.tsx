@@ -2,12 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import clsx from "clsx";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Pagination } from "@astryxdesign/core/Pagination";
+import { Selector } from "@astryxdesign/core/Selector";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, inr, num, usd } from "@/lib/ledger";
 import { matchCt, matchText } from "@/lib/order-search";
-import { pageWindow } from "@/lib/pagination";
-import { Tile, TileEmpty, type Fact } from "@/components/tiles";
 
 export type OrderRow = {
   id: string; sr_no: number; customer: string | null; style_no: string; jewelry_type: string | null; diamond_shape: string | null;
@@ -23,15 +29,21 @@ export type Dir = "asc" | "desc";
 export type Initial = { q: string; ct: string; status: string; type: string; sort: SortKey; dir: Dir; page: number };
 
 const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
-const HEAD = "sticky top-0 z-20 bg-parchment";
-const HEAD_FIRST = "sticky left-0 top-0 z-30 bg-parchment shadow-[1px_0_0_var(--color-gold-soft)]";
-const CELL_FIRST = "sticky left-0 z-10 bg-white shadow-[1px_0_0_var(--color-gold-soft)] group-hover:bg-ivory";
-const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
-const box = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm";
+// The spreadsheet keeps its own markup (the column picker hides columns through each cell's data-col), drawn
+// with the Astryx theme's surfaces and hairlines; everything around it is Astryx components.
+const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
+const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
+const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-white group-hover:bg-ax-muted";
 
+/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). */
 const badge = (s: string) => {
-  const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : s === "Out" ? "bg-sky-100 text-sky-900" : "bg-parchment text-ink-soft";
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{s}</span>;
+  const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : s === "Unpaid" ? "error" : s === "Out" ? "accent" : "neutral";
+  return (
+    <HStack gap={1.5} vAlign="center" as="span">
+      <StatusDot variant={v} label={s} />
+      <Text type="supporting" weight="medium">{s}</Text>
+    </HStack>
+  );
 };
 
 /** An unsold piece that is out with a customer shows "Out" instead of "Not Sold". */
@@ -43,7 +55,7 @@ export function MemoRef({ memoId, memoNo, hold }: { memoId: string | null; memoN
   const id = memoId ?? hold?.memo_id ?? null;
   const no = memoId ? memoNo : hold?.memo_no ?? null;
   if (!no) return <>—</>;
-  return id ? <Link href={`/dashboard/memos/${id}`} className="underline underline-offset-4">{no}</Link> : <>{no}</>;
+  return id ? <Link href={`/dashboard/memos/${id}`} className="font-medium text-ax-accent hover:underline">{no}</Link> : <>{no}</>;
 }
 
 /** The Orders (or P-Vinere) list. All rows are loaded once; search, filters, sorting and paging happen here in the browser, so they are instant. */
@@ -81,6 +93,8 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const anyFilter = !!(q || ct || status || type);
+  // The Photo column only shows when a piece on this page has a photo, so it is never a blank strip.
+  const hasPhotos = visible.some((r) => r.style_thumb_path && thumbs[r.style_thumb_path]);
 
   // Keep the address bar in step (no server call), so a refresh or a shared link shows the same view.
   useEffect(() => {
@@ -99,7 +113,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
   const sortTh = (k: SortKey, label: string, right?: boolean) => (
     <th key={k} data-col={k} scope="col" aria-sort={sort === k ? (dir === "asc" ? "ascending" : "descending") : "none"}
       className={`px-2 py-1.5 font-medium whitespace-nowrap ${k === "sr_no" ? HEAD_FIRST : HEAD} ${right ? "text-right" : "text-left"}`}>
-      <button type="button" onClick={() => toggle(k)} className="inline-flex items-center gap-1 hover:text-gold-deep">
+      <button type="button" onClick={() => toggle(k)} className="inline-flex items-center gap-1 hover:text-ax-accent">
         {label}
         {sort === k && (dir === "asc" ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />)}
       </button>
@@ -107,56 +121,50 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
   );
   const plain = (key: string, label: string, right?: boolean) => <th key={key} data-col={key} scope="col" className={`px-2 py-1.5 font-medium whitespace-nowrap ${HEAD} ${right ? "text-right" : "text-left"}`}>{label}</th>;
 
-  const step = (symbol: string, label: string, n: number, enabled: boolean) => (
-    <button type="button" disabled={!enabled} onClick={() => setPage(n)} className={clsx(box, "border-gold-soft bg-white hover:bg-parchment disabled:opacity-40 disabled:hover:bg-white")}>
-      <span aria-hidden>{symbol}</span><span className="sr-only">{label}</span>
-    </button>
-  );
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-          <input id="q" value={q} autoComplete="off" placeholder="Style no, customer, sold to, memo" onChange={(e) => change(() => setQ(e.target.value))} className={input} /></div>
-        <div><label htmlFor="ct" className="block text-sm font-medium">IN CT</label>
-          <input id="ct" value={ct} autoComplete="off" inputMode="decimal" placeholder="5.15 or 3-5" onChange={(e) => change(() => setCt(e.target.value))} className={input} /></div>
-        <div><label htmlFor="status" className="block text-sm font-medium">Payment status</label>
-          <select id="status" value={status} onChange={(e) => change(() => setStatus(e.target.value))} className={input}>
-            <option value="">All</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></div>
-        <div><label htmlFor="type" className="block text-sm font-medium">Jewelry type</label>
-          <select id="type" value={type} onChange={(e) => change(() => setType(e.target.value))} className={input}>
-            <option value="">All</option>{types.map((t) => <option key={t}>{t}</option>)}</select></div>
-        <button type="button" onClick={clear} disabled={!anyFilter} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
-      </form>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+          <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Style no, customer, sold to, memo" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
+          <TextInput label="IN CT" placeholder="5.15 or 3-5" inputMode="decimal" value={ct} hasClear onChange={(v) => change(() => setCt(v))} />
+          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUSES.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
+          <Selector label="Jewelry type" value={type || "all"} options={[{ value: "all", label: "All" }, ...types.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setType(!v || v === "all" ? "" : v))} />
+          <AxButton label="Clear filters" variant="ghost" onClick={clear} isDisabled={!anyFilter} />
+        </form>
+      </Card>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "piece" : "pieces"}` : `Showing ${filtered.length} of ${rows.length} pieces`}</p>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "piece" : "pieces"}` : `Showing ${filtered.length} of ${rows.length} pieces`}</Text>
 
-      <div className="hidden max-h-[calc(100dvh-2rem)] overflow-auto rounded-md border border-gold-soft bg-white lg:block">
-        <table data-table="orders" className="w-full text-xs">
+      {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
+      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-white lg:block">
+        <table data-table="orders" className="w-full text-xs tabular-nums text-ax-text">
           <caption className="sr-only">Orders</caption>
           <thead>
             <tr>
-              {plain("photo", "Photo")}{sortTh("sr_no", "Sr. No.")}{plain("customer", "Customer")}{sortTh("style_no", "Style No.")}{plain("jewelry_type", "Jewelry Type")}{plain("diamond_shape", "Diamond Shape")}{sortTh("order_date", "Date")}
+              {hasPhotos && plain("photo", "Photo")}{sortTh("sr_no", "Sr. No.")}{plain("customer", "Customer")}{sortTh("style_no", "Style No.")}{plain("jewelry_type", "Jewelry Type")}{plain("diamond_shape", "Diamond Shape")}{sortTh("order_date", "Date")}
               {plain("gross_wt", "Gross Wt", true)}{plain("dia_qty", "Dia Qty", true)}{sortTh("in_ct", "IN CT", true)}{plain("colour_stone", "Colour Stone", true)}{plain("net_wt", "Net Wt", true)}{plain("multiplier", "Multiplier", true)}{plain("pg_wt", "Pg Wt", true)}
               {owner && <>{plain("gold_amount", "Gold Amount", true)}{plain("diam_amount", "Diam Amount", true)}{plain("l_charges", "L Charges", true)}{plain("labor_amount", "Labor Amount", true)}{plain("sub_total", "Sub Total", true)}{plain("usd_cost", "$", true)}</>}
               {plain("sold_to", "Sold To")}{sortTh("sale_price", "Sale Price", true)}{sortTh("date_sold", "Date Sold")}{plain("memo", "Memo")}{plain("memo_paid", "Memo Paid", true)}{plain("memo_balance", "Memo Balance", true)}{plain("payment_status", "Payment Status")}{plain("out_with", "Out With")}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gold-soft">
+          <tbody className="divide-y divide-ax-border whitespace-nowrap">
             {visible.map((r) => {
               const c = costs[r.id];
               const thumb = r.style_thumb_path ? thumbs[r.style_thumb_path] : undefined;
               return (
-                <tr key={r.id} className="group hover:bg-ivory">
-                  <td data-col="photo" className="px-2 py-1.5">
-                    {thumb
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={thumb} alt="" loading="lazy" className="size-8 rounded object-cover" />
-                      : <div className="size-8 rounded bg-parchment" aria-hidden />}
-                  </td>
-                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}><Link href={`${basePath}/${r.id}`} className="font-medium text-forest underline underline-offset-4">{r.sr_no}</Link></td>
+                <tr key={r.id} className="group h-11 hover:bg-ax-muted">
+                  {hasPhotos && (
+                    <td data-col="photo" className="px-2 py-1.5">
+                      {thumb
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={thumb} alt="" loading="lazy" className="size-8 rounded object-cover" />
+                        : null}
+                    </td>
+                  )}
+                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}><Link href={`${basePath}/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link></td>
                   <td data-col="customer" className="px-2 py-1.5">{r.customer ?? "—"}</td>
-                  <td data-col="style_no" className="px-2 py-1.5 font-mono">{r.style_no}</td>
+                  <td data-col="style_no" className="px-2 py-1.5 whitespace-nowrap">{r.style_no}</td>
                   <td data-col="jewelry_type" className="px-2 py-1.5">{r.jewelry_type ?? "—"}</td>
                   <td data-col="diamond_shape" className="px-2 py-1.5">{r.diamond_shape ?? "—"}</td>
                   <td data-col="order_date" className="px-2 py-1.5 whitespace-nowrap">{fmtDate(r.order_date)}</td>
@@ -187,59 +195,50 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
               );
             })}
             {visible.length === 0 && (
-              <tr><td colSpan={owner ? 28 : 22} className="px-3 py-10 text-center text-ink-soft">No orders match. {rows.length === 0 ? "Add your first order to begin." : "Try clearing the filters."}</td></tr>
+              <tr><td colSpan={(owner ? 28 : 22) - (hasPhotos ? 0 : 1)} className="px-3 py-10 text-center text-ax-text-secondary">No orders match. {rows.length === 0 ? "Add your first order to begin." : "Try clearing the filters."}</td></tr>
             )}
           </tbody>
         </table>
       </div>
 
-      <ul className="space-y-3 lg:hidden" aria-label="Orders">
-        {visible.map((r) => {
-          const c = costs[r.id];
-          const thumb = r.style_thumb_path ? thumbs[r.style_thumb_path] : undefined;
-          const facts: Fact[] = [
-            ["Customer", r.customer ?? "—"], ["Diamond Shape", r.diamond_shape ?? "—"], ["Gross Wt", r.gross_wt ?? "—"], ["Net Wt", r.net_wt ?? "—"],
-            ["Multiplier", r.multiplier ?? "—"], ["Pg Wt", r.pg_wt ?? "—"], ["Dia Qty", r.dia_qty ?? "—"], ["IN CT", r.in_ct ?? "—"], ["Colour Stone", r.colour_stone ?? "—"],
-          ];
-          if (owner) facts.push(
-            ["Gold Amount", c ? inr.format(num(c.gold_amount)) : "—"], ["Diam Amount", c ? inr.format(num(c.diam_amount)) : "—"],
-            ["L Charges", c ? num(c.l_charges) : "—"], ["Labor Amount", c ? inr.format(num(c.labor_amount)) : "—"],
-            ["Sub Total", c ? inr.format(num(c.sub_total)) : "—"], ["$", c ? usd.format(num(c.usd_cost)) : "—"],
-          );
-          facts.push(
-            ["Sold To", r.sold_to ?? "—"], ["Date Sold", fmtDate(r.date_sold)],
-            ["Memo", <MemoRef key="m" memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} />],
-            ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
-            ["Out with", outWith(holds[r.id])],
-          );
-          return (
-            <Tile key={r.id} image={thumb ?? null} title={`#${r.sr_no} · ${r.style_no}`}
-              subtitle={[r.jewelry_type, fmtDate(r.order_date)].filter((x) => x && x !== "—").join(" · ")}
-              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(effective(r, holds))}</>}
-              facts={facts} href={`${basePath}/${r.id}`} hrefLabel="Open / edit" />
-          );
-        })}
-        {visible.length === 0 && <TileEmpty>No orders match.</TileEmpty>}
-      </ul>
+      <Card padding={0} className="lg:hidden">
+        {visible.length === 0 ? (
+          <VStack padding={6}><Text color="secondary" justify="center" display="block">No orders match. {rows.length === 0 ? "Add your first order to begin." : "Try clearing the filters."}</Text></VStack>
+        ) : (
+          <List hasDividers edge="padded" aria-label="Orders">
+            {visible.map((r) => {
+              const thumb = r.style_thumb_path ? thumbs[r.style_thumb_path] : undefined;
+              const sub = [r.jewelry_type, r.diamond_shape, r.in_ct !== null ? `${r.in_ct} ct` : null, fmtDate(r.order_date)].filter((x) => x && x !== "—").join(" · ");
+              return (
+                <ListItem
+                  key={r.id}
+                  href={`${basePath}/${r.id}`}
+                  align="start"
+                  startContent={thumb
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={thumb} alt="" loading="lazy" className="size-12 rounded-ax-element object-cover" />
+                    : undefined}
+                  label={`#${r.sr_no} · ${r.style_no}`}
+                  description={
+                    <VStack gap={1} as="span">
+                      <Text type="supporting" color="secondary">{sub}</Text>
+                      {badge(effective(r, holds))}
+                      {(r.sold_to || holds[r.id]) && <Text type="supporting" color="secondary">{r.sold_to ? `Sold to ${r.sold_to}` : `Out with ${outWith(holds[r.id])}`}</Text>}
+                    </VStack>
+                  }
+                  endContent={<Text type="label" hasTabularNumbers color={r.sale_price !== null ? "primary" : "secondary"}>{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</Text>}
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span className="text-ink-soft">Page {current} of {pages}</span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {step("«", "First page", 1, current > 1)}
-            {step("‹", "Previous page", current - 1, current > 1)}
-            <div className="hidden items-center gap-1.5 sm:flex">
-              {pageWindow(current, pages).map((n, i) =>
-                n === "…" ? <span key={`gap-${i}`} aria-hidden className="px-1 text-ink-soft">…</span> : (
-                  <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === current ? "page" : undefined} aria-label={`Page ${n}`}
-                    className={clsx(box, n === current ? "border-forest bg-forest font-semibold text-ivory" : "border-gold-soft bg-white hover:bg-parchment")}>{n}</button>
-                ),
-              )}
-            </div>
-            {step("›", "Next page", current + 1, current < pages)}
-            {step("»", "Last page", pages, current < pages)}
-          </div>
-        </nav>
+        <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
+          <Text type="supporting" color="secondary">Page {current} of {pages}</Text>
+          <Pagination page={current} totalPages={pages} onChange={setPage} label="Order pages" />
+        </HStack>
       )}
     </>
   );
