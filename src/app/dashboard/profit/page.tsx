@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import clsx from "clsx";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { KpiStrip, type Kpi } from "@/components/kpi";
+import { LinkTabs } from "@/components/link-tabs";
+import { MoreLink } from "@/components/more-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { buildQuery, num, parsePage, pickSort, usd } from "@/lib/ledger";
 import { PIECE_KINDS, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyPiece } from "@/lib/reports";
-import { Tile, TileEmpty } from "@/components/tiles";
 import { SalesProfitChart, TopBars, shortMonth } from "@/components/charts";
 import { PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
 
@@ -17,8 +27,6 @@ type SP = { view?: string; q?: string; kind?: string; missing?: string; page?: s
 type Held = { kind: string; piece_id: string; held_by: string; memo_no: string | null; cost: number | null };
 type HeldGroup = { memo: string | null; who: string; pieces: number; cost: number };
 
-const money = (n: number) => <span className={n < 0 ? "text-danger" : ""}>{usd.format(n)}</span>;
-const th = (label: string, right?: boolean) => <th key={label} scope="col" className={`px-3 py-2 font-medium whitespace-nowrap ${right ? "text-right" : "text-left"}`}>{label}</th>;
 
 export default async function ProfitPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requirePermission("reports.profit");
@@ -46,16 +54,16 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const gross = orderProfit + pvProfit + adProfit + tradeProfit;
   const net = gross - expenses;
   const noCost = sum("no_cost_pieces");
-  const tone = (v: number) => (v < 0 ? "text-danger" : "");
-  const cards = [
-    { label: "Sales", value: usd.format(sum("sales")), tone: "" },
-    { label: "Vinere profit", value: usd.format(orderProfit), tone: tone(orderProfit) },
-    { label: "P-Vinere profit", value: usd.format(pvProfit), tone: tone(pvProfit) },
-    { label: "ADORNET profit", value: usd.format(adProfit), tone: tone(adProfit) },
-    { label: "Trading profit", value: usd.format(tradeProfit), tone: tone(tradeProfit) },
-    { label: "Expenses", value: usd.format(expenses), tone: "" },
-    { label: "Net profit", value: usd.format(net), tone: tone(net) },
-    { label: "Margin on costed sales", value: fmtPct(marginPct(gross, sum("costed_sales"))), tone: "" },
+  const bad = (v: number) => (v < 0 ? ("bad" as const) : undefined);
+  const cards: Kpi[] = [
+    { label: "Sales", value: usd.format(sum("sales")), sub: "all companies and trading" },
+    { label: "Vinere profit", value: usd.format(orderProfit), sub: "orders sold", tone: bad(orderProfit) },
+    { label: "P-Vinere profit", value: usd.format(pvProfit), sub: "pieces sold", tone: bad(pvProfit) },
+    { label: "ADORNET profit", value: usd.format(adProfit), sub: "pieces sold", tone: bad(adProfit) },
+    { label: "Trading profit", value: usd.format(tradeProfit), sub: "items sold", tone: bad(tradeProfit) },
+    { label: "Expenses", value: usd.format(expenses), sub: "taken off net profit" },
+    { label: "Net profit", value: usd.format(net), sub: "profit minus expenses", tone: bad(net) },
+    { label: "Margin on costed sales", value: fmtPct(marginPct(gross, sum("costed_sales"))), sub: "pieces with a cost on file" },
   ];
   const points = months.filter((m) => m.month).slice(0, 12).reverse()
     .map((m) => ({ label: shortMonth(m.month), sales: m.sales, profit: m.net_profit }));
@@ -81,68 +89,82 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const viewError = !!(pieceRes?.failed || buyerRes.error);
   const pieceRows = [...(pieceRes?.rows ?? []), ...companyRes.rows] as unknown as PieceRow[];
 
-  return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Profit</h1>
-        <p className="text-ink-soft">Vinere, P-Vinere, ADORNET and Trading together, each company&apos;s profit shown on its own. All figures in US dollars. Profit is counted when a piece is sold, whether or not it has been paid for yet. A returned piece is taken out of sales and profit.</p>
-      </div>
+  const right = "text-end";
+  const amount = (n: number, strong?: boolean) => <Text type={strong ? "label" : "body"} hasTabularNumbers className={n < 0 ? "text-ax-error" : undefined}>{usd.format(n)}</Text>;
+  const noCostNote = (n: number) => n > 0 && <Text type="supporting" color="secondary"> · {n} without cost</Text>;
 
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <div key={c.label} className="rounded-md border border-gold-soft bg-white p-4"><dt className="text-sm text-ink-soft">{c.label}</dt><dd className={clsx("font-display text-3xl text-forest", c.tone)}>{c.value}</dd></div>
-        ))}
-      </dl>
+  return (
+    <VStack gap={5}>
+      <PageHeader
+        title="Profit"
+        description="Vinere, P-Vinere, ADORNET and Trading together, each company's profit shown on its own. All figures in US dollars. Profit is counted when a piece is sold, whether or not it has been paid for yet. A returned piece is taken out of sales and profit."
+      />
+
+      <KpiStrip cards={cards} label="Profit summary" />
       {noCost > 0 && (
-        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          {noCost} sold {noCost === 1 ? "piece has" : "pieces have"} no cost or purchase price on file ({usd.format(sum("no_cost_sales"))} of sales). {noCost === 1 ? "It is" : "They are"} left out of profit until a cost is entered.{" "}
-          <Link href={`/dashboard/profit${buildQuery({ view: "piece", missing: "1" })}`} className="font-medium underline underline-offset-4">Show them</Link>
-        </p>
+        <Banner
+          status="warning"
+          collapsible={false}
+          title={`${noCost} sold ${noCost === 1 ? "piece has" : "pieces have"} no cost or purchase price on file (${usd.format(sum("no_cost_sales"))} of sales). ${noCost === 1 ? "It is" : "They are"} left out of profit until a cost is entered.`}
+          endContent={<Button href={`/dashboard/profit${buildQuery({ view: "piece", missing: "1" })}`} label="Show them" variant="secondary" size="sm" />}
+        />
       )}
-      {(monthError || viewError) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load the report. Please refresh the page.</p>}
-      {companyRes.failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load the P-Vinere and ADORNET pieces, so they are missing from the figures below. Please refresh the page; if it keeps happening, the database update supabase/migrations/20261219000033_company_profit.sql has not been run yet.</p>}
+      {(monthError || viewError) && <Banner status="error" collapsible={false} title="Could not load the report. Please refresh the page." />}
+      {companyRes.failed && <Banner status="error" collapsible={false} title="Could not load the P-Vinere and ADORNET pieces, so they are missing from the figures below. Please refresh the page; if it keeps happening, the database update supabase/migrations/20261219000033_company_profit.sql has not been run yet." />}
 
       {held.length > 0 && (
-        <section aria-labelledby="out-memo" className="space-y-3 rounded-md border border-amber-300 bg-amber-50 p-4 sm:p-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="out-memo" className="font-display text-xl text-forest">Out on memo, not in profit yet</h2>
-            <Link href="/dashboard/out" className="text-sm font-medium text-forest underline underline-offset-4">All pieces out</Link>
-          </div>
-          <p className="text-sm">
-            {held.length} {held.length === 1 ? "piece is" : "pieces are"} out with {heldCustomers} {heldCustomers === 1 ? "customer" : "customers"}. Cost tied up: <strong>{usd.format(heldCost)}</strong>
-            {heldNoCost > 0 ? ` (${heldNoCost} without a cost on file)` : ""}. They are not in the sales or profit above; each one counts when it is sold.
-          </p>
-          <ul className="divide-y divide-gold-soft rounded-md border border-gold-soft bg-white text-sm">
-            {heldGroups.slice(0, 8).map((g) => (
-              <li key={`${g.memo}-${g.who}`} className="flex flex-wrap justify-between gap-3 px-3 py-2">
-                <span>{g.who}{g.memo ? ` · Memo ${g.memo}` : " · no memo"}</span>
-                <span className="text-ink-soft">{g.pieces} {g.pieces === 1 ? "piece" : "pieces"}{g.cost > 0 ? ` · cost ${usd.format(g.cost)}` : ""}</span>
-              </li>
-            ))}
-          </ul>
-          {heldGroups.length > 8 && <p className="text-sm text-ink-soft">And {heldGroups.length - 8} more. See all pieces out.</p>}
-        </section>
+        <Card padding={6}>
+          <VStack gap={3} as="section" aria-labelledby="out-memo">
+            <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
+              <VStack gap={1}>
+                <HStack gap={2} vAlign="center">
+                  <StatusDot variant="warning" label="Not counted yet" />
+                  <Heading level={2} id="out-memo">Out on memo, not in profit yet</Heading>
+                </HStack>
+                <Text type="supporting" color="secondary">
+                  {held.length} {held.length === 1 ? "piece is" : "pieces are"} out with {heldCustomers} {heldCustomers === 1 ? "customer" : "customers"}, cost tied up {usd.format(heldCost)}
+                  {heldNoCost > 0 ? ` (${heldNoCost} without a cost on file)` : ""}. Each one counts when it is sold.
+                </Text>
+              </VStack>
+              <MoreLink href="/dashboard/out">All pieces out</MoreLink>
+            </HStack>
+            <List hasDividers edge="flush" density="compact" aria-label="Pieces out on memo">
+              {heldGroups.slice(0, 8).map((g) => (
+                <ListItem
+                  key={`${g.memo}-${g.who}`}
+                  label={g.who}
+                  description={g.memo ? `Memo ${g.memo}` : "No memo"}
+                  endContent={<Text type="supporting" color="secondary" hasTabularNumbers>{g.pieces} {g.pieces === 1 ? "piece" : "pieces"}{g.cost > 0 ? ` · cost ${usd.format(g.cost)}` : ""}</Text>}
+                />
+              ))}
+            </List>
+            {heldGroups.length > 8 && <Text type="supporting" color="secondary">And {heldGroups.length - 8} more under All pieces out.</Text>}
+          </VStack>
+        </Card>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="chart-months" className="rounded-md border border-gold-soft bg-white p-4 sm:p-5">
-          <h2 id="chart-months" className="font-display text-xl text-forest">Sales vs net profit</h2>
-          <p className="text-sm text-ink-soft">By month, last {points.length || 12} months. Net profit = profit of all companies and trading − expenses.</p>
-          <SalesProfitChart data={points} label="Sales and net profit by month" />
-        </section>
-        <section aria-labelledby="chart-buyers" className="rounded-md border border-gold-soft bg-white p-4 sm:p-5">
-          <h2 id="chart-buyers" className="font-display text-xl text-forest">Top buyers</h2>
-          <p className="text-sm text-ink-soft">The five biggest by sales</p>
-          <TopBars rows={topBuyers} />
-        </section>
-      </div>
+      <Grid columns={{ minWidth: 320, repeat: "fit" }} gap={4}>
+        <Card padding={6}>
+          <VStack gap={3} as="section" aria-labelledby="chart-months">
+            <VStack gap={1}>
+              <Heading level={2} id="chart-months">Sales vs net profit</Heading>
+              <Text type="supporting" color="secondary">By month, last {points.length || 12} months. Net profit = profit of all companies and trading − expenses.</Text>
+            </VStack>
+            <SalesProfitChart data={points} label="Sales and net profit by month" />
+          </VStack>
+        </Card>
+        <Card padding={6}>
+          <VStack gap={3} as="section" aria-labelledby="chart-buyers">
+            <VStack gap={1}>
+              <Heading level={2} id="chart-buyers">Top buyers</Heading>
+              <Text type="supporting" color="secondary">The five biggest by sales</Text>
+            </VStack>
+            <TopBars rows={topBuyers} />
+          </VStack>
+        </Card>
+      </Grid>
 
-      <nav aria-label="Report view" className="flex flex-wrap gap-2">
-        {VIEWS.map((v) => (
-          <Link key={v} href={`/dashboard/profit${buildQuery({ view: v })}`} aria-current={v === view ? "page" : undefined}
-            className={clsx("inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold", v === view ? "bg-forest text-ivory" : "border border-gold-soft bg-white hover:bg-parchment")}>{VIEW_LABEL[v]}</Link>
-        ))}
-      </nav>
+      <LinkTabs label="Report view" value={view} tabs={VIEWS.map((v) => ({ value: v, label: VIEW_LABEL[v], href: `/dashboard/profit${buildQuery({ view: v })}` }))} />
 
       {view === "piece" && (
         <PieceProfitBrowser rows={pieceRows}
@@ -151,74 +173,124 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
 
       {view === "month" && (
         <>
-          <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
-            <table className="w-full min-w-[58rem] text-sm">
-              <caption className="sr-only">Profit by month</caption>
-              <thead className="bg-parchment"><tr>{th("Month")}{th("Pieces sold", true)}{th("Sales", true)}{th("Vinere", true)}{th("P-Vinere", true)}{th("ADORNET", true)}{th("Trading", true)}{th("Expenses", true)}{th("Net profit", true)}</tr></thead>
-              <tbody className="divide-y divide-gold-soft">
+          <Card padding={0} className="hidden md:block">
+            <Table aria-label="Profit by month" density="compact" hasHover>
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">Month</TableHeaderCell>
+                  {["Pieces sold", "Sales", "Vinere", "P-Vinere", "ADORNET", "Trading", "Expenses", "Net profit"].map((h) => <TableHeaderCell key={h} scope="col" className={right}>{h}</TableHeaderCell>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {months.map((m) => (
-                  <tr key={String(m.month)} className="hover:bg-ivory">
-                    <td className="px-3 py-2 font-medium">{monthLabel(m.month)}{m.no_cost_pieces > 0 && <span className="ml-2 text-xs font-normal text-amber-700">{m.no_cost_pieces} without cost</span>}</td>
-                    <td className="px-3 py-2 text-right">{m.pieces_sold}</td><td className="px-3 py-2 text-right">{usd.format(m.sales)}</td>
-                    <td className="px-3 py-2 text-right">{money(m.order_profit)}</td><td className="px-3 py-2 text-right">{money(m.pv_profit)}</td>
-                    <td className="px-3 py-2 text-right">{money(m.ad_profit)}</td><td className="px-3 py-2 text-right">{money(m.trade_profit)}</td>
-                    <td className="px-3 py-2 text-right">{usd.format(m.expenses)}</td><td className="px-3 py-2 text-right font-medium">{money(m.net_profit)}</td>
-                  </tr>
+                  <TableRow key={String(m.month)}>
+                    <TableCell scope="row"><Text type="label">{monthLabel(m.month)}</Text>{noCostNote(m.no_cost_pieces)}</TableCell>
+                    <TableCell className={right}><Text hasTabularNumbers>{m.pieces_sold}</Text></TableCell>
+                    <TableCell className={right}>{amount(m.sales)}</TableCell>
+                    <TableCell className={right}>{amount(m.order_profit)}</TableCell>
+                    <TableCell className={right}>{amount(m.pv_profit)}</TableCell>
+                    <TableCell className={right}>{amount(m.ad_profit)}</TableCell>
+                    <TableCell className={right}>{amount(m.trade_profit)}</TableCell>
+                    <TableCell className={right}>{amount(m.expenses)}</TableCell>
+                    <TableCell className={right}>{amount(m.net_profit, true)}</TableCell>
+                  </TableRow>
                 ))}
-                {months.length === 0 && !monthError && <tr><td colSpan={9} className="px-3 py-10 text-center text-ink-soft">No sales or expenses yet.</td></tr>}
-              </tbody>
+                {months.length === 0 && !monthError && <TableRow><TableCell colSpan={9}><Text color="secondary" justify="center" display="block">No sales or expenses yet.</Text></TableCell></TableRow>}
+              </TableBody>
               {months.length > 0 && (
-                <tfoot className="border-t-2 border-gold-soft bg-parchment font-medium"><tr>
-                  <td className="px-3 py-2">Total</td><td className="px-3 py-2 text-right">{sum("pieces_sold")}</td><td className="px-3 py-2 text-right">{usd.format(sum("sales"))}</td>
-                  <td className="px-3 py-2 text-right">{money(orderProfit)}</td><td className="px-3 py-2 text-right">{money(pvProfit)}</td><td className="px-3 py-2 text-right">{money(adProfit)}</td>
-                  <td className="px-3 py-2 text-right">{money(tradeProfit)}</td><td className="px-3 py-2 text-right">{usd.format(expenses)}</td><td className="px-3 py-2 text-right">{money(net)}</td>
-                </tr></tfoot>
+                <TableFooter>
+                  <TableRow>
+                    <TableCell scope="row"><Text type="label">Total</Text></TableCell>
+                    <TableCell className={right}><Text type="label" hasTabularNumbers>{sum("pieces_sold")}</Text></TableCell>
+                    <TableCell className={right}>{amount(sum("sales"), true)}</TableCell>
+                    <TableCell className={right}>{amount(orderProfit, true)}</TableCell>
+                    <TableCell className={right}>{amount(pvProfit, true)}</TableCell>
+                    <TableCell className={right}>{amount(adProfit, true)}</TableCell>
+                    <TableCell className={right}>{amount(tradeProfit, true)}</TableCell>
+                    <TableCell className={right}>{amount(expenses, true)}</TableCell>
+                    <TableCell className={right}>{amount(net, true)}</TableCell>
+                  </TableRow>
+                </TableFooter>
               )}
-            </table>
-          </div>
-          <ul className="space-y-3 md:hidden" aria-label="Profit by month">
-            {months.map((m) => (
-              <Tile key={String(m.month)} title={monthLabel(m.month)} subtitle={`${m.pieces_sold} pieces sold`}
-                right={<><p className="font-medium">{money(m.net_profit)}</p><p className="text-ink-soft">net</p></>}
-                facts={[["Sales", usd.format(m.sales)], ["Vinere profit", money(m.order_profit)], ["P-Vinere profit", money(m.pv_profit)], ["ADORNET profit", money(m.ad_profit)], ["Trading profit", money(m.trade_profit)], ["Expenses", usd.format(m.expenses)], ["Net profit", money(m.net_profit)], ["Without cost", m.no_cost_pieces]]} />
-            ))}
-            {months.length === 0 && !monthError && <TileEmpty>No sales or expenses yet.</TileEmpty>}
-          </ul>
-          <p className="text-sm text-ink-soft">Sales and profit fall in the month of Date Sold; expenses in the month of their date. Net profit = Vinere + P-Vinere + ADORNET + trading profit − expenses.</p>
+            </Table>
+          </Card>
+          <Card padding={0} className="md:hidden">
+            {months.length === 0 && !monthError ? <VStack padding={6}><Text color="secondary">No sales or expenses yet.</Text></VStack> : (
+              <List hasDividers edge="padded" aria-label="Profit by month">
+                {months.map((m) => (
+                  <ListItem
+                    key={String(m.month)}
+                    align="start"
+                    label={monthLabel(m.month)}
+                    description={
+                      <VStack gap={0.5} as="span">
+                        <Text type="supporting" color="secondary">{m.pieces_sold} sold · sales {usd.format(m.sales)} · expenses {usd.format(m.expenses)}</Text>
+                        <Text type="supporting" color="secondary">Vinere {usd.format(m.order_profit)} · P-Vinere {usd.format(m.pv_profit)} · ADORNET {usd.format(m.ad_profit)} · Trading {usd.format(m.trade_profit)}</Text>
+                        {m.no_cost_pieces > 0 && <Text type="supporting" color="secondary">{m.no_cost_pieces} without cost</Text>}
+                      </VStack>
+                    }
+                    endContent={<VStack gap={0} hAlign="end" as="span">{amount(m.net_profit, true)}<Text type="supporting" color="secondary">net</Text></VStack>}
+                  />
+                ))}
+              </List>
+            )}
+          </Card>
+          <Text type="supporting" color="secondary">Sales and profit fall in the month of Date Sold; expenses in the month of their date. Net profit = Vinere + P-Vinere + ADORNET + trading profit − expenses.</Text>
         </>
       )}
 
       {view === "buyer" && (
         <>
-          <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
-            <table className="w-full min-w-[58rem] text-sm">
-              <caption className="sr-only">Profit by buyer</caption>
-              <thead className="bg-parchment"><tr>{th("Buyer")}{th("Pieces sold", true)}{th("Sales", true)}{th("Vinere", true)}{th("P-Vinere", true)}{th("ADORNET", true)}{th("Trading", true)}{th("Total profit", true)}{th("Margin", true)}</tr></thead>
-              <tbody className="divide-y divide-gold-soft">
+          <Card padding={0} className="hidden md:block">
+            <Table aria-label="Profit by buyer" density="compact" hasHover>
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">Buyer</TableHeaderCell>
+                  {["Pieces sold", "Sales", "Vinere", "P-Vinere", "ADORNET", "Trading", "Total profit", "Margin"].map((h) => <TableHeaderCell key={h} scope="col" className={right}>{h}</TableHeaderCell>)}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {buyers.map((b) => (
-                  <tr key={b.buyer_id} className="hover:bg-ivory">
-                    <td className="px-3 py-2 font-medium">{b.buyer}{b.no_cost_pieces > 0 && <span className="ml-2 text-xs font-normal text-amber-700">{b.no_cost_pieces} without cost</span>}</td>
-                    <td className="px-3 py-2 text-right">{b.pieces_sold}</td><td className="px-3 py-2 text-right">{usd.format(b.sales)}</td>
-                    <td className="px-3 py-2 text-right">{money(b.order_profit)}</td><td className="px-3 py-2 text-right">{money(b.pv_profit)}</td>
-                    <td className="px-3 py-2 text-right">{money(b.ad_profit)}</td><td className="px-3 py-2 text-right">{money(b.trade_profit)}</td>
-                    <td className="px-3 py-2 text-right font-medium">{money(b.profit)}</td><td className="px-3 py-2 text-right">{fmtPct(marginPct(b.profit, b.costed_sales))}</td>
-                  </tr>
+                  <TableRow key={b.buyer_id}>
+                    <TableCell scope="row"><Text type="label">{b.buyer}</Text>{noCostNote(b.no_cost_pieces)}</TableCell>
+                    <TableCell className={right}><Text hasTabularNumbers>{b.pieces_sold}</Text></TableCell>
+                    <TableCell className={right}>{amount(b.sales)}</TableCell>
+                    <TableCell className={right}>{amount(b.order_profit)}</TableCell>
+                    <TableCell className={right}>{amount(b.pv_profit)}</TableCell>
+                    <TableCell className={right}>{amount(b.ad_profit)}</TableCell>
+                    <TableCell className={right}>{amount(b.trade_profit)}</TableCell>
+                    <TableCell className={right}>{amount(b.profit, true)}</TableCell>
+                    <TableCell className={right}><Text hasTabularNumbers>{fmtPct(marginPct(b.profit, b.costed_sales))}</Text></TableCell>
+                  </TableRow>
                 ))}
-                {buyers.length === 0 && !viewError && <tr><td colSpan={9} className="px-3 py-10 text-center text-ink-soft">No sales yet.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-          <ul className="space-y-3 md:hidden" aria-label="Profit by buyer">
-            {buyers.map((b) => (
-              <Tile key={b.buyer_id} title={b.buyer} subtitle={`${b.pieces_sold} pieces sold`}
-                right={<p className="font-medium">{money(b.profit)}</p>}
-                facts={[["Sales", usd.format(b.sales)], ["Vinere profit", money(b.order_profit)], ["P-Vinere profit", money(b.pv_profit)], ["ADORNET profit", money(b.ad_profit)], ["Trading profit", money(b.trade_profit)], ["Total profit", money(b.profit)], ["Margin", fmtPct(marginPct(b.profit, b.costed_sales))], ["Without cost", b.no_cost_pieces]]} />
-            ))}
-            {buyers.length === 0 && !viewError && <TileEmpty>No sales yet.</TileEmpty>}
-          </ul>
-          <p className="text-sm text-ink-soft">Expenses are not tied to a buyer, so they appear only in the cards above and the month totals. Margin = profit ÷ sales of pieces that have a cost.</p>
+                {buyers.length === 0 && !viewError && <TableRow><TableCell colSpan={9}><Text color="secondary" justify="center" display="block">No sales yet.</Text></TableCell></TableRow>}
+              </TableBody>
+            </Table>
+          </Card>
+          <Card padding={0} className="md:hidden">
+            {buyers.length === 0 && !viewError ? <VStack padding={6}><Text color="secondary">No sales yet.</Text></VStack> : (
+              <List hasDividers edge="padded" aria-label="Profit by buyer">
+                {buyers.map((b) => (
+                  <ListItem
+                    key={b.buyer_id}
+                    align="start"
+                    label={b.buyer}
+                    description={
+                      <VStack gap={0.5} as="span">
+                        <Text type="supporting" color="secondary">{b.pieces_sold} sold · sales {usd.format(b.sales)} · margin {fmtPct(marginPct(b.profit, b.costed_sales))}</Text>
+                        <Text type="supporting" color="secondary">Vinere {usd.format(b.order_profit)} · P-Vinere {usd.format(b.pv_profit)} · ADORNET {usd.format(b.ad_profit)} · Trading {usd.format(b.trade_profit)}</Text>
+                        {b.no_cost_pieces > 0 && <Text type="supporting" color="secondary">{b.no_cost_pieces} without cost</Text>}
+                      </VStack>
+                    }
+                    endContent={amount(b.profit, true)}
+                  />
+                ))}
+              </List>
+            )}
+          </Card>
+          <Text type="supporting" color="secondary">Expenses are not tied to a buyer, so they appear only in the summary above and the month totals. Margin = profit ÷ sales of pieces that have a cost.</Text>
         </>
       )}
-    </div>
+    </VStack>
   );
 }

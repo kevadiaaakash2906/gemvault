@@ -3,7 +3,13 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { approveBuyer, linkBuyerAccount, revokeBuyer } from "@/app/actions/buyer-access";
-import { Button, Notice } from "@/components/ui";
+import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { ListItem } from "@astryxdesign/core/List";
+import { Selector } from "@astryxdesign/core/Selector";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 
 /** One person in the Buyer access lists: approve (with or without list prices), change prices, or remove access. */
@@ -39,38 +45,39 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
   };
 
   return (
-    <li className="space-y-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{name || email}</p>
-          {name && <p className="truncate text-sm text-ink-soft">{email}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="size-5" checked={prices} onChange={(e) => setPrices(e.target.checked)} /> Show list prices</label>
-          {approved ? (
-            <>
-              {/* Only offered once the tick has changed, so there is never a greyed-out Save to puzzle over. */}
-              {prices !== showPrices && <Button type="button" variant="ghost" loading={pending} onClick={save}>Save</Button>}
-              <Button type="button" variant="danger" loading={pending} onClick={revoke}>Remove access</Button>
-            </>
-          ) : (
-            <Button type="button" loading={pending} onClick={save}>Approve</Button>
+    <ListItem
+      align="start"
+      label={name || email}
+      description={
+        <VStack gap={3} as="span">
+          {name && <Text type="supporting" color="secondary">{email}</Text>}
+          <HStack gap={3} vAlign="center" wrap="wrap" as="span">
+            <CheckboxInput label="Show list prices" value={prices} onChange={setPrices} />
+            {approved ? (
+              <>
+                {/* Only offered once the tick has changed, so there is never a greyed-out Save to puzzle over. */}
+                {prices !== showPrices && <Button label="Save" variant="secondary" isLoading={pending} onClick={save} />}
+                <Button label="Remove access" variant="destructive" isLoading={pending} onClick={revoke} />
+              </>
+            ) : (
+              <Button label="Approve" variant="primary" isLoading={pending} onClick={save} />
+            )}
+          </HStack>
+          {approved && buyers && (
+            <HStack gap={2} vAlign="end" wrap="wrap" as="span">
+              <Selector
+                label="Buyer in the books"
+                value={link || "none"}
+                hasSearch={buyers.length > 8}
+                options={[{ value: "none", label: "Not linked (no account page)" }, ...buyers.map((b) => ({ value: b.id, label: b.name }))]}
+                onChange={(v) => setLink(!v || v === "none" ? "" : v)}
+              />
+              {link !== (buyerId ?? "") && <Button label={link ? "Link" : "Unlink"} variant="secondary" isLoading={pending} onClick={saveLink} />}
+            </HStack>
           )}
-        </div>
-      </div>
-      {approved && buyers && (
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1 sm:max-w-sm">
-            <label htmlFor={`link-${userId}`} className="block text-sm font-medium">Buyer in the books</label>
-            <select id={`link-${userId}`} value={link} onChange={(e) => setLink(e.target.value)} className="mt-1 block min-h-11 w-full rounded-md border border-gold-soft bg-white px-3">
-              <option value="">Not linked (no account page)</option>
-              {buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
-          </div>
-          {link !== (buyerId ?? "") && <Button type="button" variant="ghost" loading={pending} onClick={saveLink}>{link ? "Link" : "Unlink"}</Button>}
-        </div>
-      )}
-      {error && <Notice tone="error">{error}</Notice>}
-    </li>
+          {error && <Notice tone="error">{error}</Notice>}
+        </VStack>
+      }
+    />
   );
 }

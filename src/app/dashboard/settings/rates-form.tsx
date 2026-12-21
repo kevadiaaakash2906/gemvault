@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { refreshUnsoldCosts, saveRates } from "@/app/actions/ledger";
 import type { ActionResult } from "@/app/actions/auth";
 import { ratesSchema, type RatesValues } from "@/lib/validation";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
 import { Button, Field, Notice } from "@/components/ui";
 
 export function RatesForm({ initial }: { initial: RatesValues }) {
@@ -33,13 +35,13 @@ export function RatesForm({ initial }: { initial: RatesValues }) {
       <Field id="usd_rate" label="Dollar rate (₹ per US$1)" inputMode="decimal" error={errors.usd_rate?.message} {...register("usd_rate")} />
       <Field id="default_multiplier" label="Default Multiplier" inputMode="decimal" error={errors.default_multiplier?.message} {...register("default_multiplier")} />
       <Field id="default_labor" label="Default L CHARGES (₹ per gram)" inputMode="decimal" error={errors.default_labor?.message} {...register("default_labor")} />
-      <div className="flex flex-wrap gap-3">
+      <HStack gap={3} wrap="wrap">
         <Button type="submit" loading={pending}>Save rates</Button>
         <Button type="button" variant="ghost" loading={refreshing} disabled={isDirty || pending} onClick={refresh}>Update unsold pieces to these rates</Button>
-      </div>
-      <p className="text-sm text-ink-soft">
+      </HStack>
+      <Text type="supporting" color="secondary" display="block">
         {isDirty ? "Save the rates first, then update the unsold pieces." : "Recalculates Gold Amount, Labor Amount, Sub Total and the $ cost of every unsold order that has a cost. Sold pieces are not changed."}
-      </p>
+      </Text>
     </form>
   );
 }

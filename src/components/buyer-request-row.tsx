@@ -2,14 +2,21 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import clsx from "clsx";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Token } from "@astryxdesign/core/Token";
 import { deleteBuyerRequest, setBuyerRequestStatus } from "@/app/actions/buyer-requests";
-import { Button, Notice } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { REQUEST_KIND_SHORT, type RequestRow, type RequestStatus } from "@/lib/buyer-requests";
 
 const when = (ts: string) => new Date(ts).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const KIND_TONE = { enquiry: "bg-sky-100 text-sky-900", hold: "bg-amber-100 text-amber-900", memo: "bg-violet-100 text-violet-900" } as const;
+const STATUS_DOT = { new: "accent", done: "success", declined: "neutral" } as const;
 const STATUS_TEXT: Record<RequestStatus, string> = { new: "New", done: "Done", declined: "Declined" };
 
 /** One buyer request in the dashboard inbox: what they asked for, buttons to mark it done or declined with a reply, and (owners) delete. */
@@ -20,6 +27,7 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const pieces = row.items.reduce((n, i) => n + i.qty, 0);
+  const who = row.buyer_name ?? row.full_name ?? row.email;
 
   const set = (status: RequestStatus) => start(async () => {
     setError(undefined);
@@ -28,7 +36,6 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
   });
 
   const remove = () => {
-    const who = row.buyer_name ?? row.full_name ?? row.email;
     if (!window.confirm(`Delete this request from ${who} for good? The buyer will no longer see it under My requests. This cannot be undone.`)) return;
     start(async () => {
       setError(undefined);
@@ -38,49 +45,58 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
   };
 
   return (
-    <li className="space-y-3 rounded-md border border-gold-soft bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-medium">
-            {row.buyer_name ?? row.full_name ?? row.email}
-            {(row.buyer_name || row.full_name) && <span className="font-normal text-ink-soft"> · <a href={`mailto:${row.email}`} className="underline underline-offset-4">{row.email}</a></span>}
-          </p>
-          <p className="text-sm text-ink-soft">{when(row.created_at)} · {row.items.length} {row.items.length === 1 ? "design" : "designs"}, {pieces} {pieces === 1 ? "piece" : "pieces"}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={clsx("rounded-full px-3 py-1 text-xs font-semibold", KIND_TONE[row.kind])}>{REQUEST_KIND_SHORT[row.kind]}</span>
-          {row.status !== "new" && <span className="rounded-full bg-parchment px-3 py-1 text-xs font-semibold">{STATUS_TEXT[row.status]}{row.handled_by_name ? ` by ${row.handled_by_name}` : ""}</span>}
-        </div>
-      </div>
+    <li>
+      <Card padding={5}>
+        <VStack gap={4}>
+          <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
+            <VStack gap={0.5}>
+              <Text type="label">{who}</Text>
+              {(row.buyer_name || row.full_name) && <Link href={`mailto:${row.email}`} type="supporting">{row.email}</Link>}
+              <Text type="supporting" color="secondary">{when(row.created_at)} · {row.items.length} {row.items.length === 1 ? "design" : "designs"}, {pieces} {pieces === 1 ? "piece" : "pieces"}</Text>
+            </VStack>
+            <HStack gap={2} vAlign="center" wrap="wrap">
+              <Text type="supporting" weight="medium">{REQUEST_KIND_SHORT[row.kind]}</Text>
+              <Text type="supporting" color="secondary" aria-hidden>·</Text>
+              <HStack gap={1.5} vAlign="center" as="span">
+                <StatusDot variant={STATUS_DOT[row.status]} label={STATUS_TEXT[row.status]} />
+                <Text type="supporting" color={row.status === "new" ? "primary" : "secondary"}>{STATUS_TEXT[row.status]}{row.handled_by_name && row.status !== "new" ? ` by ${row.handled_by_name}` : ""}</Text>
+              </HStack>
+            </HStack>
+          </HStack>
 
-      <ul className="flex flex-wrap gap-2 text-sm">
-        {row.items.map((i) => (
-          <li key={`${i.kind}:${i.title}`} className="rounded-full border border-gold-soft px-3 py-1">
-            {i.title}{i.kind === "Trading" && <span className="text-ink-soft"> (trading)</span>}{i.qty > 1 && <span className="font-semibold"> × {i.qty}</span>}
-          </li>
-        ))}
-      </ul>
-      {row.note && <p className="whitespace-pre-line rounded-md bg-parchment p-3 text-sm"><span className="font-medium">Buyer&apos;s note: </span>{row.note}</p>}
+          <HStack gap={2} wrap="wrap" as="ul" aria-label="Designs asked for">
+            {row.items.map((i) => (
+              <li key={`${i.kind}:${i.title}`}>
+                <Token label={`${i.title}${i.kind === "Trading" ? " (trading)" : ""}${i.qty > 1 ? ` × ${i.qty}` : ""}`} />
+              </li>
+            ))}
+          </HStack>
+          {row.note && (
+            <Card variant="muted" padding={3}>
+              <Text type="supporting" className="whitespace-pre-line"><Text type="supporting" weight="medium">Buyer&apos;s note: </Text>{row.note}</Text>
+            </Card>
+          )}
 
-      {canManage ? (
-        <div className="space-y-2">
-          <label htmlFor={`reply-${row.id}`} className="block text-sm font-medium">Reply to the buyer (optional, they see it under My requests)</label>
-          <textarea id={`reply-${row.id}`} rows={2} maxLength={500} value={reply} onChange={(e) => setReply(e.target.value)} className="block w-full rounded-md border border-gold-soft bg-white px-3 py-2 text-base" />
-          <div className="flex flex-wrap gap-2">
-            {row.status !== "done" && <Button type="button" loading={pending} onClick={() => set("done")}>Mark done</Button>}
-            {row.status !== "declined" && <Button type="button" variant="ghost" loading={pending} onClick={() => set("declined")}>Decline</Button>}
-            {row.status !== "new" && <Button type="button" variant="ghost" loading={pending} onClick={() => set("new")}>Move back to new</Button>}
-            {row.status !== "new" && reply.trim() !== (row.staff_note ?? "") && <Button type="button" variant="ghost" loading={pending} onClick={() => set(row.status)}>Save reply</Button>}
-            {canDelete && <Button type="button" variant="danger" loading={pending} onClick={remove} className="sm:ml-auto">Delete</Button>}
-          </div>
-        </div>
-      ) : (
-        <>
-          {row.staff_note && <p className="text-sm"><span className="text-ink-soft">Reply: </span>{row.staff_note}</p>}
-          {canDelete && <Button type="button" variant="danger" loading={pending} onClick={remove}>Delete</Button>}
-        </>
-      )}
-      {error && <Notice tone="error">{error}</Notice>}
+          {canManage ? (
+            <VStack gap={3}>
+              <TextArea label="Reply to the buyer" description="Optional. They see it under My requests." rows={2} maxLength={500} value={reply} onChange={setReply} />
+              <HStack gap={2} wrap="wrap">
+                {row.status !== "done" && <Button label="Mark done" variant="primary" isLoading={pending} onClick={() => set("done")} />}
+                {row.status !== "declined" && <Button label="Decline" variant="secondary" isLoading={pending} onClick={() => set("declined")} />}
+                {row.status !== "new" && <Button label="Move back to new" variant="secondary" isLoading={pending} onClick={() => set("new")} />}
+                {row.status !== "new" && reply.trim() !== (row.staff_note ?? "") && <Button label="Save reply" variant="secondary" isLoading={pending} onClick={() => set(row.status)} />}
+                {canDelete && <Button label="Delete" variant="destructive" isLoading={pending} onClick={remove} className="sm:ml-auto" />}
+              </HStack>
+            </VStack>
+          ) : (
+            <>
+              {row.staff_note && <Text type="supporting"><Text type="supporting" color="secondary">Reply: </Text>{row.staff_note}</Text>}
+              {canDelete && <HStack><Button label="Delete" variant="destructive" isLoading={pending} onClick={remove} /></HStack>}
+            </>
+          )}
+          {error && <Notice tone="error">{error}</Notice>}
+        </VStack>
+      </Card>
     </li>
   );
 }

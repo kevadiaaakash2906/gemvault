@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import NextLink from "next/link";
+import { Gem } from "lucide-react";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Pagination } from "@astryxdesign/core/Pagination";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { buildQuery } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
-import { ClientPager } from "@/components/client-pager";
 
 export type StyleRow = { id: string; style_no: string; jewelry_type: string | null; diamond_shape: string | null; thumb_path: string | null; orders_count: number };
 const PER_PAGE = 24;
@@ -25,32 +32,45 @@ export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls:
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-          <input id="q" value={q} autoComplete="off" placeholder="Style number, type or shape" onChange={(e) => { setQ(e.target.value); setPage(1); }} className="mt-1 min-h-11 w-full rounded-md border border-gold-soft px-3" /></div>
-        <button type="button" onClick={() => { setQ(""); setPage(1); }} disabled={!q.trim()} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
-      </form>
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "style" : "styles"}` : `Showing ${filtered.length} of ${rows.length} styles`}</p>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+          <VStack className="sm:col-span-3"><TextInput type="search" label="Search" placeholder="Style number, type or shape" value={q} hasClear onChange={(v) => { setQ(v); setPage(1); }} /></VStack>
+          <Button label="Clear filters" variant="ghost" isDisabled={!q.trim()} onClick={() => { setQ(""); setPage(1); }} />
+        </form>
+      </Card>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "style" : "styles"}` : `Showing ${filtered.length} of ${rows.length} styles`}</Text>
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {visible.map((r) => (
-          <li key={r.id}>
-            <Link href={`/dashboard/styles?edit=${r.id}`} className="block overflow-hidden rounded-md border border-gold-soft bg-white hover:border-gold">
-              {r.thumb_path && urls[r.thumb_path]
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={urls[r.thumb_path]} alt="" loading="lazy" className="aspect-square w-full object-cover" />
-                : <div className="grid aspect-square w-full place-items-center bg-parchment text-sm text-ink-soft">No photo</div>}
-              <div className="p-3">
-                <p className="truncate font-medium text-forest">{r.style_no}</p>
-                <p className="truncate text-sm text-ink-soft">{[r.jewelry_type, r.diamond_shape].filter(Boolean).join(" · ") || "—"}</p>
-                <p className="text-xs text-ink-soft">{r.orders_count} {r.orders_count === 1 ? "order" : "orders"}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-        {visible.length === 0 && <li className="col-span-full rounded-md border border-gold-soft bg-white p-8 text-center text-ink-soft">{rows.length === 0 ? "No styles yet. They appear automatically when you add orders." : "No styles match."}</li>}
-      </ul>
-      <ClientPager page={current} pages={pages} onPage={setPage} />
+      {visible.length === 0 ? (
+        <Card padding={6}><Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No styles yet. They appear automatically when you add orders." : "No styles match. Try another search."}</Text></Card>
+      ) : (
+        <ul aria-label="Styles" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {visible.map((r) => {
+            const url = r.thumb_path ? urls[r.thumb_path] : undefined;
+            return (
+              <li key={r.id}>
+                {/* The whole card is the link; its border turns to the accent on hover and focus. */}
+                <NextLink href={`/dashboard/styles?edit=${r.id}`} aria-label={`Style ${r.style_no}`}
+                  className="group block rounded-ax-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ax-accent">
+                  <Card padding={0} className="overflow-hidden transition-colors group-hover:border-ax-accent">
+                    <AspectRatio ratio={1} fit="cover">
+                      {url
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={url} alt="" loading="lazy" />
+                        : <VStack hAlign="center" vAlign="center" className="bg-ax-muted"><Gem className="size-6 text-ax-text-secondary" aria-hidden /><Text type="supporting" color="secondary">No photo</Text></VStack>}
+                    </AspectRatio>
+                    <VStack gap={0.5} padding={3}>
+                      <Text type="label" className="truncate">{r.style_no}</Text>
+                      <Text type="supporting" color="secondary" className="truncate">{[r.jewelry_type, r.diamond_shape].filter(Boolean).join(" · ") || "—"}</Text>
+                      <Text type="supporting" color="secondary" hasTabularNumbers>{r.orders_count} {r.orders_count === 1 ? "order" : "orders"}</Text>
+                    </VStack>
+                  </Card>
+                </NextLink>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {pages > 1 && <Pagination page={current} totalPages={pages} onChange={setPage} label="Style pages" />}
     </>
   );
 }

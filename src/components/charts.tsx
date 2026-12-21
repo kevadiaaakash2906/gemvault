@@ -1,3 +1,7 @@
+import { List, ListItem } from "@astryxdesign/core/List";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
 import { monthLabel } from "@/lib/reports";
 import { usd } from "@/lib/ledger";
 
@@ -76,24 +80,29 @@ export function SalesProfitChart({ data, label }: { data: MonthPoint[]; label: s
   );
 }
 
-/** Horizontal bars for a short ranked list, such as the top buyers. */
+/** A short ranked list, such as the top buyers: each name with its amount, a bar for its share of the first, and a note. */
 export function TopBars({ rows }: { rows: BarRow[] }) {
-  if (rows.length === 0) return <p className="py-6 text-center text-ink-soft">No sales yet.</p>;
+  if (rows.length === 0) return <Text color="secondary">No sales yet.</Text>;
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <ul className="mt-3 space-y-3">
+    <List edge="flush" density="compact">
       {rows.map((r) => (
-        <li key={r.key}>
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate font-medium">{r.name}</span>
-            <span className="shrink-0 font-medium">{usd.format(r.value)}</span>
-          </div>
-          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-parchment" aria-hidden>
-            <div className="bar-grow h-full rounded-full bg-gold" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
-          </div>
-          {r.note && <p className="mt-0.5 text-xs text-ink-soft">{r.note}</p>}
-        </li>
+        <ListItem
+          key={r.key}
+          label={
+            <HStack gap={3} justify="between" as="span">
+              <Text type="label" maxLines={1}>{r.name}</Text>
+              <Text type="label" hasTabularNumbers>{usd.format(r.value)}</Text>
+            </HStack>
+          }
+          description={
+            <VStack gap={1} as="span">
+              <ProgressBar label={`${r.name}: share of the top one`} isLabelHidden value={Math.max(2, (r.value / max) * 100)} variant="accent" />
+              {r.note && <Text type="supporting" color="secondary">{r.note}</Text>}
+            </VStack>
+          }
+        />
       ))}
-    </ul>
+    </List>
   );
 }

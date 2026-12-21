@@ -1,18 +1,26 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { ListItem } from "@astryxdesign/core/List";
+import { Selector } from "@astryxdesign/core/Selector";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { renameUser, setUserActive, setUserRole } from "@/app/actions/team";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/permissions";
-import { Button, Notice } from "@/components/ui";
+import { Notice } from "@/components/ui";
 
 type Props = { userId: string; email: string; name: string | null; role: Role | null; active: boolean; isSelf: boolean };
 
+/** One person on the Team page: who they are and their role, then (for everyone but you) role and access controls, and a rename. */
 export function TeamRow({ userId, email, name, role, active, isSelf }: Props) {
   const [choice, setChoice] = useState<Role | "">(role ?? "");
   const [message, setMessage] = useState<{ error?: string; success?: string }>();
   const [pending, startTransition] = useTransition();
   const [editing, setEditing] = useState(false);
   const [nameInput, setNameInput] = useState(name ?? "");
+  const who = name || email;
 
   const saveName = () =>
     startTransition(async () => {
@@ -23,75 +31,66 @@ export function TeamRow({ userId, email, name, role, active, isSelf }: Props) {
 
   const saveRole = () => {
     if (!choice) return setMessage({ error: "Choose a role first." });
-    if (!window.confirm(`Make ${name || email} ${ROLE_LABEL[choice]}?`)) return;
+    if (!window.confirm(`Make ${who} ${ROLE_LABEL[choice]}?`)) return;
     startTransition(async () => setMessage(await setUserRole({ userId, role: choice })));
   };
 
   const toggleActive = () => {
     const verb = active ? "Deactivate" : "Activate";
-    if (!window.confirm(`${verb} ${name || email}?`)) return;
+    if (!window.confirm(`${verb} ${who}?`)) return;
     startTransition(async () => setMessage(await setUserActive({ userId, active: !active })));
   };
 
   return (
-    <li className="space-y-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium">
-            {name || email} {isSelf && <span className="text-sm text-ink-soft">(you)</span>}
-          </p>
-          <p className="truncate text-sm text-ink-soft">
-            {name ? email + " · " : ""}
-            {role ? ROLE_LABEL[role] : "No role yet"}
-            {!active && " · Deactivated"}
-          </p>
-        </div>
-        {!isSelf && (
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="sr-only" htmlFor={`role-${userId}`}>
-              Role for {name || email}
-            </label>
-            <select
-              id={`role-${userId}`}
-              value={choice}
-              onChange={(e) => setChoice(e.target.value as Role | "")}
-              className="min-h-11 rounded-md border border-gold-soft bg-white px-3"
-            >
-              <option value="">Choose role</option>
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_LABEL[r]}
-                </option>
-              ))}
-            </select>
-            <Button onClick={saveRole} loading={pending} disabled={choice === (role ?? "")}>
-              Save role
-            </Button>
-            <Button variant={active ? "danger" : "ghost"} onClick={toggleActive} loading={pending}>
-              {active ? "Deactivate" : "Activate"}
-            </Button>
-          </div>
-        )}
-      </div>
-      {editing ? (
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1 basis-56">
-            <label htmlFor={`name-${userId}`} className="block text-sm font-medium">Name shown for {email}</label>
-            <input id={`name-${userId}`} value={nameInput} maxLength={60} onChange={(e) => setNameInput(e.target.value)} placeholder="For example: Arpan" autoComplete="off"
-              className="mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3" />
-            <p className="mt-1 text-sm text-ink-soft">Leave it empty to show the email again.</p>
-          </div>
-          <Button onClick={saveName} loading={pending}>Save name</Button>
-          <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
-        </div>
-      ) : (
-        <button type="button" onClick={() => { setNameInput(name ?? ""); setMessage(undefined); setEditing(true); }}
-          className="min-h-11 text-sm font-medium text-forest underline underline-offset-4">
-          {name ? "Rename" : "Give a name"}
-        </button>
-      )}
-      {message?.error && <Notice tone="error">{message.error}</Notice>}
-      {message?.success && <Notice tone="success">{message.success}</Notice>}
-    </li>
+    <ListItem
+      align="start"
+      label={isSelf ? `${who} (you)` : who}
+      description={
+        <VStack gap={3} as="span">
+          <HStack gap={1.5} vAlign="center" wrap="wrap" as="span">
+            <Text type="supporting" color="secondary">
+              {name ? `${email} · ` : ""}{role ? ROLE_LABEL[role] : "No role yet"}{!active && " · Deactivated"}
+            </Text>
+          </HStack>
+
+          {!isSelf && (
+            <HStack gap={2} vAlign="end" wrap="wrap" as="span">
+              <Selector
+                label={`Role for ${who}`}
+                isLabelHidden
+                placeholder="Choose role"
+                value={choice || undefined}
+                options={ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))}
+                onChange={(v) => setChoice((v ?? "") as Role | "")}
+              />
+              {choice !== (role ?? "") && <Button label="Save role" variant="primary" isLoading={pending} onClick={saveRole} />}
+              <Button label={active ? "Deactivate" : "Activate"} variant={active ? "destructive" : "secondary"} isLoading={pending} onClick={toggleActive} />
+            </HStack>
+          )}
+
+          {editing ? (
+            <HStack gap={2} vAlign="end" wrap="wrap" as="span">
+              <TextInput
+                label={`Name shown for ${email}`}
+                description="Leave it empty to show the email again."
+                value={nameInput}
+                autoComplete="off"
+                placeholder="For example: Arpan"
+                onChange={setNameInput}
+              />
+              <Button label="Save name" variant="primary" isLoading={pending} onClick={saveName} />
+              <Button label="Cancel" variant="ghost" onClick={() => setEditing(false)} />
+            </HStack>
+          ) : (
+            <HStack as="span">
+              <Button label={name ? "Rename" : "Give a name"} variant="secondary" size="sm" onClick={() => { setNameInput(name ?? ""); setMessage(undefined); setEditing(true); }} />
+            </HStack>
+          )}
+
+          {message?.error && <Notice tone="error">{message.error}</Notice>}
+          {message?.success && <Notice tone="success">{message.success}</Notice>}
+        </VStack>
+      }
+    />
   );
 }

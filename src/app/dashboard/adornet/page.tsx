@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { VStack } from "@astryxdesign/core/Stack";
+import { PageHeader } from "@/components/page-header";
 import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
@@ -39,20 +42,16 @@ export default async function AdornetPage({ searchParams }: { searchParams: Prom
   const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value), false, "purchase price");
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl text-forest">ADORNET Jewels</h1>
-          <p className="text-ink-soft">Pieces of ADORNET. They can share a memo with the other tabs.</p>
-        </div>
-        {can(session.role, "orders.edit") && (
-          <Link href="/dashboard/adornet/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add piece</Link>
-        )}
-      </div>
+    <VStack gap={5}>
+      <PageHeader
+        title="ADORNET Jewels"
+        description="Pieces of ADORNET. They can share a memo with the other tabs."
+        actions={can(session.role, "orders.edit") && <Button href="/dashboard/adornet/new" label="Add piece" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
+      />
       {cards.length > 0 && <KpiStrip cards={cards} label="ADORNET summary" />}
-      {(orders.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all pieces. Please refresh the page.</p>}
+      {(orders.failed || costs.failed) && <Banner status="error" collapsible={false} title="Could not load all pieces. Please refresh the page." />}
       <AdornetBrowser rows={rows} purchase={purchase} holds={holds}
         initial={{ q: (sp.q ?? "").slice(0, 80), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "", page: parsePage(sp.page) }} />
-    </div>
+    </VStack>
   );
 }
