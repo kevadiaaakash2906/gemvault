@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Pagination } from "@astryxdesign/core/Pagination";
+import { Selector } from "@astryxdesign/core/Selector";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Table, type TableColumn } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
-import { Tile, TileEmpty } from "@/components/tiles";
-import { ClientPager } from "@/components/client-pager";
 
 export type ExpenseRow = { id: string; sr_no: number; expense_date: string; category: string; description: string; amount: number; seller: string | null; notes: string | null };
 export type ExpenseInitial = { q: string; category: string; page: number };
-const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
+type Row = ExpenseRow & Record<string, unknown>;
 
+/** Every expense, searchable and filterable by category: an Astryx table on wide screens, a divided list on phones. */
 export function ExpensesBrowser({ rows, manage, initial }: { rows: ExpenseRow[]; manage: boolean; initial: ExpenseInitial }) {
   const [q, setQ] = useState(initial.q);
   const [category, setCategory] = useState(initial.category);
@@ -33,48 +41,55 @@ export function ExpensesBrowser({ rows, manage, initial }: { rows: ExpenseRow[];
   }, [q, category, current]);
 
   const change = (fn: () => void) => { fn(); setPage(1); };
+  const empty = <Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No expenses yet. Add the first one with Add expense." : "No expenses match. Try clearing the filters."}</Text>;
+
+  const columns: TableColumn<Row>[] = [
+    { key: "sr_no", header: "Sr. No.", renderCell: (e) => (manage ? <Link href={`/dashboard/expenses/${e.id}`} type="label">{e.sr_no}</Link> : <Text hasTabularNumbers>{e.sr_no}</Text>) },
+    { key: "expense_date", header: "Date", renderCell: (e) => <Text type="supporting" color="secondary">{fmtDate(e.expense_date)}</Text> },
+    { key: "category", header: "Category" },
+    { key: "description", header: "Description" },
+    { key: "amount", header: "Amount", align: "end", renderCell: (e) => <Text type="label" hasTabularNumbers>{usd.format(num(e.amount))}</Text> },
+    { key: "seller", header: "Seller", renderCell: (e) => <Text color={e.seller ? "primary" : "secondary"}>{e.seller || "—"}</Text> },
+    { key: "notes", header: "Notes", renderCell: (e) => <Text type="supporting" color="secondary">{e.notes ?? ""}</Text> },
+  ];
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[2fr_1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-          <input id="q" value={q} autoComplete="off" placeholder="Description, seller, category, notes" onChange={(e) => change(() => setQ(e.target.value))} className={input} /></div>
-        <div><label htmlFor="category" className="block text-sm font-medium">Category</label>
-          <select id="category" value={category} onChange={(e) => change(() => setCategory(e.target.value))} className={input}><option value="">All</option>{cats.map((c) => <option key={c}>{c}</option>)}</select></div>
-        <button type="button" onClick={() => change(() => { setQ(""); setCategory(""); })} disabled={!anyFilter} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
-      </form>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+          <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Description, seller, category, notes" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
+          <Selector label="Category" value={category || "all"} options={[{ value: "all", label: "All" }, ...cats.map((c) => ({ value: c, label: c }))]} onChange={(v) => change(() => setCategory(!v || v === "all" ? "" : v))} />
+          <Button label="Clear filters" variant="ghost" isDisabled={!anyFilter} onClick={() => change(() => { setQ(""); setCategory(""); })} />
+        </form>
+      </Card>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">
         {filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "entry" : "entries"}` : `Showing ${filtered.length} of ${rows.length} entries · ${usd.format(shownTotal)}`}
-      </p>
+      </Text>
 
-      <div className="hidden overflow-x-auto rounded-md border border-gold-soft bg-white md:block">
-        <table className="w-full min-w-[44rem] text-sm">
-          <caption className="sr-only">Expenses</caption>
-          <thead className="bg-parchment"><tr className="text-left"><th className="px-3 py-2 font-medium">Sr. No.</th><th className="px-3 py-2 font-medium">Date</th><th className="px-3 py-2 font-medium">Category</th><th className="px-3 py-2 font-medium">Description</th><th className="px-3 py-2 text-right font-medium">Amount</th><th className="px-3 py-2 font-medium">Seller</th><th className="px-3 py-2 font-medium">Notes</th></tr></thead>
-          <tbody className="divide-y divide-gold-soft">
-            {visible.map((e) => (
-              <tr key={e.id} className="hover:bg-ivory">
-                <td className="px-3 py-2">{manage ? <Link href={`/dashboard/expenses/${e.id}`} className="font-medium text-forest underline underline-offset-4">{e.sr_no}</Link> : e.sr_no}</td>
-                <td className="px-3 py-2 whitespace-nowrap">{fmtDate(e.expense_date)}</td><td className="px-3 py-2">{e.category}</td><td className="px-3 py-2">{e.description}</td>
-                <td className="px-3 py-2 text-right">{usd.format(num(e.amount))}</td><td className="px-3 py-2">{e.seller ?? "—"}</td><td className="px-3 py-2">{e.notes ?? ""}</td>
-              </tr>
-            ))}
-            {visible.length === 0 && <tr><td colSpan={7} className="px-3 py-10 text-center text-ink-soft">{rows.length === 0 ? "No expenses yet." : "No expenses match. Try clearing the filters."}</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <Card padding={0}>
+        <VStack className="hidden lg:flex">
+          <Table<Row> data={visible as Row[]} columns={columns} idKey="id" density="compact" hasHover aria-label="Expenses" emptyState={empty} />
+        </VStack>
+        <VStack className="lg:hidden">
+          {visible.length === 0 ? <VStack padding={6}>{empty}</VStack> : (
+            <List hasDividers edge="padded" aria-label="Expenses">
+              {visible.map((e) => (
+                <ListItem
+                  key={e.id}
+                  href={manage ? `/dashboard/expenses/${e.id}` : undefined}
+                  align="start"
+                  label={e.description}
+                  description={`${e.category} · ${fmtDate(e.expense_date)}${e.seller ? ` · ${e.seller}` : ""}${e.notes ? ` · ${e.notes}` : ""}`}
+                  endContent={<Text type="label" hasTabularNumbers>{usd.format(num(e.amount))}</Text>}
+                />
+              ))}
+            </List>
+          )}
+        </VStack>
+      </Card>
 
-      <ul className="space-y-3 md:hidden" aria-label="Expenses">
-        {visible.map((e) => (
-          <Tile key={e.id} title={e.description} subtitle={`${e.category} · ${fmtDate(e.expense_date)}`}
-            right={<p className="font-medium">{usd.format(num(e.amount))}</p>}
-            facts={[["Sr. No.", e.sr_no], ["Seller", e.seller ?? "—"], ["Notes", e.notes ?? "—"]]}
-            href={manage ? `/dashboard/expenses/${e.id}` : undefined} hrefLabel="Open / edit" />
-        ))}
-        {visible.length === 0 && <TileEmpty>{rows.length === 0 ? "No expenses yet." : "No expenses match."}</TileEmpty>}
-      </ul>
-      <ClientPager page={current} pages={pages} onPage={setPage} />
+      {pages > 1 && <Pagination page={current} totalPages={pages} onChange={setPage} label="Expense pages" />}
     </>
   );
 }

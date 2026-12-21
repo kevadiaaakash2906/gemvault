@@ -5,6 +5,9 @@ import { fetchAllRows } from "@/lib/fetch-all";
 import { num, parsePage, usd } from "@/lib/ledger";
 import { KpiStrip } from "@/components/kpi";
 import { Notice } from "@/components/ui";
+import { Banner } from "@astryxdesign/core/Banner";
+import { VStack } from "@astryxdesign/core/Stack";
+import { PageHeader } from "@/components/page-header";
 import { ReturnsBrowser, type ReturnRow } from "@/components/returns-browser";
 
 export const metadata: Metadata = { title: "Returns" };
@@ -27,19 +30,16 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
   ];
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Returns</h1>
-        <p className="text-ink-soft">Pieces that came back after being sold. To record a return, open the piece and choose Return this piece.</p>
-      </div>
+    <VStack gap={5}>
+      <PageHeader title="Returns" description="Pieces that came back after being sold. To record a return, open the piece and choose Return this piece." />
       {just && (
         <Notice tone="success">
           Return recorded: {just.label} from {just.buyer}. {num(just.refund) > 0 ? `Hand back ${usd.format(num(just.refund))} to the buyer.` : "No refund is due."}
         </Notice>
       )}
       <KpiStrip cards={cards} label="Returns summary" />
-      {list.failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all returns. Please refresh the page.</p>}
+      {list.failed && <Banner status="error" collapsible={false} title="Could not load all returns. Please refresh the page." />}
       <ReturnsBrowser rows={list.rows as unknown as ReturnRow[]} initial={{ q: (sp.q ?? "").slice(0, 80), page: parsePage(sp.page) }} />
-    </div>
+    </VStack>
   );
 }
