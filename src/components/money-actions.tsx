@@ -52,7 +52,7 @@ export function MoneyActions({ id, status, isReceiver, isSender, isOwner }: { id
         </div>
       )}
       {mode && (
-        <div className="space-y-2 rounded-md border border-gold-soft bg-parchment/50 p-3">
+        <div className="space-y-2 rounded-ax-element bg-ax-muted p-3">
           {mode === "delete" ? (
             <>
               <p className="text-sm">Delete this transfer from the ledger? It disappears from the list and the totals, so mistakes and tests are not logged. A copy is kept in the audit log.</p>

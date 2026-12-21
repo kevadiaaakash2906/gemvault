@@ -113,6 +113,7 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   --color-ax-success-muted: var(--color-success-muted);
   --color-ax-warning: var(--color-text-warning);
   --radius-ax-element: var(--radius-element);
+  --radius-ax-container: var(--radius-container);
 }
 
 /* Buyer-facing pages (see src/lib/lux-theme.ts): the app's own colour names are mapped to the jewellery palette,

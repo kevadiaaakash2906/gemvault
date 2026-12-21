@@ -1,12 +1,29 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Card } from "@astryxdesign/core/Card";
+import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Table, type TableColumn } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { buildQuery, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 
 export type BuyerRow = { id: string; name: string; memos: number; billed: number; paid: number; due: number };
+type Row = BuyerRow & Record<string, unknown>;
 
+const money = (v: number, strong?: boolean) => <Text type={strong ? "label" : "body"} hasTabularNumbers color={strong && v <= 0 ? "secondary" : "primary"}>{usd.format(v)}</Text>;
+const COLUMNS: TableColumn<Row>[] = [
+  { key: "name", header: "Buyer", renderCell: (b) => <Link href={`/dashboard/buyers/${b.id}`} type="label">{b.name}</Link> },
+  { key: "memos", header: "Memos", align: "end", renderCell: (b) => <Text hasTabularNumbers>{num(b.memos)}</Text> },
+  { key: "billed", header: "Total billed", align: "end", renderCell: (b) => money(num(b.billed)) },
+  { key: "paid", header: "Total paid", align: "end", renderCell: (b) => money(num(b.paid)) },
+  { key: "due", header: "Balance due", align: "end", renderCell: (b) => money(num(b.due), true) },
+];
+
+/** Every buyer, searchable by name: an Astryx table on wide screens, a divided list on phones. */
 export function BuyersBrowser({ rows, initialQ }: { rows: BuyerRow[]; initialQ: string }) {
   const [q, setQ] = useState(initialQ);
   const shown = useMemo(() => rows.filter((b) => matchText([b.name], q)), [rows, q]);
@@ -15,36 +32,41 @@ export function BuyersBrowser({ rows, initialQ }: { rows: BuyerRow[]; initialQ: 
     window.history.replaceState(null, "", `/dashboard/buyers${buildQuery({ q: q.trim() || undefined })}`);
   }, [q]);
 
+  const empty = <Text color="secondary" justify="center" display="block">No buyers match. Try another name.</Text>;
+
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search buyer</label>
-          <input id="q" value={q} autoComplete="off" onChange={(e) => setQ(e.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-gold-soft px-3" /></div>
-        <button type="button" onClick={() => setQ("")} disabled={!q.trim()} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
-      </form>
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">{shown.length === rows.length ? `${rows.length} buyers` : `Showing ${shown.length} of ${rows.length} buyers`}</p>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()}>
+          <TextInput type="search" label="Search buyer" placeholder="Buyer name" value={q} hasClear onChange={setQ} />
+        </form>
+      </Card>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{shown.length === rows.length ? `${rows.length} buyers` : `Showing ${shown.length} of ${rows.length} buyers`}</Text>
 
-      <div className="overflow-x-auto rounded-md border border-gold-soft bg-white">
-        <table className="w-full min-w-[40rem] text-sm">
-          <caption className="sr-only">Buyers</caption>
-          <thead className="bg-parchment"><tr className="text-left">
-            <th scope="col" className="px-3 py-2 font-medium">Buyer</th><th scope="col" className="px-3 py-2 text-right font-medium">Memos</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">Total billed</th><th scope="col" className="px-3 py-2 text-right font-medium">Total paid</th><th scope="col" className="px-3 py-2 text-right font-medium">Balance due</th>
-          </tr></thead>
-          <tbody className="divide-y divide-gold-soft">
-            {shown.map((b) => (
-              <tr key={b.id} className="hover:bg-ivory">
-                <td className="px-3 py-2"><Link href={`/dashboard/buyers/${b.id}`} className="font-medium text-forest underline underline-offset-4">{b.name}</Link></td>
-                <td className="px-3 py-2 text-right">{num(b.memos)}</td>
-                <td className="px-3 py-2 text-right">{usd.format(num(b.billed))}</td>
-                <td className="px-3 py-2 text-right">{usd.format(num(b.paid))}</td>
-                <td className={`px-3 py-2 text-right ${num(b.due) > 0 ? "font-semibold text-amber-700" : ""}`}>{usd.format(num(b.due))}</td>
-              </tr>
-            ))}
-            {shown.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-ink-soft">No buyers match.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <Card padding={0}>
+        <VStack className="hidden lg:flex">
+          <Table<Row> data={shown as Row[]} columns={COLUMNS} idKey="id" density="compact" hasHover aria-label="Buyers" emptyState={empty} />
+        </VStack>
+        <VStack className="lg:hidden">
+          {shown.length === 0 ? <VStack padding={6}>{empty}</VStack> : (
+            <List hasDividers edge="padded" aria-label="Buyers">
+              {shown.map((b) => (
+                <ListItem
+                  key={b.id}
+                  href={`/dashboard/buyers/${b.id}`}
+                  label={b.name}
+                  description={`${num(b.memos)} ${num(b.memos) === 1 ? "memo" : "memos"} · billed ${usd.format(num(b.billed))}`}
+                  endContent={
+                    <HStack gap={1} vAlign="center" as="span">
+                      {num(b.due) > 0 ? money(num(b.due), true) : <Text type="supporting" color="secondary">Nothing due</Text>}
+                    </HStack>
+                  }
+                />
+              ))}
+            </List>
+          )}
+        </VStack>
+      </Card>
     </>
   );
 }

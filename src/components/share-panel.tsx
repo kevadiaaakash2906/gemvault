@@ -2,16 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import clsx from "clsx";
 import { Copy, ExternalLink } from "lucide-react";
 import { createShareLink, deleteShareLink, revokeShareLink } from "@/app/actions/share";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
 import { fmtDate } from "@/lib/ledger";
 import { catalogueUrl, linkStatus } from "@/lib/share";
 
 export type ShareLink = { id: string; token: string; label: string; show_prices: boolean; expires_at: string | null; revoked_at: string | null; created_at: string };
-const TONE = { active: "bg-emerald-100 text-emerald-900", expired: "bg-parchment text-ink-soft", revoked: "bg-red-50 text-danger" } as const;
 
 /** Owner and staff: make private links for buyers, copy them, switch them off, and delete the ones that are off. */
 export function SharePanel({ links, site }: { links: ShareLink[]; site: string }) {
@@ -55,42 +59,53 @@ export function SharePanel({ links, site }: { links: ShareLink[]; site: string }
   };
 
   return (
-    <details className="rounded-md border border-gold-soft bg-white print:hidden">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 font-semibold text-forest">Share with buyers (private link, no login needed)</summary>
-      <div className="space-y-5 border-t border-gold-soft p-4">
-        <p className="text-sm text-ink-soft">Buyers who open a link see photos, type, shape, carats and how many are in stock. They never see costs, buyers or pieces out with a customer. Make one link per buyer so you can switch it off later.</p>
-        <form onSubmit={create} className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end" autoComplete="off">
-          <Field id="share-label" label="Name (only you see this)" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="For example: Cali Jewelers" required />
+    <details className="rounded-ax-container border border-ax-border bg-white print:hidden">
+      <summary className="flex min-h-11 cursor-pointer items-center px-5 text-sm font-semibold text-ax-text">Share with buyers (private link, no login needed)</summary>
+      <VStack gap={4} paddingInline={5} paddingBlockEnd={5} className="border-t border-ax-border pt-4">
+        <Text type="supporting" color="secondary">Buyers who open a link see photos, type, shape, carats and how many are in stock. They never see costs, buyers or pieces out with a customer. Make one link per buyer so you can switch it off later.</Text>
+        <form onSubmit={create} className="grid gap-4 sm:grid-cols-4 sm:items-end" autoComplete="off">
+          <VStack className="sm:col-span-2"><Field id="share-label" label="Name (only you see this)" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="For example: Cali Jewelers" required /></VStack>
           <Field id="share-days" label="Expires after (days)" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} placeholder="Empty = never" />
           <Button type="submit" loading={pending}>Create link</Button>
-          <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" className="size-5" checked={prices} onChange={(e) => setPrices(e.target.checked)} /> Show list prices on this link</label>
+          <VStack className="sm:col-span-4"><Switch label="Show list prices on this link" value={prices} onChange={setPrices} /></VStack>
         </form>
         {error && <Notice tone="error">{error}</Notice>}
-        <ul className="divide-y divide-gold-soft rounded-md border border-gold-soft">
-          {links.map((l) => {
-            const st = linkStatus(l);
-            return (
-              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{l.label} <span className={clsx("ml-2 rounded px-1.5 py-0.5 text-xs font-medium", TONE[st])}>{st === "active" ? "Active" : st === "expired" ? "Expired" : "Revoked"}</span></p>
-                  <p className="text-ink-soft">Created {fmtDate(l.created_at.slice(0, 10))} · {l.show_prices ? "prices shown" : "no prices"}{l.expires_at ? ` · expires ${fmtDate(l.expires_at.slice(0, 10))}` : ""}</p>
-                </div>
-                {st === "active" && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="ghost" className="md:min-h-9 md:px-3" onClick={() => copy(l.token)}><Copy className="size-4" aria-hidden /> Copy link</Button>
-                    <a href={`/catalogue/${l.token}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment md:min-h-9 md:px-3"><ExternalLink className="size-4" aria-hidden /> Open</a>
-                    <Button type="button" variant="ghost" className="md:min-h-9 md:px-3" loading={pending} onClick={() => revoke(l)}>Switch off</Button>
-                  </div>
-                )}
-                {st !== "active" && (
-                  <Button type="button" variant="danger" className="md:min-h-9 md:px-3" loading={pending} onClick={() => remove(l)}>Delete</Button>
-                )}
-              </li>
-            );
-          })}
-          {links.length === 0 && <li className="p-4 text-center text-ink-soft">No links yet.</li>}
-        </ul>
-      </div>
+        {links.length === 0 ? <Text color="secondary">No links yet.</Text> : (
+          <List hasDividers edge="flush" aria-label="Share links">
+            {links.map((l) => {
+              const st = linkStatus(l);
+              const word = st === "active" ? "Active" : st === "expired" ? "Expired" : "Switched off";
+              return (
+                <ListItem
+                  key={l.id}
+                  align="start"
+                  label={l.label}
+                  description={
+                    <VStack gap={1.5} as="span">
+                      <HStack gap={1.5} vAlign="center" as="span">
+                        <StatusDot variant={st === "active" ? "success" : "neutral"} label={word} />
+                        <Text type="supporting">{word}</Text>
+                        <Text type="supporting" color="secondary">· created {fmtDate(l.created_at.slice(0, 10))} · {l.show_prices ? "prices shown" : "no prices"}{l.expires_at ? ` · expires ${fmtDate(l.expires_at.slice(0, 10))}` : ""}</Text>
+                      </HStack>
+                      <HStack gap={2} wrap="wrap" as="span">
+                        {st === "active" ? (
+                          <>
+                            <AxButton size="sm" label="Copy link" icon={<Copy className="size-4" aria-hidden />} onClick={() => copy(l.token)} />
+                            <AxButton size="sm" label="Open" icon={<ExternalLink className="size-4" aria-hidden />} href={`/catalogue/${l.token}`} target="_blank" rel="noopener noreferrer" />
+                            <AxButton size="sm" variant="ghost" label="Switch off" isLoading={pending} onClick={() => revoke(l)} />
+                          </>
+                        ) : (
+                          <AxButton size="sm" variant="destructive" label="Delete" isLoading={pending} onClick={() => remove(l)} />
+                        )}
+                      </HStack>
+                    </VStack>
+                  }
+                />
+              );
+            })}
+          </List>
+        )}
+      </VStack>
     </details>
   );
 }
