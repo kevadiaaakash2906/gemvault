@@ -1,0 +1,670 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T11:15:52.107901+00:00",
+  "title": "Design System: Vinere",
+  "extensions": {
+    "colorMeta": {
+      "noir": {
+        "role": "neutral",
+        "displayName": "Noir",
+        "canonical": "#140e12",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "noir-surface": {
+        "role": "neutral",
+        "displayName": "Noir Surface",
+        "canonical": "#1b1317",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "noir-card": {
+        "role": "neutral",
+        "displayName": "Noir Card",
+        "canonical": "#21171d",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "rose-gold-deep": {
+        "role": "primary",
+        "displayName": "Rose Gold Deep",
+        "canonical": "#9a5a47",
+        "tonalRamp": [
+          "#2e1a14",
+          "#4a2a20",
+          "#6b3d2f",
+          "#9a5a47",
+          "#b8775f",
+          "#d39a84",
+          "#e9c4b5",
+          "#f7e9e3"
+        ]
+      },
+      "rose-gold-light": {
+        "role": "primary",
+        "displayName": "Rose Gold Light",
+        "canonical": "#e2a690",
+        "tonalRamp": [
+          "#2e1a14",
+          "#4a2a20",
+          "#6b3d2f",
+          "#9a5a47",
+          "#b8775f",
+          "#d39a84",
+          "#e9c4b5",
+          "#f7e9e3"
+        ]
+      },
+      "rose-gold-wash": {
+        "role": "primary",
+        "displayName": "Rose Gold Wash",
+        "canonical": "#9a5a4717",
+        "tonalRamp": [
+          "#2e1a14",
+          "#4a2a20",
+          "#6b3d2f",
+          "#9a5a47",
+          "#b8775f",
+          "#d39a84",
+          "#e9c4b5",
+          "#f7e9e3"
+        ]
+      },
+      "rose-soft": {
+        "role": "primary",
+        "displayName": "Rose Soft",
+        "canonical": "#f0cfc2",
+        "tonalRamp": [
+          "#2e1a14",
+          "#4a2a20",
+          "#6b3d2f",
+          "#9a5a47",
+          "#b8775f",
+          "#d39a84",
+          "#e9c4b5",
+          "#f7e9e3"
+        ]
+      },
+      "warm-ground": {
+        "role": "neutral",
+        "displayName": "Warm Ground",
+        "canonical": "#f6f1ec",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "warm-surface": {
+        "role": "neutral",
+        "displayName": "Warm Surface",
+        "canonical": "#fffdfb",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "mauve-ink": {
+        "role": "neutral",
+        "displayName": "Mauve Ink",
+        "canonical": "#75606a",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "mauve-disabled": {
+        "role": "neutral",
+        "displayName": "Mauve Disabled",
+        "canonical": "#b3a3aa",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "pearl-ink": {
+        "role": "neutral",
+        "displayName": "Pearl Ink",
+        "canonical": "#f6efe9",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "pearl-ink-secondary": {
+        "role": "neutral",
+        "displayName": "Pearl Secondary",
+        "canonical": "#bfaab2",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#140e1217",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "border-emphasized": {
+        "role": "neutral",
+        "displayName": "Border Emphasized",
+        "canonical": "#e3d3cb",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "border-control": {
+        "role": "neutral",
+        "displayName": "Border Control",
+        "canonical": "#d9c7bf",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#e8dbd3",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "skeleton": {
+        "role": "neutral",
+        "displayName": "Skeleton",
+        "canonical": "#ece1da",
+        "tonalRamp": [
+          "#2a231f",
+          "#4a403a",
+          "#6e625b",
+          "#9a8d85",
+          "#c7bab2",
+          "#e3d3cb",
+          "#f6f1ec",
+          "#fffdfb"
+        ]
+      },
+      "chart-second": {
+        "role": "secondary",
+        "displayName": "Chart Second",
+        "canonical": "#3a2a32",
+        "tonalRamp": [
+          "#140e12",
+          "#21171d",
+          "#3a2d33",
+          "#5a4850",
+          "#75606a",
+          "#b3a3aa",
+          "#e3d3cb",
+          "#f6efe9"
+        ]
+      },
+      "ochre": {
+        "role": "status",
+        "displayName": "Ochre",
+        "canonical": "#b7832c",
+        "tonalRamp": [
+          "#2e2109",
+          "#4a3510",
+          "#7a5414",
+          "#b7832c",
+          "#d9a650",
+          "#e2bf7c",
+          "#f0dcb4",
+          "#f5ead6"
+        ],
+        "dark": "#d9a650"
+      },
+      "ochre-wash": {
+        "role": "status",
+        "displayName": "Ochre Wash",
+        "canonical": "#f5ead6",
+        "tonalRamp": [
+          "#2e2109",
+          "#4a3510",
+          "#7a5414",
+          "#b7832c",
+          "#d9a650",
+          "#e2bf7c",
+          "#f0dcb4",
+          "#f5ead6"
+        ]
+      },
+      "ochre-ink": {
+        "role": "status",
+        "displayName": "Ochre Ink",
+        "canonical": "#7a5414",
+        "tonalRamp": [
+          "#2e2109",
+          "#4a3510",
+          "#7a5414",
+          "#b7832c",
+          "#d9a650",
+          "#e2bf7c",
+          "#f0dcb4",
+          "#f5ead6"
+        ]
+      },
+      "info-mauve": {
+        "role": "status",
+        "displayName": "Info Mauve",
+        "canonical": "#6b5560",
+        "tonalRamp": [
+          "#241a1f",
+          "#3e2e37",
+          "#5b4652",
+          "#6b5560",
+          "#9a8590",
+          "#c9b3bd",
+          "#e5d6dd",
+          "#efe6ea"
+        ],
+        "dark": "#c9b3bd"
+      },
+      "info-wash": {
+        "role": "status",
+        "displayName": "Info Wash",
+        "canonical": "#efe6ea",
+        "tonalRamp": [
+          "#241a1f",
+          "#3e2e37",
+          "#5b4652",
+          "#6b5560",
+          "#9a8590",
+          "#c9b3bd",
+          "#e5d6dd",
+          "#efe6ea"
+        ]
+      },
+      "info-ink": {
+        "role": "status",
+        "displayName": "Info Ink",
+        "canonical": "#5b4652",
+        "tonalRamp": [
+          "#241a1f",
+          "#3e2e37",
+          "#5b4652",
+          "#6b5560",
+          "#9a8590",
+          "#c9b3bd",
+          "#e5d6dd",
+          "#efe6ea"
+        ]
+      },
+      "brick": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#b3362f",
+        "tonalRamp": [
+          "#2e0f0d",
+          "#4f1a17",
+          "#6e1f1a",
+          "#9b2c2c",
+          "#b3362f",
+          "#e8806f",
+          "#f0a093",
+          "#f7e3df"
+        ],
+        "dark": "#e8806f"
+      },
+      "brick-wash": {
+        "role": "status",
+        "displayName": "Brick Wash",
+        "canonical": "#f7e3df",
+        "dark": "#3d1f1c",
+        "onColor": "#6e1f1a",
+        "onColorDark": "#f0a093"
+      },
+      "brick-ink": {
+        "role": "status",
+        "displayName": "Brick Ink",
+        "canonical": "#9b2c2c",
+        "dark": "#f0a093"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title only (Heading level 1, display-2); the greeting's first name in rose italic."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Card and section titles (Heading level 2)."
+      },
+      "figure-total": {
+        "displayName": "Figure Total",
+        "purpose": "The ruled total of a statement."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Every non-total statement line, including the month's sales and net profit."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and statement line labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "List amounts, total labels, See-all links, names; semibold for the Waiting longest days figure."
+      },
+      "supporting": {
+        "displayName": "Supporting",
+        "purpose": "Dates, subtitles, notes, comparisons."
+      }
+    },
+    "shadows": [
+      {
+        "name": "low",
+        "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 8px oklch(0 0 0 / 10%)",
+        "purpose": "Lowest lift for raised surfaces."
+      },
+      {
+        "name": "med",
+        "value": "0 2px 4px oklch(0 0 0 / 5%), 0 4px 12px oklch(0 0 0 / 10%)",
+        "purpose": "Menus and popovers."
+      },
+      {
+        "name": "high",
+        "value": "0 4px 6px oklch(0 0 0 / 10%), 0 12px 24px oklch(0 0 0 / 15%)",
+        "purpose": "Dialogs and the phone menu drawer."
+      },
+      {
+        "name": "inset-hover",
+        "value": "inset 0px 0px 0px 2px #9a5a474D",
+        "purpose": "Rose hover ring on rows and controls."
+      },
+      {
+        "name": "inset-selected",
+        "value": "inset 0px 0px 0px 2px #9a5a4780",
+        "purpose": "Rose selected ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fast",
+        "value": "125ms",
+        "purpose": "Hover, press, small state changes (theme default)."
+      },
+      {
+        "name": "duration-medium",
+        "value": "300ms",
+        "purpose": "Drawers and panels (theme default)."
+      },
+      {
+        "name": "duration-slow",
+        "value": "700ms",
+        "purpose": "Large transitions (theme default)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "note": "Side menu becomes a phone top bar and drawer below this; the Overview's three-column grid starts here."
+      }
+    ],
+    "stage": "Stage 1 (app shell, Overview) and stage 2 batch 1 (shared parts in ui.tsx, kpi.tsx, statement.tsx, download-button.tsx, column-picker.tsx, toast.tsx; Memos; Who owes me; Orders; P-Vinere header) rebuilt with Astryx. Native controls kept (form fields, the Orders spreadsheet) draw through the ax-* @theme inline aliases in src/app/globals.css. Remaining staff sections still bridged by the .lux remap. Public and buyer pages keep their own controls in src/components/site/form-controls.tsx.",
+    "tokenSource": "src/themes/vinere/vinereTheme.ts (build: npx astryx theme build src/themes/vinere/vinereTheme.ts)",
+    "componentOverrides": [
+      {
+        "component": "button",
+        "variant": "variant:primary",
+        "backgroundColor": "light-dark(#140e12, #e2a690)",
+        "color": "light-dark(#ffffff, #140e12)",
+        "purpose": "Primary buttons are near-black like the website's main buttons; rose gold stays for links, selection, rings and bars."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single first action in a header row: near-black, as on the website's main buttons.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Add order</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;background:#140e12;color:#fff;border:1px solid transparent;border-radius:6px;padding:8px 14px;cursor:pointer;transition:background 125ms} .ds-btn-primary:hover{background:#2a2026} .ds-btn-primary:active{background:#3a2e34} .ds-btn-primary:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action beside the primary.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>Record a payment</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;background:#fff;color:#140e12;border:1px solid #d9c7bf;border-radius:6px;padding:8px 14px;cursor:pointer;transition:background 125ms} .ds-btn-secondary:hover{background:#f8f4f1} .ds-btn-secondary:active{background:#f1ebe7} .ds-btn-secondary:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
+    },
+    {
+      "name": "Side Navigation",
+      "kind": "nav",
+      "refersTo": "sidenav",
+      "description": "Always near-black menu; selected item in rose gold light.",
+      "html": "<nav class=\"ds-nav\"><p class=\"ds-nav-title\">Ledger</p><a class=\"ds-nav-item ds-nav-item--on\" href=\"#\">Memos</a><a class=\"ds-nav-item\" href=\"#\">Buyers</a><a class=\"ds-nav-item\" href=\"#\">Who owes me</a></nav>",
+      "css": ".ds-nav{background:#140e12;padding:12px;width:220px;border-radius:9px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;} .ds-nav-title{color:#bfaab2;font-size:12px;margin:0 8px 6px} .ds-nav-item{display:block;color:#f6efe9;text-decoration:none;padding:7px 8px;border-radius:6px} .ds-nav-item:hover{background:#f6efe90f} .ds-nav-item:focus-visible{outline:2px solid #e2a690;outline-offset:1px} .ds-nav-item:active{background:#f6efe91f} .ds-nav-item--on{color:#e2a690;background:#e2a69026}"
+    },
+    {
+      "name": "Statement Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Signature ledger statement: ruled lines, a total closed by a double rule, a collected bar.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-h2\">Money owed to you</h2><p class=\"ds-sup\">Every memo to date</p><div class=\"ds-line\"><span class=\"ds-lbl\">Billed to buyers</span><span class=\"ds-fig\">$84,200</span></div><div class=\"ds-line\"><span class=\"ds-lbl\">Collected</span><span class=\"ds-fig\">$61,050</span></div><div class=\"ds-line ds-total\"><span><span class=\"ds-tl\">Still owed</span><br><span class=\"ds-sup\">3 buyers</span></span><span class=\"ds-figt\">$23,150</span></div><div class=\"ds-dbl\"></div><div class=\"ds-track\"><div class=\"ds-fill\"></div></div></section>",
+      "css": ".ds-card{background:#fff;border:1px solid #140e1217;border-radius:9px;padding:24px;max-width:520px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;color:#140e12} .ds-h2{font-family:var(--font-cormorant), Georgia, \"Times New Roman\", serif;font-weight:500;font-size:20px;margin:0} .ds-sup{color:#75606a;font-size:12px;margin:0 0 12px} .ds-line{display:flex;justify-content:space-between;align-items:flex-end;padding:8px 0;border-bottom:1px solid #140e1217} .ds-total{border-top:1px solid #e3d3cb;border-bottom:0} .ds-lbl{color:#75606a} .ds-tl{font-weight:500} .ds-fig{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums} .ds-figt{font-size:29px;font-weight:500;font-variant-numeric:tabular-nums} .ds-track{height:6px;background:#e8dbd3;border-radius:9999px;margin-top:16px} .ds-fill{width:72%;height:100%;background:#9a5a47;border-radius:9999px} .ds-dbl{border-top:1px solid #e3d3cb;border-bottom:1px solid #e3d3cb;height:2px}"
+    },
+    {
+      "name": "Register List",
+      "kind": "custom",
+      "refersTo": "card-side",
+      "description": "Waiting longest: days figure first, then buyer with status dot and since-date, tabular amount.",
+      "html": "<ul class=\"ds-list\"><li class=\"ds-row\"><span class=\"ds-days\"><b>326</b><small>days</small></span><span class=\"ds-who\">Rao Kumar<br><span class=\"ds-meta\"><i class=\"ds-dot\"></i>Since 30 Jan</span></span><span class=\"ds-amt\">$8,400</span></li><li class=\"ds-row\"><span class=\"ds-days\"><b>21</b><small>days</small></span><span class=\"ds-who\">Lumen Gems<br><span class=\"ds-meta\"><i class=\"ds-dot ds-dot--warn\"></i>Since 30 Nov</span></span><span class=\"ds-amt\">$2,150</span></li></ul>",
+      "css": ".ds-list{list-style:none;margin:0;padding:0;background:#fff;max-width:340px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;color:#140e12} .ds-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #140e1217} .ds-row:hover{box-shadow:inset 0 0 0 2px #9a5a474D} .ds-days{width:44px;display:flex;flex-direction:column;align-items:center} .ds-days b{font-weight:600;font-variant-numeric:tabular-nums} .ds-days small{color:#75606a;font-size:12px} .ds-who{flex:1} .ds-meta{color:#75606a;font-size:12px;display:inline-flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:9999px;background:#c9303a;display:inline-block} .ds-dot--warn{background:#b7832c} .ds-amt{font-weight:500;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Label Link",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "See-all link with arrow in rose gold deep.",
+      "html": "<a class=\"ds-link\" href=\"#\">Who owes me<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-link{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:500;color:#9a5a47;text-decoration:none} .ds-link:hover{text-decoration:underline} .ds-link:focus-visible{outline:2px solid #9a5a47;outline-offset:2px;border-radius:3px} .ds-link:active{color:#764233}"
+    },
+    {
+      "name": "Warning Banner",
+      "kind": "custom",
+      "refersTo": "banner-warning",
+      "description": "Non-collapsible page notice with its action at the end.",
+      "html": "<div class=\"ds-banner\"><span>2 money transfers ($3,400) waiting for you to accept</span><button class=\"ds-banner-btn\">Open Money</button></div>",
+      "css": ".ds-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f5ead6;color:#5a3d0e;border-radius:9px;padding:12px 16px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;max-width:640px} .ds-banner-btn{font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-size:12px;font-weight:500;background:#fff;color:#140e12;border:1px solid #d9c7bf;border-radius:6px;padding:4px 10px;cursor:pointer} .ds-banner-btn:hover{background:#f8f4f1} .ds-banner-btn:active{background:#f1ebe7} .ds-banner-btn:focus-visible{outline:2px solid #9a5a47;outline-offset:2px}"
+    },
+    {
+      "name": "Summary Strip",
+      "kind": "card",
+      "refersTo": "summary-strip",
+      "description": "One ruled card of page figures, hairline-separated; urgency as a dot beside the note, figures always ink.",
+      "html": "<dl class=\"ds-strip\"><div class=\"ds-fig\"><dt class=\"ds-lab\">Memos open</dt><dd class=\"ds-val\">42</dd><dd class=\"ds-note\">of 310 in total</dd></div><div class=\"ds-fig\"><dt class=\"ds-lab\">Still owed</dt><dd class=\"ds-val\">$184,250</dd><dd class=\"ds-note\"><span class=\"ds-dot ds-dot-warn\" role=\"img\" aria-label=\"Needs attention\"></span>12 overdue</dd></div><div class=\"ds-fig\"><dt class=\"ds-lab\">Long overdue</dt><dd class=\"ds-val\">$31,900</dd><dd class=\"ds-note\"><span class=\"ds-dot ds-dot-err\" role=\"img\" aria-label=\"Needs attention now\"></span>3 buyers</dd></div></dl>",
+      "css": ".ds-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;background:#fff;border:1px solid #140e1217;border-radius:9px;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;color:#140e12;max-width:640px} .ds-fig{padding:16px 20px;border-left:1px solid #140e1217;min-width:0} .ds-fig:first-child{border-left:0} .ds-lab{font-size:12px;color:#75606a} .ds-val{margin:4px 0 0;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;color:#140e12} .ds-note{margin:4px 0 0;font-size:12px;color:#75606a;display:flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:9999px;display:inline-block} .ds-dot-warn{background:#b7832c} .ds-dot-err{background:#b3362f}"
+    },
+    {
+      "name": "Register Table",
+      "kind": "custom",
+      "description": "Desktop register (Memos, Who owes me): rose label link, status as dot and word, right-aligned tabular money, one secondary row action.",
+      "html": "<table class=\"ds-reg\"><thead><tr><th>Memo</th><th>Buyer</th><th class=\"ds-num\">Balance</th><th>Status</th><th><span class=\"ds-sr\">Actions</span></th></tr></thead><tbody><tr><td><a class=\"ds-rl\" href=\"#\">M-1042</a></td><td>Halden &amp; Co</td><td class=\"ds-num\">$12,400.00</td><td><span class=\"ds-st\"><span class=\"ds-dot ds-dot-warn\"></span>Overdue</span></td><td><button class=\"ds-act\">Record payment</button></td></tr><tr><td><a class=\"ds-rl\" href=\"#\">M-1041</a></td><td>Ruth Ames</td><td class=\"ds-num\">$0.00</td><td><span class=\"ds-st\"><span class=\"ds-dot ds-dot-ok\"></span>Paid</span></td><td></td></tr></tbody></table>",
+      "css": ".ds-reg{border-collapse:collapse;background:#fff;font-family:var(--font-jost), -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-size:14px;color:#140e12;min-width:560px} .ds-reg th{text-align:left;font-weight:500;font-size:12px;color:#75606a;padding:8px 12px;border-bottom:1px solid #140e1217} .ds-reg td{padding:8px 12px;border-bottom:1px solid #140e1217} .ds-reg tbody tr:hover{box-shadow:inset 0 0 0 2px #9a5a474D} .ds-num{text-align:right;font-variant-numeric:tabular-nums} .ds-rl{color:#9a5a47;font-weight:600;text-decoration:none} .ds-rl:hover{text-decoration:underline} .ds-rl:focus-visible{outline:2px solid #9a5a47;outline-offset:2px} .ds-st{display:inline-flex;align-items:center;gap:6px} .ds-dot{width:8px;height:8px;border-radius:9999px;display:inline-block} .ds-dot-warn{background:#b7832c} .ds-dot-ok{background:#198100} .ds-act{font:inherit;font-size:12px;font-weight:500;background:#fff;color:#140e12;border:1px solid #d9c7bf;border-radius:6px;padding:4px 10px;cursor:pointer} .ds-act:hover{background:#140e120f} .ds-act:active{background:#140e1217} .ds-act:focus-visible{outline:2px solid #9a5a47;outline-offset:2px} .ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The House Ledger",
+    "overview": "The staff app is the back room of the same jewellery house the buyers see from the street. The public website's world (near-black, rose gold, Cormorant headings over Jost text) is carried into the tool, but the tool spends it carefully: the near-black holds the frame, the work happens on warm white paper, and rose gold appears only where a hand should be guided or a figure has been earned. The main action is near-black, as on the website's own buttons. Pages read like a statement from the firm's books: a few ruled totals, the people behind them in quiet registers alongside, one clear next action.\n\nColour is rationed. A screen should be mostly warm white and ink, with the sidebar's near-black at its edge and rose gold in at most a few places: links, the current menu item, focus and hover rings, a collected bar. Status colour (overdue, warning, error) appears as a small dot or banner, never as a tinted card or a coloured figure, and even status is warmed into the palette: warnings are ochre, information is mauve, errors are brick red; there is no stray blue or yellow.\n\nScope of this record: **stage 1** of the staff redesign (the app shell in `src/components/app-frame.tsx` and `src/app/dashboard/layout.tsx`, the Overview in `src/app/dashboard/page.tsx`, the shared loading placeholder in `src/app/dashboard/loading.tsx`) plus **stage 2 batch 1**: the shared parts (`src/components/ui.tsx`, `kpi.tsx`, `statement.tsx`, `download-button.tsx`, `column-picker.tsx`, `toast.tsx`), Memos (`memo-list.tsx`), Who owes me (`receivables-browser.tsx`), Orders (`orders-browser.tsx`) and the P-Vinere page header. The remaining staff sections are not yet rebuilt; they still use the older Tailwind colour names, remapped to this palette by the `.lux` class in `src/app/globals.css` (the bridge described under Colors), and move onto the components below in later batches. The public website and buyer pages (sign-in, sign-up, password reset, buyer catalogue) are outside this system: they keep their own controls in `src/components/site/form-controls.tsx`, drawn through `.lux`.",
+    "keyCharacteristics": [
+      "Near-black side menu, always dark, around a light content area.",
+      "Warm white ground (#f6f1ec) under white cards; hairline warm borders, no heavy shadows.",
+      "Near-black primary buttons, as on the website; rose gold (#9a5a47 on light, #e2a690 on dark) for links, selection, focus and hover rings, bars and the leading chart series.",
+      "Cormorant only for page and section headings; Jost for every label, figure and control.",
+      "Money in tabular numbers, right-aligned against its label.",
+      "Built entirely from Astryx components through one theme; no page-level colour or spacing overrides."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Rose Rule",
+        "body": "Rose gold marks where a hand is guided or what has been earned (links, the selected menu item, focus and hover rings, the collected bar). The primary button is near-black, not rose. If a screen shows rose gold on something that is none of these, remove it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Status Rule",
+        "body": "Warnings, information, errors and selection are drawn in the palette's own warm hues (warnings ochre, information mauve, errors brick red, selection rose). A cool blue, a lemon yellow or a bright base-theme red on a staff screen is a leak from the base theme; fix it in the theme.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Theme Rule",
+        "body": "Every colour reaches a page through the Vinere theme's tokens. Pages never set hex values, never override `:root`, and never restyle one instance of a component; a change to a kind of part is a theme change.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serif Stays Up Top Rule",
+        "body": "Cormorant is for page and section headings only. Figures, labels, buttons and menu items are always Jost.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every money amount uses tabular numbers (`hasTabularNumbers`) and sits right-aligned opposite its label, so columns of figures line up like a ledger.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper On Wood Rule",
+        "body": "Depth comes from white paper on a warm ground and a hairline edge, not from shadows. No card gets a stronger shadow than the theme's low step.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** build staff pages from Astryx components and the Vinere theme; colour and spacing come from theme tokens.",
+      "**Do** keep the side menu near-black (#140e12) in a dark-mode Theme and the content in a light-mode Theme.",
+      "**Do** use exactly one primary (near-black #140e12, from the theme override) button per header row; the rest are secondary.",
+      "**Do** set every money amount in tabular Jost, right-aligned opposite its label.",
+      "**Do** use Cormorant only for `Heading` page and section titles.",
+      "**Do** show dense data as `List`/`ListItem` or `Table` rows, with a `StatusDot` and text for age or state.",
+      "**Do** keep work areas white on the warm ground (#f6f1ec, `bg-app-ground`), separated by hairlines.",
+      "**Do** close a statement total with a strong rule above it and a double strong rule below; reuse `MoneyStatement` rather than rebuilding it.",
+      "**Do** show a register as an Astryx `Table` at `lg` and up and a divided, padded `List` below, with `Pagination` under it.",
+      "**Do** keep page summaries in one ruled `KpiStrip` card, figures in ink, with any urgency as a `StatusDot` beside the note.",
+      "**Do** draw any native control the app keeps with the `ax-*` aliases, never with `.lux` names or hex."
+    ],
+    "donts": [
+      "**Don't** set hex values, `style={{}}`, arbitrary Tailwind values or `:root` overrides in a page; change the theme instead.",
+      "**Don't** use rose gold for decoration, large fills, backgrounds or the primary button; it marks links, selection, focus and hover rings, bars and earned figures only.",
+      "**Don't** colour a figure by its status (no red, amber or green numbers); status goes in a dot and a word.",
+      "**Don't** give a register row more than one secondary action.",
+      "**Don't** use Rose Gold Light (#e2a690) on light surfaces or Rose Gold Deep (#9a5a47) on the near-black menu.",
+      "**Don't** set figures, labels or buttons in Cormorant.",
+      "**Don't** lead a page with a hero metric and a row of same-size stat cards; lead with the statement.",
+      "**Don't** use `Badge` for anything but counts.",
+      "**Don't** let blue or yellow from the base theme reach a staff screen; warnings are ochre (#b7832c), information is mauve (#6b5560), errors are brick (#b3362f).",
+      "**Don't** add new uses of the `.lux` Tailwind names (`forest`, `gold`, `ivory`) in rebuilt staff pages; they exist only to carry older sections until they are rebuilt.",
+      "**Don't** use the staff `ui.tsx` parts on public or buyer pages, or `site/form-controls.tsx` in the staff app; the two sides keep their own controls."
+    ]
+  }
+}

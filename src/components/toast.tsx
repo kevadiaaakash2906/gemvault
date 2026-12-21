@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
+import { CircleAlert } from "lucide-react";
 
 type Tone = "success" | "error";
 type Item = { id: number; tone: Tone; text: string; leaving: boolean };
@@ -54,15 +55,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             className={clsx(
               "pointer-events-auto flex max-w-sm items-center gap-3 rounded-md border px-4 py-3 text-left text-sm font-medium shadow-lg",
               t.leaving ? "toast-out" : "toast-in",
-              t.tone === "success" ? "border-forest/30 bg-forest text-ivory" : "border-danger/40 bg-red-50 text-danger",
+              t.tone === "success" ? "border-transparent bg-noir text-white" : "border-ax-error/40 bg-ax-error-muted text-ax-error",
             )}
           >
             {t.tone === "success" ? (
-              <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-gold-soft" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-rose-soft" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={24} className="check-draw" />
               </svg>
             ) : (
-              <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-danger text-xs font-bold text-white">!</span>
+              <CircleAlert className="size-5 shrink-0 text-ax-error" aria-hidden />
             )}
             <span>{t.text}</span>
           </button>

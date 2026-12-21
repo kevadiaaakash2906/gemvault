@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Plus } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -65,29 +68,27 @@ export default async function PVinerePage({ searchParams }: { searchParams: Prom
   const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value), limited);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl text-forest">P-Vinere</h1>
-          <p className="text-ink-soft">{limited ? "Your pieces: add them, record sales, and mark pieces out with customers." : "Pieces of P-Vinere. Their profit is kept apart from Vinere. They can share a memo with Orders and Trading pieces."}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <div className="hidden lg:block"><ColumnPicker table="orders" columns={COLUMNS.orders.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></div>
-          {can(session.role, "pvinere.edit") && (
-            <Link href="/dashboard/pvinere/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add order</Link>
-          )}
-        </div>
-      </div>
+    <VStack gap={5}>
+      <HStack gap={3} justify="between" vAlign="end" wrap="wrap">
+        <VStack gap={1}>
+          <Heading level={1} type="display-2">P-Vinere</Heading>
+          <Text color="secondary">{limited ? "Your pieces: add them, record sales, and mark pieces out with customers." : "Pieces of P-Vinere. Their profit is kept apart from Vinere. They can share a memo with Orders and Trading pieces."}</Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap">
+          <HStack className="hidden lg:flex"><ColumnPicker table="orders" columns={COLUMNS.orders.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
+          {can(session.role, "pvinere.edit") && <Button href="/dashboard/pvinere/new" label="Add order" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
+        </HStack>
+      </HStack>
 
       {cards.length > 0 && <KpiStrip cards={cards} label="P-Vinere summary" />}
 
-      {(orders.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all pieces. Please refresh the page.</p>}
+      {(orders.failed || costs.failed) && <Banner status="error" collapsible={false} title="Could not load all pieces. Please refresh the page." />}
 
       <OrdersBrowser rows={rows} costs={costMap} thumbs={thumbs} holds={holds} owner={owner} basePath="/dashboard/pvinere"
         initial={{
           q: (sp.q ?? "").slice(0, 80), ct: (sp.ct ?? "").slice(0, 20), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "",
           type: sp.type ?? "", sort, dir, page: parsePage(sp.page),
         }} />
-    </div>
+    </VStack>
   );
 }

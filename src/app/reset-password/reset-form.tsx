@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updatePassword } from "@/app/actions/auth";
 import { newPasswordSchema, type NewPasswordValues } from "@/lib/validation";
-import { Button, Field, Notice } from "@/components/ui";
+import { Button, Field, Notice } from "@/components/site/form-controls";
 
 export function ResetForm() {
   const [serverError, setServerError] = useState<string>();

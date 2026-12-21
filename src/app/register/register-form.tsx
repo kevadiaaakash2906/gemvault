@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerBuyer } from "@/app/actions/auth";
 import { registerBuyerSchema, type RegisterBuyerValues } from "@/lib/buyer-access";
-import { Button, Field, Notice } from "@/components/ui";
+import { Button, Field, Notice } from "@/components/site/form-controls";
 
 export function RegisterForm() {
   const [result, setResult] = useState<{ error?: string; success?: string }>();

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { requestPasswordReset } from "@/app/actions/auth";
 import { resetRequestSchema, type ResetRequestValues } from "@/lib/validation";
-import { Button, Field, Notice } from "@/components/ui";
+import { Button, Field, Notice } from "@/components/site/form-controls";
 
 export function ForgotForm() {
   const [result, setResult] = useState<{ error?: string; success?: string }>();

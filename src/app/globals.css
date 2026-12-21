@@ -94,6 +94,27 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   --color-mauve: #75606a;
 }
 
+/* The staff app's page ground, read from the Vinere Astryx theme so it stays one value with the theme. */
+@theme inline {
+  --color-app-ground: var(--color-background-body);
+  /* Aliases of Astryx theme tokens, for the few native controls the app keeps (form fields that submit plain form
+     data): they take the exact values Astryx's own inputs use, so both look the same and follow the theme. */
+  --color-ax-surface: var(--color-background-surface);
+  --color-ax-muted: var(--color-background-muted);
+  --color-ax-text: var(--color-text-primary);
+  --color-ax-text-secondary: var(--color-text-secondary);
+  --color-ax-border: var(--color-border);
+  --color-ax-neutral: var(--color-neutral);
+  --color-ax-border-control: var(--color-border-control);
+  --color-ax-accent: var(--color-accent);
+  --color-ax-error: var(--color-text-error);
+  --color-ax-error-muted: var(--color-error-muted);
+  --color-ax-success: var(--color-text-success);
+  --color-ax-success-muted: var(--color-success-muted);
+  --color-ax-warning: var(--color-text-warning);
+  --radius-ax-element: var(--radius-element);
+}
+
 /* Buyer-facing pages (see src/lib/lux-theme.ts): the app's own colour names are mapped to the jewellery palette,
    so shared pieces such as buttons, inputs and the catalogue grid follow it on these pages only. */
 .lux {

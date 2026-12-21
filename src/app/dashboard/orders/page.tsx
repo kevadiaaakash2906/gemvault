@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading } from "@astryxdesign/core/Text";
+import { DownloadButton } from "@/components/download-button";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -67,27 +71,25 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const cards = ordersCards(k, owner, num(stockRes.data ?? k?.stock_value));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">Orders</h1>
-        <div className="flex flex-wrap gap-2">
-          <div className="hidden lg:block"><ColumnPicker table="orders" columns={COLUMNS.orders.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></div>
-          <a href="/dashboard/export?sheet=orders" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment"><Download className="size-4" aria-hidden /> Download Excel</a>
-          {can(session.role, "orders.edit") && (
-            <Link href="/dashboard/orders/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add order</Link>
-          )}
-        </div>
-      </div>
+    <VStack gap={5}>
+      <HStack gap={3} justify="between" vAlign="end" wrap="wrap">
+        <Heading level={1} type="display-2">Orders</Heading>
+        <HStack gap={2} wrap="wrap">
+          <HStack className="hidden lg:flex"><ColumnPicker table="orders" columns={COLUMNS.orders.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
+          <DownloadButton href="/dashboard/export?sheet=orders" />
+          {can(session.role, "orders.edit") && <Button href="/dashboard/orders/new" label="Add order" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
+        </HStack>
+      </HStack>
 
       {cards.length > 0 && <KpiStrip cards={cards} label="Orders summary" />}
 
-      {(orders.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all orders. Please refresh the page.</p>}
+      {(orders.failed || costs.failed) && <Banner status="error" collapsible={false} title="Could not load all orders. Please refresh the page." />}
 
       <OrdersBrowser rows={rows} costs={costMap} thumbs={thumbs} holds={holds} owner={owner}
         initial={{
           q: (sp.q ?? "").slice(0, 80), ct: (sp.ct ?? "").slice(0, 20), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "",
           type: sp.type ?? "", sort, dir, page: parsePage(sp.page),
         }} />
-    </div>
+    </VStack>
   );
 }

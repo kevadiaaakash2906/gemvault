@@ -5,7 +5,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { CheckCircle2, ChevronUp, Gem, Mail, MessageCircle, Minus, Plus, Trash2, X } from "lucide-react";
 import { InventoryBrowser, type CatalogueItem, type ListControl } from "@/components/inventory-browser";
-import { Button, Notice } from "@/components/ui";
+import { Button, Notice } from "@/components/site/form-controls";
 import { submitBuyerRequest } from "@/app/actions/buyer-requests";
 import { MAX_LIST, MAX_QTY, REQUEST_KINDS, REQUEST_KIND_LABEL, cleanList, mailtoLink, requestMessage, type ListItem, type RequestKind, type RequestLine } from "@/lib/buyer-requests";
 import { SITE, whatsappLink } from "@/lib/site";
