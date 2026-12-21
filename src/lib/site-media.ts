@@ -30,3 +30,41 @@ export const CATEGORIES: Category[] = [
   { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", poster: "/media/bracelets.jpg" },
   { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/necklaces.mp4", poster: "/media/necklaces.jpg" },
 ];
+
+/**
+ * A picture on the home page: a looping video, a still image, or (when both are empty) a drawing of the piece.
+ * Paths are under public/, e.g. "/media/rings.mp4" or "/media/earrings-banner.jpg".
+ */
+export type Visual = { kind: JewelKind; metal: Metal; video?: string; image?: string };
+
+/** The big picture beside the opening headline. Best as a tall (4:5) photo or loop, about 1200 × 1500. */
+export const HERO_VISUAL: Visual = { kind: "ring", metal: "white", video: "/media/rings.mp4", image: "/media/rings.jpg" };
+
+/**
+ * The editorial banners further down the page, by position. Best as landscape (about 3:2) photos or loops.
+ * Replace `image` or `video` with your own files to swap the drawings for real photography.
+ */
+export const BANNERS = {
+  earrings: { kind: "earrings", metal: "gold" },
+  rings: { kind: "ring", metal: "rose", video: "/media/rings.mp4", image: "/media/rings.jpg" },
+  necklaces: { kind: "necklace", metal: "white", video: "/media/necklaces.mp4", image: "/media/necklaces.jpg" },
+  bracelets: { kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", image: "/media/bracelets.jpg" },
+  pendants: { kind: "pendant", metal: "white" },
+  statement: { kind: "earrings", metal: "white" },
+} satisfies Record<string, Visual>;
+
+/**
+ * "Featured designs" carousel. These are examples of the kinds of designs in the catalogue; change them to
+ * your best sellers. Add `image` (a square photo under public/) to show a photo in place of the drawing.
+ */
+export type Featured = { name: string; detail: string; kind: JewelKind; metal: Metal; image?: string };
+
+export const FEATURED: Featured[] = [
+  { name: "Round Solitaire Pavé Ring", detail: "Round · 18k white gold", kind: "ring", metal: "white" },
+  { name: "Oval Halo Engagement Ring", detail: "Oval · 18k rose gold", kind: "ring", metal: "rose" },
+  { name: "Classic Diamond Studs", detail: "Round · 14k yellow gold", kind: "earrings", metal: "gold" },
+  { name: "Graduated Tennis Necklace", detail: "Round · 18k white gold", kind: "necklace", metal: "white" },
+  { name: "Pear Drop Pendant", detail: "Pear · 14k white gold", kind: "pendant", metal: "white" },
+  { name: "Line Tennis Bracelet", detail: "Round · 18k yellow gold", kind: "bracelet", metal: "gold" },
+  { name: "Three Stone Bridal Set", detail: "Emerald · Platinum", kind: "bridal", metal: "white" },
+];

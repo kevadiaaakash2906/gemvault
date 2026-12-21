@@ -294,3 +294,9 @@ html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: sc
   .marquee-wrap { mask-image: none; }
   .tilt, [data-parallax] { transform: none; }
 }
+
+/* Home page: the "Shop" mega-menu opens on hover or keyboard focus; the sideways scrollers hide their scrollbar. */
+.mega-panel { visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 250ms ease, transform 250ms ease, visibility 0s linear 250ms; }
+.mega:hover .mega-panel, .mega:focus-within .mega-panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.rail { scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
