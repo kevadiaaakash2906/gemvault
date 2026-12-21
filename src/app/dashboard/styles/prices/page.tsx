@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Banner } from "@astryxdesign/core/Banner";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
@@ -29,14 +32,11 @@ export default async function StylePricesPage() {
   }));
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <div>
-        <Link href="/dashboard/styles" className="text-sm text-gold-deep underline underline-offset-4">← Styles</Link>
-        <h1 className="mt-1 font-display text-3xl text-forest">Style prices</h1>
-        <p className="text-ink-soft">One list price per piece, in US dollars. Buyers see it only on share links that have prices switched on. Leave a price empty to remove it.</p>
-      </div>
-      {(styles.failed || prices.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load everything. Please refresh the page.</p>}
+    <VStack gap={5} className="max-w-4xl">
+      <BackLink href="/dashboard/styles" label="All styles" />
+      <PageHeader title="Style prices" description="One list price per piece, in US dollars. Buyers see it only on share links that have prices switched on. Leave a price empty to remove it." />
+      {(styles.failed || prices.failed) && <Banner status="error" collapsible={false} title="Could not load everything. Please refresh the page." />}
       <PriceEditor rows={rows} />
-    </div>
+    </VStack>
   );
 }

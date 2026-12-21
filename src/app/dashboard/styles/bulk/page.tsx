@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Code } from "@astryxdesign/core/Code";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
@@ -23,20 +27,15 @@ export default async function BulkUploadPage() {
   }));
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <div>
-        <p className="text-sm"><Link href="/dashboard/styles" className="text-forest underline-offset-4 hover:underline">Styles</Link> <span className="text-ink-soft">/ Bulk upload</span></p>
-        <h1 className="mt-1 font-display text-3xl text-forest">Bulk upload photos and videos</h1>
-        <p className="mt-1 max-w-prose text-ink-soft">
-          Name each file by its model number, for example <code className="rounded bg-parchment px-1">CLBR-0423A.mp4</code>. For a second photo of the same piece add a number:
-          <code className="rounded bg-parchment px-1">CLBR-0423A (2).jpg</code>. A style without a photo gets its first photo as the main one; everything else goes into its gallery (up to 12).
-        </p>
-      </div>
+    <VStack gap={5} className="max-w-5xl">
+      <BackLink href="/dashboard/styles" label="All styles" />
+      <PageHeader
+        title="Bulk upload photos and videos"
+        description={<>Name each file by its model number, for example <Code>CLBR-0423A.mp4</Code>. For a second photo of the same piece add a number: <Code>CLBR-0423A (2).jpg</Code>. A style without a photo gets its first photo as the main one; everything else goes into its gallery (up to 12).</>}
+      />
       {list.failed || mediaRes.error ? (
-        <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">
-          {mediaRes.error ? "Galleries need their database update first (supabase/migrations/20261218000029_buyer_portal.sql)." : "Could not load styles. Please refresh the page."}
-        </p>
+        <Banner status="error" collapsible={false} title={mediaRes.error ? "Galleries need their database update first (supabase/migrations/20261218000029_buyer_portal.sql)." : "Could not load styles. Please refresh the page."} />
       ) : <BulkUpload styles={styles} />}
-    </div>
+    </VStack>
   );
 }

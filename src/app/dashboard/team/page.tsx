@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { Card } from "@astryxdesign/core/Card";
+import { List } from "@astryxdesign/core/List";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { TeamRow } from "./team-row";
@@ -15,29 +20,22 @@ export default async function TeamPage() {
     supabase.from("user_roles").select("user_id,role"),
   ]);
   const roleOf = new Map((roles ?? []).map((r) => [r.user_id as string, r.role as Role]));
+  const people = profiles ?? [];
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Team</h1>
-        <p className="mt-1 max-w-prose text-ink-soft">
-          Add people in Supabase (Authentication, then Users), then give them a name and a role here. You cannot change your own role.
-        </p>
-      </div>
-      <ul className="divide-y divide-gold-soft rounded-md border border-gold-soft bg-white">
-        {(profiles ?? []).map((p) => (
-          <TeamRow
-            key={p.id}
-            userId={p.id}
-            email={p.email}
-            name={p.full_name}
-            role={roleOf.get(p.id) ?? null}
-            active={p.is_active}
-            isSelf={p.id === session.userId}
-          />
-        ))}
-        {(profiles ?? []).length === 0 && <li className="p-4 text-ink-soft">No accounts yet.</li>}
-      </ul>
-    </div>
+    <VStack gap={5} className="max-w-4xl">
+      <PageHeader title="Team" description="Add people in Supabase (Authentication, then Users), then give them a name and a role here. You cannot change your own role." />
+      <Card padding={0}>
+        {people.length === 0 ? (
+          <VStack padding={6}><Text color="secondary">No accounts yet.</Text></VStack>
+        ) : (
+          <List hasDividers edge="padded" aria-label="Team">
+            {people.map((p) => (
+              <TeamRow key={p.id} userId={p.id} email={p.email} name={p.full_name} role={roleOf.get(p.id) ?? null} active={p.is_active} isSelf={p.id === session.userId} />
+            ))}
+          </List>
+        )}
+      </Card>
+    </VStack>
   );
 }

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import clsx from "clsx";
+import { Banner } from "@astryxdesign/core/Banner";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { COMPANIES, SHOWS, cleanSearch, type CompanyFilter, type PrivateRow, type Show } from "@/lib/private-pieces";
+import { PrivateFilters } from "./private-filters";
 import { PrivateList } from "./private-list";
 
 export const metadata: Metadata = { title: "Private pieces" };
@@ -60,53 +63,22 @@ export default async function PrivatePiecesPage({ searchParams }: { searchParams
   ];
   const more = (ordersRes.data ?? []).length > LIMIT || (tradesRes.data ?? []).length > LIMIT;
   const privateCount = (countRes[0].count ?? 0) + (countRes[1].count ?? 0);
-  const href = (patch: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(q ? { q } : {}), ...(company ? { company } : {}), ...(show !== "unsold" ? { show } : {}), ...patch });
-    for (const [k, v] of [...p.entries()]) if (!v || (k === "show" && v === "unsold")) p.delete(k);
-    const s = p.toString();
-    return s ? `/dashboard/private?${s}` : "/dashboard/private";
-  };
-  const chip = (on: boolean) => clsx("inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium", on ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white hover:bg-parchment");
-
   return (
-    <div className="max-w-5xl space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Private pieces</h1>
-        <p className="mt-1 max-w-prose text-ink-soft">
-          Pieces you make private never appear in the buyer catalogue or on share links: they are not counted, and a design whose pieces are all private is not shown at all, not even as out of stock.
-          You and your team still see them everywhere else. Only owners can change this. {privateCount > 0 && <strong className="font-medium text-forest">{privateCount} {privateCount === 1 ? "piece is" : "pieces are"} private now.</strong>}
-        </p>
-      </div>
+    <VStack gap={5} className="max-w-5xl">
+      <PageHeader
+        title="Private pieces"
+        description={<>Pieces you make private never appear in the buyer catalogue or on share links: they are not counted, and a design whose pieces are all private is not shown at all, not even as out of stock. You and your team still see them everywhere else. Only owners can change this.{privateCount > 0 && <Text weight="medium"> {privateCount} {privateCount === 1 ? "piece is" : "pieces are"} private now.</Text>}</>}
+      />
 
       {missing ? (
-        <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">This page needs its database update first (supabase/migrations/20261219000032_private_pieces.sql).</p>
+        <Banner status="error" collapsible={false} title="This page needs its database update first (supabase/migrations/20261219000032_private_pieces.sql)." />
       ) : (
         <>
-          <form className="flex flex-wrap items-end gap-3 rounded-md border border-gold-soft bg-white p-4" action="/dashboard/private">
-            <div className="min-w-56 flex-1">
-              <label htmlFor="q" className="block text-sm font-medium">Search</label>
-              <input id="q" name="q" defaultValue={q} placeholder="Style no., item or Sr. No." autoComplete="off" className="mt-1 block min-h-11 w-full rounded-md border border-gold-soft bg-white px-3" />
-            </div>
-            {company && <input type="hidden" name="company" value={company} />}
-            {show !== "unsold" && <input type="hidden" name="show" value={show} />}
-            <button type="submit" className="min-h-11 rounded-md bg-forest px-5 font-medium text-ivory hover:bg-forest-deep">Search</button>
-            {q && <Link href={href({ q: "" })} className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-forest underline-offset-4 hover:underline">Clear</Link>}
-          </form>
-
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <nav aria-label="Company" className="flex flex-wrap gap-2">
-              <Link href={href({ company: "" })} aria-current={!company ? "page" : undefined} className={chip(!company)}>All</Link>
-              {COMPANIES.map((c) => <Link key={c.value} href={href({ company: c.value })} aria-current={company === c.value ? "page" : undefined} className={chip(company === c.value)}>{c.label}</Link>)}
-            </nav>
-            <nav aria-label="Which pieces" className="flex flex-wrap gap-2">
-              {SHOWS.map((s) => <Link key={s.value} href={href({ show: s.value })} aria-current={show === s.value ? "page" : undefined} className={chip(show === s.value)}>{s.label}</Link>)}
-            </nav>
-          </div>
-
+          <PrivateFilters q={q} company={company} show={show} />
           <PrivateList rows={rows} />
-          {more && <p className="text-sm text-ink-soft">Showing the first {LIMIT} of each kind. Search or pick a company to find others.</p>}
+          {more && <Text type="supporting" color="secondary">Showing the first {LIMIT} of each kind. Search or pick a company to find others.</Text>}
         </>
       )}
-    </div>
+    </VStack>
   );
 }

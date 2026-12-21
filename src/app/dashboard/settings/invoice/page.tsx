@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { getInvoiceSettings } from "@/lib/invoice-settings";
 import { InvoiceSettingsForm } from "./invoice-form";
@@ -10,13 +12,10 @@ export default async function InvoiceSettingsPage() {
   await requirePermission("settings.edit");
   const s = await getInvoiceSettings();
   return (
-    <div className="max-w-xl space-y-6">
-      <div>
-        <Link href="/dashboard/settings" className="text-sm text-gold-deep underline underline-offset-4">← Rates</Link>
-        <h1 className="mt-1 font-display text-3xl text-forest">Invoice settings</h1>
-        <p className="mt-1 max-w-prose text-ink-soft">These appear on every invoice. You can still change the date, due date, tax and notes on a single invoice before printing it.</p>
-      </div>
+    <VStack gap={5} className="max-w-xl">
+      <BackLink href="/dashboard/settings" label="Rates" />
+      <PageHeader title="Invoice settings" description="These appear on every invoice. You can still change the date, due date, tax and notes on a single invoice before printing it." />
       <InvoiceSettingsForm initial={{ seller_name: s.sellerName, address: s.address, email: s.email, tax_rate: String(s.taxRate), terms_days: String(s.termsDays), notes: s.notes, terms: s.terms }} />
-    </div>
+    </VStack>
   );
 }

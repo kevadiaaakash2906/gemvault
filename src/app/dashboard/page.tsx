@@ -18,6 +18,7 @@ import { fmtDate, num, usd } from "@/lib/ledger";
 import { ageTone, daysWaiting, mergeBuyers, mergeMonths, type CompanyPiece } from "@/lib/reports";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { MoneyStatement, StatementLine } from "@/components/statement";
+import { MoreLink } from "@/components/more-link";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -28,15 +29,6 @@ const change = (cur: number, prev: number | undefined) => (prev === undefined ||
 function vsBefore(value: number | null, before: string | undefined) {
   if (value === null || !before) return null;
   return `${value >= 0 ? "up" : "down"} ${Math.abs(value).toFixed(0)}% on ${before}`;
-}
-
-/** A "See all" style link at the foot of a section. */
-function MoreLink({ href, children }: { href: string; children: string }) {
-  return (
-    <TextLink href={href} type="label">
-      <HStack gap={1} vAlign="center" as="span">{children}<ArrowRight className="size-4" aria-hidden /></HStack>
-    </TextLink>
-  );
 }
 
 

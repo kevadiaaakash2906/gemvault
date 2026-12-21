@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
@@ -22,32 +28,52 @@ export default async function OutWithCustomersPage() {
     groups.set(key, g);
   }
 
+  const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Out with customers</h1>
-        <p className="text-ink-soft">Orders and trading items a customer has but has not bought. They are not sales, so they are not in revenue, profit or Who owes me, and they still count as stock. Each is billed only when it is sold.</p>
-      </div>
-      {error && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load this list. If you have not yet run the database update 20261205000016_holds_memo_trades.sql, run it first.</p>}
-      {!error && rows.length === 0 && <p className="rounded-md border border-gold-soft bg-white p-5 text-ink-soft">Nothing is out. To mark a piece, open an unsold order or trading item and use “Out with a customer”.</p>}
-      {[...groups.values()].map(({ name, list }) => {
+    <VStack gap={5} className="max-w-5xl">
+      <PageHeader
+        title="Out with customers"
+        description="Orders and trading items a customer has but has not bought. They are not sales, so they are not in revenue, profit or Who owes me, and they still count as stock. Each is billed only when it is sold."
+      />
+      {error && <Banner status="error" collapsible={false} title="Could not load this list. If you have not yet run the database update 20261205000016_holds_memo_trades.sql, run it first." />}
+      {!error && rows.length === 0 && (
+        <Card padding={6}><Text color="secondary">Nothing is out. To mark a piece, open an unsold order or trading item and use “Out with a customer”.</Text></Card>
+      )}
+      {[...groups.values()].map(({ name, list }, i) => {
         const cost = list.reduce((n, r) => n + num(r.cost), 0);
+        const id = `out-${i}`;
         return (
-          <section key={name.toLowerCase()} aria-label={name} className="space-y-2 rounded-md border border-gold-soft bg-white p-5">
-            <h2 className="font-display text-xl text-forest">{name} <span className="text-base text-ink-soft">· {list.length} {list.length === 1 ? "piece" : "pieces"}{cost > 0 ? ` · cost ${usd.format(cost)}` : ""}</span></h2>
-            <ul className="divide-y divide-gold-soft text-sm">
-              {list.map((r) => (
-                <li key={`${r.kind}-${r.piece_id}`} className="flex flex-wrap justify-between gap-3 py-2">
-                  <Link href={`/dashboard/${r.kind === "Order" ? "orders" : "trading"}/${r.piece_id}`} className="underline underline-offset-4">
-                    {r.kind} {r.sr_no} · {r.label}{r.memo_no ? ` · Memo ${r.memo_no}` : ""}
-                  </Link>
-                  <span className="text-ink-soft">Since {fmtDate(r.held_since)} ({daysWaiting(r.held_since) ?? 0} days){r.note ? ` · ${r.note}` : ""}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Card key={name.toLowerCase()} padding={5}>
+            <VStack gap={3} as="section" aria-labelledby={id}>
+              <HStack gap={3} justify="between" vAlign="end" wrap="wrap">
+                <Heading level={2} id={id}>{name}</Heading>
+                <Text type="supporting" color="secondary" hasTabularNumbers>{pieces(list.length)}{cost > 0 ? ` · cost ${usd.format(cost)}` : ""}</Text>
+              </HStack>
+              <Divider />
+              <List hasDividers edge="outset" density="compact" aria-label={`Pieces with ${name}`}>
+                {list.map((r) => {
+                  const days = daysWaiting(r.held_since) ?? 0;
+                  return (
+                    <ListItem
+                      key={`${r.kind}-${r.piece_id}`}
+                      href={`/dashboard/${r.kind === "Order" ? "orders" : "trading"}/${r.piece_id}`}
+                      label={`${r.kind} ${r.sr_no} · ${r.label}`}
+                      description={[r.memo_no ? `Memo ${r.memo_no}` : null, r.note].filter(Boolean).join(" · ") || undefined}
+                      endContent={
+                        <VStack gap={0} hAlign="end">
+                          <Text type="supporting" hasTabularNumbers>{days} {days === 1 ? "day" : "days"}</Text>
+                          <Text type="supporting" color="secondary">since {fmtDate(r.held_since)}</Text>
+                        </VStack>
+                      }
+                    />
+                  );
+                })}
+              </List>
+            </VStack>
+          </Card>
         );
       })}
-    </div>
+    </VStack>
   );
 }

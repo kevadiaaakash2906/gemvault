@@ -2,15 +2,25 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import clsx from "clsx";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Switch } from "@astryxdesign/core/Switch";
+import { Table, pixel, proportional, type TableColumn } from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
 import { EyeOff } from "lucide-react";
 import { setCatalogueHidden } from "@/app/actions/private-pieces";
-import { Button, Notice } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import type { PrivateRow } from "@/lib/private-pieces";
 
 const STATUS = { in_stock: "In stock", held: "Out with customer", sold: "Sold" } as const;
 const key = (r: PrivateRow) => `${r.kind}:${r.id}`;
+/** The piece as a screen reader hears it: two pieces can share a style number, so company and Sr. No. are added. */
+const named = (r: PrivateRow) => `${r.title}, ${r.company}${r.srNo != null ? ` ${r.srNo}` : ""}`;
+type Row = PrivateRow & { key: string } & Record<string, unknown>;
 
 /** The pieces with a Private switch each, plus "select several" to change many at once. */
 export function PrivateList({ rows }: { rows: PrivateRow[] }) {
@@ -37,56 +47,62 @@ export function PrivateList({ rows }: { rows: PrivateRow[] }) {
   });
   const toggle = (r: PrivateRow) => setPicked((s) => { const n = new Set(s); if (n.has(key(r))) n.delete(key(r)); else n.add(key(r)); return n; });
 
-  if (rows.length === 0) return <p className="rounded-md border border-gold-soft bg-white p-8 text-center text-ink-soft">No pieces match.</p>;
+  if (rows.length === 0) return <Card padding={6}><Text color="secondary" justify="center" display="block">No pieces match.</Text></Card>;
+
+  const pick = (r: PrivateRow) => <CheckboxInput label={`Select ${named(r)}`} isLabelHidden value={picked.has(key(r))} onChange={() => toggle(r)} />;
+  const shown = (r: PrivateRow) => (
+    <Switch label={`${named(r)}: shown in catalogue`} isLabelHidden value={!r.hidden} isDisabled={pending} onChange={() => save([r], !r.hidden)} />
+  );
+  const columns: TableColumn<Row>[] = [
+    { key: "select", header: <Text className="sr-only">Select</Text>, width: pixel(48), renderCell: (r) => pick(r) },
+    { key: "company", header: "Company" },
+    { key: "srNo", header: "Sr. No.", renderCell: (r) => <Text hasTabularNumbers>{r.srNo ?? "—"}</Text> },
+    { key: "title", header: "Style no. / item", width: proportional(2), renderCell: (r) => <Text><Text type="label">{r.title}</Text>{r.type && <Text color="secondary"> · {r.type}</Text>}</Text> },
+    { key: "status", header: "Status", renderCell: (r) => <Text color="secondary">{STATUS[r.status]}</Text> },
+    {
+      key: "hidden", header: "In catalogue?", align: "end",
+      renderCell: (r) => (
+        <HStack gap={2} vAlign="center" justify="end" as="span">
+          {r.hidden && <EyeOff className="size-4 text-ax-text-secondary" aria-hidden />}
+          <Text type="supporting" color="secondary">{r.hidden ? "Private" : "Shown"}</Text>
+          {shown(r)}
+        </HStack>
+      ),
+    },
+  ];
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input type="checkbox" className="size-5 accent-forest" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map(key)))} />
-          Select all shown ({rows.length})
-        </label>
+    <VStack gap={3}>
+      <HStack gap={3} vAlign="center" wrap="wrap">
+        <CheckboxInput label={`Select all shown (${rows.length})`} value={allPicked ? true : chosen.length > 0 ? "indeterminate" : false} onChange={() => setPicked(allPicked ? new Set() : new Set(rows.map(key)))} />
         {chosen.length > 0 && (
           <>
-            <Button type="button" loading={pending} onClick={() => save(chosen, true)}>Make {chosen.length} private</Button>
-            <Button type="button" variant="ghost" loading={pending} onClick={() => save(chosen, false)}>Show {chosen.length} in catalogue</Button>
+            <Button label={`Make ${chosen.length} private`} variant="primary" isLoading={pending} onClick={() => save(chosen, true)} />
+            <Button label={`Show ${chosen.length} in catalogue`} variant="secondary" isLoading={pending} onClick={() => save(chosen, false)} />
           </>
         )}
-      </div>
+      </HStack>
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="overflow-x-auto rounded-md border border-gold-soft bg-white">
-        <table className="w-full min-w-[40rem] text-sm">
-          <thead className="bg-parchment text-left text-ink-soft">
-            <tr>
-              <th scope="col" className="w-12 p-3"><span className="sr-only">Select</span></th>
-              <th scope="col" className="p-3 font-medium">Company</th>
-              <th scope="col" className="p-3 font-medium">Sr. No.</th>
-              <th scope="col" className="p-3 font-medium">Style no. / item</th>
-              <th scope="col" className="p-3 font-medium">Status</th>
-              <th scope="col" className="p-3 text-right font-medium">In catalogue?</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gold-soft">
+      <Card padding={0}>
+        <VStack className="hidden md:flex">
+          <Table<Row> data={rows.map((r) => ({ ...r, key: key(r) })) as Row[]} columns={columns} idKey="key" density="compact" hasHover aria-label="Pieces" />
+        </VStack>
+        <VStack className="md:hidden">
+          <List hasDividers edge="padded" aria-label="Pieces">
             {rows.map((r) => (
-              <tr key={key(r)} className={clsx(r.hidden && "bg-stone-50")}>
-                <td className="p-3"><input type="checkbox" className="size-5 accent-forest" aria-label={`Select ${r.title}`} checked={picked.has(key(r))} onChange={() => toggle(r)} /></td>
-                <td className="p-3">{r.company}</td>
-                <td className="p-3 tabular-nums">{r.srNo ?? "—"}</td>
-                <td className="p-3"><span className="font-medium">{r.title}</span>{r.type && <span className="text-ink-soft"> · {r.type}</span>}</td>
-                <td className="p-3 text-ink-soft">{STATUS[r.status]}</td>
-                <td className="p-3 text-right">
-                  <button type="button" role="switch" aria-checked={!r.hidden} aria-label={`${r.title}: ${r.hidden ? "private" : "shown in catalogue"}`} disabled={pending} onClick={() => save([r], !r.hidden)}
-                    className={clsx("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition disabled:opacity-60",
-                      r.hidden ? "bg-stone-200 text-stone-800 hover:bg-stone-300" : "bg-forest/10 text-forest hover:bg-forest/20")}>
-                    {r.hidden ? <><EyeOff className="size-3.5" aria-hidden /> Private</> : "Shown"}
-                  </button>
-                </td>
-              </tr>
+              <ListItem
+                key={key(r)}
+                align="start"
+                startContent={pick(r)}
+                label={r.title}
+                description={`${r.company}${r.srNo != null ? ` #${r.srNo}` : ""}${r.type ? ` · ${r.type}` : ""} · ${STATUS[r.status]}${r.hidden ? " · Private" : ""}`}
+                endContent={shown(r)}
+              />
             ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </List>
+        </VStack>
+      </Card>
+    </VStack>
   );
 }

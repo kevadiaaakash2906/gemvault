@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { notFound } from "next/navigation";
 import { Plus, Upload } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
@@ -24,10 +28,11 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
 
   if (sp.new && canEdit) {
     return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl text-forest">Add style</h1>
+      <VStack gap={5}>
+        <BackLink href="/dashboard/styles" label="All styles" />
+        <PageHeader title="Add style" />
         <StyleEditor initial={{ style_no: "", jewelry_type: "", diamond_shape: "" }} isNew photoUrl={null} orderCount={0} canDelete={false} />
-      </div>
+      </VStack>
     );
   }
 
@@ -58,12 +63,13 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
       }
     }
     return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl text-forest">Style {st.style_no}</h1>
+      <VStack gap={5}>
+        <BackLink href="/dashboard/styles" label="All styles" />
+        <PageHeader title={`Style ${st.style_no}`} />
         <StyleEditor initial={{ id: st.id, style_no: st.style_no, jewelry_type: s(st.jewelry_type), diamond_shape: s(st.diamond_shape) }}
           isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} media={media} />
         {canEdit && <StylePricePanel styleId={st.id} initial={pr?.list_price != null ? String(pr.list_price) : ""} />}
-      </div>
+      </VStack>
     );
   }
 
@@ -77,22 +83,18 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl text-forest">Styles</h1>
-          <p className="text-ink-soft">Each has one photo, used by every order with that style number.</p>
-        </div>
-        {canEdit && (
-          <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/styles/bulk" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment"><Upload className="size-4" aria-hidden /> Bulk upload</Link>
-            <Link href="/dashboard/styles/prices" className="inline-flex min-h-11 items-center rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment">Set prices</Link>
-            <Link href="/dashboard/styles?new=1" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add style</Link>
-          </div>
-        )}
-      </div>
-      {list.failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load styles. Please refresh the page.</p>}
+    <VStack gap={5}>
+      <PageHeader
+        title="Styles"
+        description="Each has one photo, used by every order with that style number."
+        actions={canEdit && <>
+          <Button href="/dashboard/styles/bulk" label="Bulk upload" variant="secondary" icon={<Upload className="size-4" aria-hidden />} />
+          <Button href="/dashboard/styles/prices" label="Set prices" variant="secondary" />
+          <Button href="/dashboard/styles?new=1" label="Add style" variant="primary" icon={<Plus className="size-4" aria-hidden />} />
+        </>}
+      />
+      {list.failed && <Banner status="error" collapsible={false} title="Could not load styles. Please refresh the page." />}
       <StylesBrowser rows={rows} urls={urls} initial={{ q: (sp.q ?? "").slice(0, 80), page: parsePage(sp.page) }} />
-    </div>
+    </VStack>
   );
 }
