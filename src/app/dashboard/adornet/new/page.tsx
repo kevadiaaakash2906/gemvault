@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { emptyAdornet } from "@/lib/adornet";
@@ -13,9 +16,10 @@ export default async function NewAdornetPage() {
     supabase.from("buyers").select("name").order("name").limit(500),
   ]);
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Add ADORNET piece</h1>
+    <VStack gap={5}>
+      <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
+      <PageHeader title="Add ADORNET piece" />
       <AdornetForm initial={emptyAdornet()} buyers={(buyers ?? []).map((b) => b.name)} />
-    </div>
+    </VStack>
   );
 }

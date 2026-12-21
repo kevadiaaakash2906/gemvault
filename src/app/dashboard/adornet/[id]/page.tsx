@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { Facts } from "@/components/facts";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -41,17 +45,13 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
       ...(purchase ? [["Purchase price", usd.format(Number(purchase))] as [string, string]] : []),
     ];
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-3xl text-forest">ADORNET {o.sr_no}</h1>
-          {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
-        </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-md border border-gold-soft bg-white p-4 text-sm sm:grid-cols-4">
-          {facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v || "—"}</dd></div>)}
-        </dl>
+      <VStack gap={5}>
+        <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
+        <PageHeader title={`ADORNET ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
+        <Facts facts={facts} label="Piece details" />
         <OrderSaleForm id={id} alreadySold={o.sale_price !== null} initialMemo={initialMemo && initialMemo.found ? initialMemo : null} buyers={names}
           initial={{ sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold) }} />
-      </div>
+      </VStack>
     );
   }
 
@@ -63,11 +63,9 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
     purchase_price: purchase, sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold),
   };
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">ADORNET {o.sr_no}</h1>
-        {o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />}
-      </div>
+    <VStack gap={5}>
+      <BackLink href="/dashboard/adornet" label="All ADORNET pieces" />
+      <PageHeader title={`ADORNET ${o.sr_no}`} actions={o.memo_id && <InvoiceLink memoId={String(o.memo_id)} />} />
       <AdornetForm initial={initial} buyers={names} />
       {o.sale_price === null && can(session.role, "orders.hold") && (
         <OrderHoldPanel orderId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={names} />
@@ -79,6 +77,6 @@ export default async function EditAdornetPage({ params }: { params: Promise<{ id
       {can(session.role, "records.delete") && o.sale_price === null && (
         <DeleteButton kind="order" id={id} redirectTo="/dashboard/adornet" label="Delete this piece" />
       )}
-    </div>
+    </VStack>
   );
 }

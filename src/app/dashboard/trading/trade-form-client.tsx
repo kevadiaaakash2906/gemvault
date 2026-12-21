@@ -7,6 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { saveTrade } from "@/app/actions/ledger";
 import { lookupMemo } from "@/app/actions/ledger";
 import { tradeSchema, type TradeValues } from "@/lib/validation";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { FormSection } from "@/components/form-section";
 import { Button, Field, Notice } from "@/components/ui";
 import { SimilarBuyerHint } from "@/components/similar-buyer-hint";
 
@@ -49,37 +53,34 @@ export function TradeForm({ initial, isOwner, buyers }: { initial: TradeValues; 
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-3xl space-y-8">
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <input type="hidden" {...register("id")} />
-      <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-        <legend className="px-2 font-display text-xl text-forest">Item</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <FormSection title="Item">
+        <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
           <Field id="item" label="Item" error={errors.item?.message} {...register("item")} />
           <Field id="trade_date" label="Date" type="date" error={errors.trade_date?.message} {...register("trade_date")} />
-        </div>
+        </Grid>
         <Field id="notes" label="Notes" error={errors.notes?.message} {...register("notes")} />
-      </fieldset>
+      </FormSection>
       {isOwner && (
-        <fieldset className="space-y-4 rounded-md border border-gold-soft bg-parchment p-5">
-          <legend className="px-2 font-display text-xl text-forest">Purchase</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <FormSection title="Purchase">
+          <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
             <Field id="vendor" label="Vendor" error={errors.cost?.vendor?.message} {...register("cost.vendor")} />
             <Field id="purchase_price" label="Purchase Price (US$)" inputMode="decimal" error={errors.cost?.purchase_price?.message} {...register("cost.purchase_price")} />
-          </div>
-        </fieldset>
+          </Grid>
+        </FormSection>
       )}
-      <fieldset className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-        <legend className="px-2 font-display text-xl text-forest">Sale</legend>
-        <p className="text-sm text-ink-soft">Leave all four empty while it is not sold. Enter the memo first: if it already exists, its buyer and date are filled in. Use the same memo number as the other pieces going to the same buyer.</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <FormSection title="Sale">
+        <Text type="supporting" color="secondary">Leave all four empty while it is not sold. Enter the memo first: if it already exists, its buyer and date are filled in. Use the same memo number as the other pieces going to the same buyer.</Text>
+        <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />
           <Field id="sold_to" label="Sold To" list="buyers" error={errors.sold_to?.message} readOnly={!!memoBuyer}
             hint={memoBuyer ? `Memo belongs to ${memoBuyer}. For a different buyer, use a different memo number.` : undefined} {...register("sold_to")} />
           <Field id="sale_price" label="Sale Price (US$)" inputMode="decimal" error={errors.sale_price?.message} {...register("sale_price")} />
           <Field id="date_sold" label="Date Sold" type="date" error={errors.date_sold?.message} {...register("date_sold")} />
-        </div>
+        </Grid>
         {!memoBuyer && <SimilarBuyerHint value={soldTo ?? ""} buyers={buyers} onPick={(name) => setValue("sold_to", name, { shouldDirty: true })} />}
         <datalist id="buyers">{buyers.map((b) => <option key={b} value={b} />)}</datalist>
-      </fieldset>
-      <div className="flex gap-3"><Button type="submit" loading={pending}>Save item</Button><Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button></div>
+      </FormSection>
+      <HStack gap={3}><Button type="submit" loading={pending}>Save item</Button><Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button></HStack>
     </form>
   );
 }

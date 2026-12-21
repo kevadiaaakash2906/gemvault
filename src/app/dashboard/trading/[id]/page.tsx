@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -35,11 +38,9 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
     cost: owner ? { vendor: s(costRes.data?.vendor), purchase_price: s(costRes.data?.purchase_price) } : undefined,
   };
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl text-forest">Trading item {t.sr_no}</h1>
-        {t.memo_id && <InvoiceLink memoId={String(t.memo_id)} />}
-      </div>
+    <VStack gap={5}>
+      <BackLink href="/dashboard/trading" label="All trading items" />
+      <PageHeader title={`Trading item ${t.sr_no}`} actions={t.memo_id && <InvoiceLink memoId={String(t.memo_id)} />} />
       <TradeForm initial={initial} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />
       {t.sale_price === null && can(session.role, "orders.hold") && (
         <TradeHoldPanel tradeId={id} hold={(holdRes?.data as Hold | null) ?? null} buyers={(buyers ?? []).map((b) => b.name)} />
@@ -49,6 +50,6 @@ export default async function EditTradePage({ params }: { params: Promise<{ id: 
           memoPaid={Number(t.memo_paid)} memoBill={Number(t.memo_paid) + Number(t.memo_balance)} />
       )}
       {can(session.role, "records.delete") && t.sale_price === null && <DeleteButton kind="trade" id={id} redirectTo="/dashboard/trading" label="Delete this item" />}
-    </div>
+    </VStack>
   );
 }

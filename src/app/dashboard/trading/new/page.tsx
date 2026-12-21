@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { VStack } from "@astryxdesign/core/Stack";
+import { BackLink } from "@/components/back-link";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -12,9 +15,10 @@ export default async function NewTradePage() {
   const supabase = await createClient();
   const { data: buyers } = await supabase.from("buyers").select("name").order("name").limit(500);
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest">Add trading item</h1>
+    <VStack gap={5}>
+      <BackLink href="/dashboard/trading" label="All trading items" />
+      <PageHeader title="Add trading item" />
       <TradeForm initial={emptyTrade(owner)} isOwner={owner} buyers={(buyers ?? []).map((b) => b.name)} />
-    </div>
+    </VStack>
   );
 }

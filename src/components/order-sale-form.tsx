@@ -3,6 +3,13 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { lookupMemo, saveOrderSale } from "@/app/actions/ledger";
+import { Card } from "@astryxdesign/core/Card";
+import { Grid } from "@astryxdesign/core/Grid";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Facts } from "@/components/facts";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { SimilarBuyerHint } from "@/components/similar-buyer-hint";
@@ -57,54 +64,52 @@ export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }:
 
   const price = /^\d{1,12}(\.\d{1,2})?$/.test(v.sale_price.trim()) ? Number(v.sale_price) : null;
   const after = memo && price !== null ? memoAfterSale(memo.bill, memo.paid, memo.thisPrice, price) : null;
-  const tone = memo?.status === "Paid" ? "text-emerald-700" : memo?.status === "Unpaid" ? "text-danger" : "text-amber-700";
+  const dot = memo?.status === "Paid" ? "success" : memo?.status === "Unpaid" ? "error" : "warning";
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-md border border-gold-soft bg-white p-4 sm:p-5">
-      <div>
-        <h2 className="font-display text-xl text-forest">{alreadySold ? "Sale" : "Record the sale"}</h2>
-        <p className="text-sm text-ink-soft">Enter the memo number first. If the memo already exists, its buyer is filled in for you. The other details of this order are entered by staff.</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <Card padding={6}>
+    <form onSubmit={submit} className="space-y-4">
+      <VStack gap={1}>
+        <Heading level={2}>{alreadySold ? "Sale" : "Record the sale"}</Heading>
+        <Text type="supporting" color="secondary">Enter the memo number first. If the memo already exists, its buyer is filled in for you. The other details of this order are entered by staff.</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
         <Field id="memo_no" label="Memo no." value={v.memo_no} onChange={onMemoChange} maxLength={20} autoComplete="off" required
           hint={checking ? "Looking up this memo…" : memo ? "Existing memo found." : v.memo_no.trim() ? "New memo: enter who it is for." : undefined} />
         <Field id="sold_to" label="Sold to" value={v.sold_to} onChange={set("sold_to")} list="buyers-list" maxLength={120} required
           readOnly={!!memo} hint={memo ? `Memo ${memo.memo_no} belongs to ${memo.buyer}. For a different buyer, use a different memo number.` : undefined} />
-      </div>
+      </Grid>
       {!memo && <SimilarBuyerHint value={v.sold_to} buyers={buyers} onPick={(name) => { setV((cur) => ({ ...cur, sold_to: name })); }} />}
       <datalist id="buyers-list">{buyers.map((b) => <option key={b} value={b} />)}</datalist>
 
       {memo && (
-        <section aria-label={`Memo ${memo.memo_no} overview`} className="rounded-md border border-gold-soft bg-parchment/50 p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-medium">Memo {memo.memo_no} · {memo.buyer}</h3>
-            <span className={`text-sm font-semibold ${tone}`}>{memo.status}</span>
-          </div>
-          <ul className="mt-2 divide-y divide-gold-soft text-sm">
-            {memo.pieces.map((p, i) => (
-              <li key={i} className="flex justify-between gap-3 py-1.5">
-                <span className="min-w-0 truncate">{p.kind} · {p.label}{p.isThis && <span className="ml-2 rounded bg-gold-soft px-1.5 text-xs">this piece</span>}</span>
-                <span className="shrink-0">{usd.format(p.price)}</span>
-              </li>
-            ))}
-            {memo.pieces.length === 0 && <li className="py-1.5 text-ink-soft">No pieces on this memo yet.</li>}
-          </ul>
-          <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-            <div><dt className="text-ink-soft">Billed</dt><dd className="font-medium">{usd.format(memo.bill)}</dd></div>
-            <div><dt className="text-ink-soft">Paid</dt><dd className="font-medium">{usd.format(memo.paid)}</dd></div>
-            <div><dt className="text-ink-soft">Balance due</dt><dd className="font-medium">{usd.format(memo.balance)}</dd></div>
-          </dl>
-          {after && <p className="mt-3 border-t border-gold-soft pt-2 text-sm">After saving this sale: billed <strong>{usd.format(after.bill)}</strong>, balance due <strong>{usd.format(after.balance)}</strong>.</p>}
-        </section>
+        <Card variant="muted" padding={4}>
+          <VStack gap={3} as="section" aria-label={`Memo ${memo.memo_no} overview`}>
+            <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
+              <Heading level={3}>Memo {memo.memo_no} · {memo.buyer}</Heading>
+              <HStack gap={1.5} vAlign="center" as="span"><StatusDot variant={dot} label={memo.status} /><Text type="supporting" weight="medium">{memo.status}</Text></HStack>
+            </HStack>
+            {memo.pieces.length === 0 ? <Text type="supporting" color="secondary">No pieces on this memo yet.</Text> : (
+              <List hasDividers edge="flush" density="compact" aria-label="Pieces on this memo">
+                {memo.pieces.map((p, i) => (
+                  <ListItem key={i} label={`${p.kind} · ${p.label}${p.isThis ? " (this piece)" : ""}`} endContent={<Text hasTabularNumbers>{usd.format(p.price)}</Text>} />
+                ))}
+              </List>
+            )}
+            <Facts label="Memo totals" facts={[["Billed", usd.format(memo.bill)], ["Paid", usd.format(memo.paid)], ["Balance due", usd.format(memo.balance)]]} columns={3} />
+            {after && <Text type="supporting">After saving this sale: billed <Text type="supporting" weight="medium">{usd.format(after.bill)}</Text>, balance due <Text type="supporting" weight="medium">{usd.format(after.balance)}</Text>.</Text>}
+          </VStack>
+        </Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
         <Field id="sale_price" label="Sale price ($)" value={v.sale_price} onChange={set("sale_price")} inputMode="decimal" required />
         <Field id="date_sold" label="Date sold (leave empty for today)" type="date" value={v.date_sold} onChange={set("date_sold")} />
-      </div>
-      {alreadySold && <p className="text-sm text-ink-soft">To take a sale off this piece, ask staff to use Return this piece.</p>}
+      </Grid>
+      {alreadySold && <Text type="supporting" color="secondary" display="block">To take a sale off this piece, ask staff to use Return this piece.</Text>}
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" loading={pending}>Save sale</Button>
     </form>
+    </Card>
   );
 }
