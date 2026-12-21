@@ -13,7 +13,9 @@ export type Kpi = { label: string; value: string; sub: string; tone?: "good" | "
  */
 export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
   const n = cards.length;
-  const cols = n <= 3 ? "lg:grid-cols-3" : n === 4 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
+  // Up to six figures share one row on wide screens; seven or eight sit in two rows of four, with a rule between.
+  const cols = n <= 3 ? "lg:grid-cols-3" : n === 4 || n > 6 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
+  const perRow = n <= 3 ? 3 : n === 4 || n > 6 ? 4 : n;
   return (
     <Card padding={0}>
       <dl aria-label={label} className={clsx("grid grid-cols-2", cols)}>
@@ -24,8 +26,8 @@ export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
               "min-w-0 space-y-1 border-ax-border px-5 py-4",
               i % 2 === 1 && "border-l",                 // phones: a line between the two figures of a row
               i >= 2 && "border-t",                      // phones: a line above every row after the first
-              "lg:border-t-0 lg:border-l",               // wide screens: one row, a line before each figure
-              i === 0 && "lg:border-l-0",
+              i >= perRow ? "lg:border-t" : "lg:border-t-0", // wide screens: a line above a second row
+              i % perRow === 0 ? "lg:border-l-0" : "lg:border-l", // and a line before each figure in a row
               n % 2 === 1 && i === n - 1 && "col-span-2 lg:col-span-1",
             )}
           >

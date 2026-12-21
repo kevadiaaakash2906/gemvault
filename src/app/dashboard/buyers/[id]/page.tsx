@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FileText } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Link as TextLink } from "@astryxdesign/core/Link";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { StatementLine } from "@/components/statement";
+import { ArrowLeft, FileText } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -64,71 +72,133 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
     billed: num(m.total_bill), paid: num(m.total_paid), balance: num(m.balance),
   }));
 
-  return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href="/dashboard/buyers" className="text-sm text-gold-deep underline underline-offset-4 print:hidden">← All buyers</Link>
-          <h1 className="mt-1 font-display text-3xl text-forest">Statement: {buyer.name}</h1>
-          <p className="text-ink-soft">As of {fmtDate(today)} · {memos.length} {memos.length === 1 ? "memo" : "memos"}</p>
-        </div>
-        <div className="flex flex-wrap gap-2 print:hidden">
-          <Link href={`/dashboard/buyers/${id}/invoice`} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment">
-            <FileText className="size-4" aria-hidden /> Combined invoice
-          </Link>
-          <PrintButton />
-        </div>
-      </div>
-
-      <div className="space-y-4 rounded-md border border-gold-soft bg-white p-5">
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <div><dt className="text-sm text-ink-soft">Total billed</dt><dd className="text-xl font-medium">{usd.format(billed)}</dd></div>
-        <div><dt className="text-sm text-ink-soft">Total paid</dt><dd className="text-xl font-medium">{usd.format(paid)}</dd></div>
-        <div><dt className="text-sm text-ink-soft">Balance due</dt><dd className="text-xl font-semibold">{usd.format(due)}</dd></div>
-      </dl>
-      <PaidBar paid={paid} billed={billed} label={`Share of ${buyer.name}'s billed amount that is paid`} />
-      </div>
-      {allIds.length > memos.length && <p className="text-sm text-ink-soft print:hidden">Showing the latest {MAX_MEMOS} memos.</p>}
-
-      <BuyerPaymentPanel buyerId={id} memos={openMemos} />
-
-      {memos.length === 0 && <p className="rounded-md border border-gold-soft bg-white p-5 text-ink-soft">No memos for this buyer yet.</p>}
-      {memos.map((m) => {
+  const isPaid = (m: (typeof memos)[number]) => num(m.balance) <= 0.004 && num(m.total_bill) > 0 && (out.get(String(m.memo_no)) ?? 0) === 0;
+  const openOnes = memos.filter((m) => !isPaid(m));
+  const paidOnes = memos.filter(isPaid);
+  const memoCard = (m: (typeof memos)[number], printOnly?: boolean) => {
         const mid = String(m.id);
         const mo = (orders ?? []).filter((o) => String(o.memo_id) === mid);
         const mt = (trades ?? []).filter((t) => String(t.memo_id) === mid);
         const mp = (pays ?? []).filter((p) => String(p.memo_id) === mid);
+        const st = statusOf(m);
         return (
-          <section key={mid} aria-label={`Memo ${m.memo_no}`} className="space-y-3 break-inside-avoid rounded-md border border-gold-soft bg-white p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-xl text-forest"><Link href={`/dashboard/memos/${mid}`} className="underline underline-offset-4">Memo {m.memo_no}</Link></h2>
-              <p className="text-sm font-semibold">{statusOf(m)}</p>
-            </div>
-            <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
-            <ul className="divide-y divide-gold-soft text-sm">
-              {mo.map((o) => <li key={`o${o.sr_no}`} className="flex justify-between gap-3 py-1.5"><span>Order {o.sr_no} · {o.style_no}{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}{o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}</span><span>{usd.format(num(o.sale_price))}</span></li>)}
-              {mt.map((t) => <li key={`t${t.sr_no}`} className="flex justify-between gap-3 py-1.5"><span>Trading {t.sr_no} · {t.item}{t.date_sold ? ` · ${fmtDate(t.date_sold)}` : ""}</span><span>{usd.format(num(t.sale_price))}</span></li>)}
-            </ul>
-            {mp.length > 0 && (
-              <ul className="divide-y divide-gold-soft border-t border-gold-soft text-sm">
-                {mp.map((p, i) => <li key={i} className="flex justify-between gap-3 py-1.5 text-ink-soft"><span>Payment received {fmtDate(p.paid_on)}</span><span>−{usd.format(num(p.amount))}</span></li>)}
-              </ul>
-            )}
-            <dl className="flex flex-wrap justify-end gap-x-6 gap-y-1 border-t border-gold-soft pt-2 text-sm">
-              <div className="flex gap-2"><dt className="text-ink-soft">Billed</dt><dd className="font-medium">{usd.format(num(m.total_bill))}</dd></div>
-              <div className="flex gap-2"><dt className="text-ink-soft">Paid</dt><dd className="font-medium">{usd.format(num(m.total_paid))}</dd></div>
-              <div className="flex gap-2"><dt className="text-ink-soft">Balance due</dt><dd className="font-semibold">{usd.format(num(m.balance))}</dd></div>
-            </dl>
-          </section>
+          <Card key={mid} padding={5} className={printOnly ? "hidden break-inside-avoid print:block" : "break-inside-avoid"} aria-label={`Memo ${m.memo_no}`}>
+            <VStack gap={3}>
+              <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
+                <Heading level={2}><TextLink href={`/dashboard/memos/${mid}`} type="inherit" color="inherit">Memo {String(m.memo_no)}</TextLink></Heading>
+                <HStack gap={1.5} vAlign="center">
+                  <StatusDot variant={statusVariant(st)} label={st} />
+                  <Text type="label">{st}</Text>
+                </HStack>
+              </HStack>
+              <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
+              <VStack gap={0}>
+                {mo.map((o) => (
+                  <StatementRow key={`o${o.sr_no}`} label={`Order ${o.sr_no} · ${o.style_no}${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}${o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}`} value={usd.format(num(o.sale_price))} />
+                ))}
+                {mt.map((t) => (
+                  <StatementRow key={`t${t.sr_no}`} label={`Trading ${t.sr_no} · ${t.item}${t.date_sold ? ` · ${fmtDate(t.date_sold)}` : ""}`} value={usd.format(num(t.sale_price))} />
+                ))}
+                {mp.map((p, i) => (
+                  <StatementRow key={`p${i}`} label={`Payment received ${fmtDate(p.paid_on)}`} value={`−${usd.format(num(p.amount))}`} muted />
+                ))}
+              </VStack>
+              <Divider variant="strong" />
+              <HStack gap={6} justify="end" wrap="wrap">
+                <Text type="supporting" color="secondary">Billed <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text></Text>
+                <Text type="supporting" color="secondary">Paid <Text type="label" hasTabularNumbers>{usd.format(num(m.total_paid))}</Text></Text>
+                <Text type="supporting" color="secondary">Balance due <Text type="label" weight="semibold" hasTabularNumbers>{usd.format(num(m.balance))}</Text></Text>
+              </HStack>
+            </VStack>
+          </Card>
         );
-      })}
+      };
+
+  const statusVariant = (t: string) => (t.startsWith("Paid") ? "success" : t.startsWith("Partial") ? "warning" : t.startsWith("Unpaid") ? "error" : t.startsWith("Out") ? "accent" : "neutral");
+
+  return (
+    <VStack gap={6} maxWidth={896}>
+      <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
+        <VStack gap={1}>
+          <TextLink href="/dashboard/buyers" type="supporting" className="print:hidden"><HStack gap={1} vAlign="center" as="span"><ArrowLeft className="size-4" aria-hidden />All buyers</HStack></TextLink>
+          <Heading level={1} type="display-2">Statement: {buyer.name}</Heading>
+          <Text color="secondary">As of {fmtDate(today)} · {memos.length} {memos.length === 1 ? "memo" : "memos"}</Text>
+        </VStack>
+        <HStack gap={2} wrap="wrap" className="print:hidden">
+          <Button href={`/dashboard/buyers/${id}/invoice`} label="Combined invoice" icon={<FileText className="size-4" aria-hidden />} />
+          <PrintButton />
+        </HStack>
+      </HStack>
+
+      <Card padding={6}>
+        <VStack gap={4}>
+          <VStack gap={0}>
+            <StatementLine label="Total billed" value={usd.format(billed)} />
+            <Divider />
+            <StatementLine label="Total paid" value={usd.format(paid)} />
+            <Divider variant="strong" />
+            <StatementLine label="Balance due" value={usd.format(due)} isTotal />
+            <VStack gap={0.5} as="span" aria-hidden>
+              <Divider variant="strong" />
+              <Divider variant="strong" />
+            </VStack>
+          </VStack>
+          <PaidBar paid={paid} billed={billed} label={`Share of ${buyer.name}'s billed amount that is paid`} />
+        </VStack>
+      </Card>
+      {allIds.length > memos.length && <Text type="supporting" color="secondary" className="print:hidden">Showing the latest {MAX_MEMOS} memos.</Text>}
+
+      <BuyerPaymentPanel buyerId={id} memos={openMemos} />
+
+      {memos.length === 0 && <Card padding={5}><Text color="secondary">No memos for this buyer yet.</Text></Card>}
+      {/* Memos still owing money are shown in full. Paid memos fold into one register on screen; the printed statement keeps every memo in full. */}
+      {openOnes.map((m) => memoCard(m))}
+      {paidOnes.length > 0 && (
+        <Card padding={5} className="print:hidden">
+          <VStack gap={3}>
+            <VStack gap={1}>
+              <Heading level={2}>Paid memos</Heading>
+              <Text type="supporting" color="secondary">{paidOnes.length} {paidOnes.length === 1 ? "memo" : "memos"} settled in full</Text>
+            </VStack>
+            <List hasDividers edge="flush" density="compact" aria-label="Paid memos">
+              {paidOnes.map((m) => (
+                <ListItem
+                  key={String(m.id)}
+                  href={`/dashboard/memos/${m.id}`}
+                  label={`Memo ${String(m.memo_no)}`}
+                  description={fmtDate(String(m.created_at).slice(0, 10))}
+                  endContent={
+                    <HStack gap={3} vAlign="center" as="span">
+                      <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text>
+                      <StatusDot variant="success" label={statusOf(m)} />
+                    </HStack>
+                  }
+                />
+              ))}
+            </List>
+          </VStack>
+        </Card>
+      )}
+      {paidOnes.map((m) => memoCard(m, true))}
 
       {owner && (
-        <section aria-labelledby="rename" className="space-y-3 rounded-md border border-gold-soft bg-white p-5 print:hidden">
-          <h2 id="rename" className="font-display text-xl text-forest">Rename this buyer</h2>
-          <RenameBuyer id={buyer.id} name={buyer.name} />
-        </section>
+        <Card padding={5} className="print:hidden">
+          <VStack gap={3}>
+            <Heading level={2}>Rename this buyer</Heading>
+            <RenameBuyer id={buyer.id} name={buyer.name} />
+          </VStack>
+        </Card>
       )}
-    </div>
+    </VStack>
+  );
+}
+
+/** One ruled line of a memo on the statement: what it is on the left, the amount on the right. */
+function StatementRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
+  return (
+    <HStack gap={3} justify="between" paddingBlock={1.5} className="border-t border-ax-border first:border-t-0">
+      <Text color={muted ? "secondary" : "primary"}>{label}</Text>
+      <Text hasTabularNumbers color={muted ? "secondary" : "primary"}>{value}</Text>
+    </HStack>
   );
 }

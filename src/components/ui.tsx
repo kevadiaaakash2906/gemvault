@@ -56,7 +56,9 @@ export function Button({
 const control =
   "block w-full rounded-ax-element border border-ax-border-control bg-ax-surface px-3 text-base text-ax-text placeholder:text-ax-text-secondary/70 " +
   "focus-visible:border-ax-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ax-accent " +
-  "aria-[invalid=true]:border-ax-error read-only:bg-ax-muted read-only:text-ax-text-secondary disabled:cursor-not-allowed disabled:opacity-60";
+  "aria-[invalid=true]:border-ax-error disabled:cursor-not-allowed disabled:opacity-60";
+/** Read-only look for text fields only: browsers count every <select> as read-only, so dropdowns never get it. */
+const readOnly = "read-only:bg-ax-muted read-only:text-ax-text-secondary";
 
 function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return <label htmlFor={htmlFor} className="block text-sm font-medium text-ax-text">{children}</label>;
@@ -81,7 +83,7 @@ export function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...props}
-        className={clsx(control, "min-h-11 md:min-h-10")}
+        className={clsx(control, readOnly, "min-h-11 md:min-h-10")}
       />
       {hint && !error && <p id={`${id}-hint`} className="text-sm text-ax-text-secondary">{hint}</p>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
@@ -133,7 +135,7 @@ export function TextAreaField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
-        className={clsx(control, "py-2")}
+        className={clsx(control, readOnly, "py-2")}
       />
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>

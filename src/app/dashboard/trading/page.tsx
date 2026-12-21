@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { DownloadButton } from "@/components/download-button";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -61,40 +65,39 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     const c = Array.isArray(r.trade_costs) ? r.trade_costs[0] : r.trade_costs;
     return sum + num(c?.purchase_price);
   }, 0);
+  const stockNote = `${stockCount} ${stockCount === 1 ? "piece" : "pieces"} not sold yet`;
   const cards: Kpi[] = !k ? [] : owner ? [
-    { label: "Total trades", value: String(num(k.total_trades)), sub: "buy & sell records" },
-    { label: "Total invested", value: usd.format(num(k.invested)), sub: "capital deployed" },
-    { label: "Total sales", value: usd.format(num(k.sales)), sub: "revenue from sold items" },
-    { label: "Net P/L", value: signedUsd(num(k.net_pl)), sub: "closed trades only", tone: num(k.net_pl) < 0 ? "bad" : "good" },
-    { label: "Collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "balance due across all", tone: "warn" },
-    { label: "Stock on hand", value: String(stockCount), sub: "pieces bought, not sold yet" },
-    { label: "Stock value", value: usd.format(stockValue), sub: "unsold pieces at purchase price" },
+    { label: "Total invested", value: usd.format(num(k.invested)), sub: `in ${num(k.total_trades)} ${num(k.total_trades) === 1 ? "item" : "items"}` },
+    { label: "Total sales", value: usd.format(num(k.sales)), sub: "from the items sold" },
+    { label: "Net profit / loss", value: signedUsd(num(k.net_pl)), sub: "on sold items only", tone: num(k.net_pl) < 0 ? "bad" : undefined },
+    { label: "Collected", value: usd.format(num(k.collected)), sub: "from buyers so far" },
+    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "still owed by buyers", tone: num(k.outstanding) > 0 ? "warn" : undefined },
+    { label: "Stock value", value: usd.format(stockValue), sub: `${stockNote}, at purchase price` },
   ] : [
-    { label: "Total trades", value: String(num(k.total_trades)), sub: "buy & sell records" },
-    { label: "Total sales", value: usd.format(num(k.sales)), sub: "revenue from sold items" },
-    { label: "Collected", value: usd.format(num(k.collected)), sub: "payments received" },
-    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "balance due across all", tone: "warn" },
-    { label: "Stock on hand", value: String(stockCount), sub: "pieces bought, not sold yet" },
+    { label: "Total sales", value: usd.format(num(k.sales)), sub: "from the items sold" },
+    { label: "Collected", value: usd.format(num(k.collected)), sub: "from buyers so far" },
+    { label: "Outstanding", value: usd.format(num(k.outstanding)), sub: "still owed by buyers", tone: num(k.outstanding) > 0 ? "warn" : undefined },
+    { label: "Stock on hand", value: String(stockCount), sub: "pieces not sold yet" },
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl text-forest">Trading</h1><p className="text-ink-soft">{rows.length} {rows.length === 1 ? "item" : "items"}</p></div>
-        <div className="flex flex-wrap gap-2">
-          <div className="hidden lg:block"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></div>
-          <a href="/dashboard/export?sheet=trading" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment"><Download className="size-4" aria-hidden /> Download Excel</a>
-          {can(session.role, "trades.edit") && <Link href="/dashboard/trading/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add item</Link>}
-        </div>
-      </div>
+    <VStack gap={5}>
+      <PageHeader
+        title="Trading"
+        description="Pieces bought from other dealers to sell on, with what each cost and sold for."
+        actions={<>
+          <HStack className="hidden lg:flex"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
+          <DownloadButton href="/dashboard/export?sheet=trading" />
+          {can(session.role, "trades.edit") && <Button href="/dashboard/trading/new" label="Add item" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
+        </>}
+      />
 
       {cards.length > 0 && <KpiStrip cards={cards} label="Trading summary" />}
 
-      {(trades.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all trades. Please refresh the page.</p>}
+      {(trades.failed || costs.failed) && <Banner status="error" collapsible={false} title="Could not load all trades. Please refresh the page." />}
 
       <TradingBrowser rows={rows} costs={costMap} holds={holds} owner={owner} canEdit={can(session.role, "trades.edit")}
         initial={{ q: (sp.q ?? "").slice(0, 80), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "", page: parsePage(sp.page) }} />
-    </div>
+    </VStack>
   );
 }

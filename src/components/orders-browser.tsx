@@ -33,10 +33,10 @@ const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 // with the Astryx theme's surfaces and hairlines; everything around it is Astryx components.
 const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
 const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
-const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-white group-hover:bg-ax-muted";
+const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-ax-card group-hover:bg-ax-muted";
 
-/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). */
-const badge = (s: string) => {
+/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). Shared with Trading. */
+export const badge = (s: string) => {
   const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : s === "Unpaid" ? "error" : s === "Out" ? "accent" : "neutral";
   return (
     <HStack gap={1.5} vAlign="center" as="span">
@@ -137,7 +137,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
       <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "piece" : "pieces"}` : `Showing ${filtered.length} of ${rows.length} pieces`}</Text>
 
       {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
-      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-white lg:block">
+      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-ax-card lg:block">
         <table data-table="orders" className="w-full text-xs tabular-nums text-ax-text">
           <caption className="sr-only">Orders</caption>
           <thead>

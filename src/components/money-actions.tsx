@@ -7,6 +7,10 @@ import { acceptMoney, cancelMoney, deleteMoney, rejectMoney, reverseMoney } from
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import type { MoneyStatus } from "@/lib/money";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { MoreMenu } from "@astryxdesign/core/MoreMenu";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
 
 type Mode = "reject" | "cancel" | "reverse" | "delete";
 
@@ -40,34 +44,41 @@ export function MoneyActions({ id, status, isReceiver, isSender, isOwner }: { id
   const confirm = () => (mode === "delete" ? run(deleteMoney, { id, password }) : run(mode === "reject" ? rejectMoney : mode === "reverse" ? reverseMoney : cancelMoney, { id, reason }));
   const labels = { reject: "Reject", cancel: "Cancel transfer", reverse: "Reverse", delete: "Delete from ledger" } as const;
 
+  // Accept and Reject are the receiver's everyday choice and stay as buttons. Cancel, Reverse and Delete are rarer:
+  // they sit in a "More" menu, unless one of them is the only thing this person can do here.
+  const extra = [
+    canCancel && { label: "Cancel transfer", onClick: () => setMode("cancel") },
+    canReverse && { label: "Reverse", onClick: () => setMode("reverse") },
+    canDelete && { label: "Delete from ledger", onClick: () => setMode("delete") },
+  ].filter((x): x is { label: string; onClick: () => void } => !!x);
+
   return (
-    <div className="space-y-2">
+    <VStack gap={2} as="span">
       {!mode && (
-        <div className="flex flex-wrap gap-2">
+        <HStack gap={2} wrap="wrap" vAlign="center" as="span">
           {canAccept && <Button onClick={() => run(acceptMoney, { id })} loading={pending}>Accept</Button>}
           {canAccept && <Button variant="ghost" onClick={() => setMode("reject")}>Reject</Button>}
-          {canCancel && <Button variant="ghost" onClick={() => setMode("cancel")}>Cancel</Button>}
-          {canReverse && <Button variant="ghost" onClick={() => setMode("reverse")}>Reverse</Button>}
-          {canDelete && <Button variant="ghost" onClick={() => setMode("delete")}>Delete</Button>}
-        </div>
+          {!canAccept && extra.length === 1 && <AxButton size="sm" variant="ghost" label={extra[0].label} onClick={extra[0].onClick} />}
+          {(canAccept ? extra.length > 0 : extra.length > 1) && <MoreMenu items={extra} label="More actions for this transfer" size="sm" />}
+        </HStack>
       )}
       {mode && (
-        <div className="space-y-2 rounded-md border border-gold-soft bg-parchment/50 p-3">
+        <VStack gap={2} padding={3} className="rounded-ax-element bg-ax-muted">
           {mode === "delete" ? (
             <>
-              <p className="text-sm">Delete this transfer from the ledger? It disappears from the list and the totals, so mistakes and tests are not logged. A copy is kept in the audit log.</p>
+              <Text type="supporting">Delete this transfer from the ledger? It disappears from the list and the totals, so mistakes and tests are not logged. A copy is kept in the audit log.</Text>
               <Field id={`pw-${id}`} label="Your password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </>
           ) : reasonNeeded
             ? <Field id={`reason-${id}`} label={mode === "reject" ? "Why? (for example: not received)" : "Reason"} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-            : <p className="text-sm">Cancel this transfer? It will not be logged.</p>}
-          <div className="flex flex-wrap gap-2">
+            : <Text type="supporting">Cancel this transfer? It will not be logged.</Text>}
+          <HStack gap={2} wrap="wrap">
             <Button variant="danger" onClick={confirm} loading={pending}>{labels[mode]}</Button>
             <Button variant="ghost" onClick={() => { setMode(null); setReason(""); setPassword(""); setError(undefined); }}>Back</Button>
-          </div>
-        </div>
+          </HStack>
+        </VStack>
       )}
       {error && <Notice tone="error">{error}</Notice>}
-    </div>
+    </VStack>
   );
 }

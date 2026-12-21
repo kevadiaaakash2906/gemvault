@@ -319,7 +319,7 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
           {visible.map((u) => (
             <Card key={u.key} padding={0} role="listitem">
               <HStack gap={2} justify="between" vAlign="center" wrap="wrap" paddingInline={4} paddingBlock={3}>
-                <Heading level={2}><Link href={`/dashboard/buyers/${u.buyerId}`} color="inherit">{u.buyer}</Link></Heading>
+                <Heading level={2}><Link href={`/dashboard/buyers/${u.buyerId}`} type="inherit" color="inherit">{u.buyer}</Link></Heading>
                 <Text type="supporting" color="secondary">
                   {u.items.length} {u.items.length === 1 ? "memo" : "memos"} · owes <Text type="label" hasTabularNumbers>{usd.format(u.items.reduce((n, r) => n + num(r.balance), 0))}</Text>
                 </Text>

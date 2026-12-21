@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import clsx from "clsx";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Card } from "@astryxdesign/core/Card";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { PAGE_SIZE, buildQuery, fmtDate, num, parsePage, pickSort, usd } from "@/lib/ledger";
-import { HISTORY_FILTERS, MONEY_STATUS_LABEL, MONEY_STATUS_STYLE, isMoneyStatus, moneyStatusHelp } from "@/lib/money";
+import { PAGE_SIZE, fmtDate, num, parsePage, pickSort, usd } from "@/lib/ledger";
+import { HISTORY_FILTERS, MONEY_STATUS_LABEL, isMoneyStatus } from "@/lib/money";
+import { ArrowRight } from "lucide-react";
 import { KpiStrip, type Kpi } from "@/components/kpi";
+import { HistoryFilter, HistoryPages } from "./history-controls";
 import { MoneyActions } from "@/components/money-actions";
 import { MoneySendForm } from "@/components/money-send-form";
 
@@ -14,31 +21,49 @@ export const metadata: Metadata = { title: "Money" };
 const FILTER_LABEL = { all: "All", accepted: "Logged", rejected: "Rejected", cancelled: "Cancelled", reversed: "Reversed" } as const;
 type Row = Record<string, unknown>;
 
-function TransferList({ items, userId, isOwner }: { items: Row[]; userId: string; isOwner: boolean }) {
+const DOT = { pending: "warning", accepted: "success", rejected: "error", cancelled: "neutral", reversed: "error" } as const;
+
+/** Transfers as a register: who sent to whom, when, the amount and its state, with the actions the viewer may take. */
+function TransferList({ items, userId, isOwner, label }: { items: Row[]; userId: string; isOwner: boolean; label: string }) {
   return (
-    <ul className="space-y-3">
-      {items.map((r) => {
-        const st = isMoneyStatus(r.status) ? r.status : "pending";
-        const mine = r.to_user === userId ? "receiver" : r.from_user === userId ? "sender" : "other";
-        return (
-          <li key={String(r.id)} className="rounded-md border border-gold-soft bg-white p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-medium">{String(r.from_name)} <span aria-label="to">→</span> {String(r.to_name)}</p>
-                <p className="text-sm text-ink-soft">Transfer #{String(r.seq)} · sent {fmtDate(String(r.sent_on))}{st === "accepted" && r.accepted_at ? ` · logged ${fmtDate(String(r.accepted_at).slice(0, 10))}` : ""}</p>
-              </div>
-              <div className="text-right">
-                <p className="font-display text-2xl text-forest">{usd.format(num(r.amount))}</p>
-                <span className={clsx("inline-block rounded px-2 py-0.5 text-xs font-semibold", MONEY_STATUS_STYLE[st])}>{MONEY_STATUS_LABEL[st]}</span>
-              </div>
-            </div>
-            {typeof r.note === "string" && r.note && <p className="mt-2 text-sm">Note: {r.note}</p>}
-            <p className="mt-1 text-sm text-ink-soft">{moneyStatusHelp(st, mine, String(r.to_name))}{typeof r.resolved_note === "string" && r.resolved_note ? ` Reason: ${r.resolved_note}` : ""}</p>
-            <div className="mt-3"><MoneyActions id={String(r.id)} status={st} isReceiver={mine === "receiver"} isSender={mine === "sender"} isOwner={isOwner} /></div>
-          </li>
-        );
-      })}
-    </ul>
+    <Card padding={0}>
+      <List hasDividers edge="padded" aria-label={label}>
+        {items.map((r) => {
+          const st = isMoneyStatus(r.status) ? r.status : "pending";
+          const mine = r.to_user === userId ? "receiver" : r.from_user === userId ? "sender" : "other";
+          return (
+            <ListItem
+              key={String(r.id)}
+              align="start"
+              label={
+                <HStack gap={1.5} vAlign="center" as="span">
+                  <Text type="label">{String(r.from_name)}</Text>
+                  <ArrowRight className="size-4 text-ax-text-secondary" aria-label="to" />
+                  <Text type="label">{String(r.to_name)}</Text>
+                </HStack>
+              }
+              description={
+                <VStack gap={1.5} as="span">
+                  <Text type="supporting" color="secondary">Transfer #{String(r.seq)} · sent {fmtDate(String(r.sent_on))}{st === "accepted" && r.accepted_at ? ` · logged ${fmtDate(String(r.accepted_at).slice(0, 10))}` : ""}</Text>
+                  {typeof r.note === "string" && r.note && <Text type="supporting">Note: {r.note}</Text>}
+                  {typeof r.resolved_note === "string" && r.resolved_note && <Text type="supporting" color="secondary">Reason: {r.resolved_note}</Text>}
+                  <MoneyActions id={String(r.id)} status={st} isReceiver={mine === "receiver"} isSender={mine === "sender"} isOwner={isOwner} />
+                </VStack>
+              }
+              endContent={
+                <VStack gap={1} hAlign="end" as="span">
+                  <Text type="large" weight="medium" hasTabularNumbers>{usd.format(num(r.amount))}</Text>
+                  <HStack gap={1.5} vAlign="center" as="span">
+                    <StatusDot variant={DOT[st]} label={MONEY_STATUS_LABEL[st]} />
+                    <Text type="supporting">{MONEY_STATUS_LABEL[st]}</Text>
+                  </HStack>
+                </VStack>
+              }
+            />
+          );
+        })}
+      </List>
+    </Card>
   );
 }
 
@@ -81,63 +106,83 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     : "Every transfer between sellers and staff. Only accepted transfers count as logged.";
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="font-display text-3xl text-forest">Money</h1>
-        <p className="text-ink-soft">{intro}</p>
-      </div>
-      {failed && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load the money ledger. Please refresh the page.</p>}
+    <VStack gap={6} maxWidth={896}>
+      <VStack gap={1}>
+        <Heading level={1} type="display-2">Money</Heading>
+        <Text color="secondary">{intro}</Text>
+      </VStack>
+      {failed && <Banner status="error" collapsible={false} title="Could not load the money ledger. Please refresh the page." />}
       <KpiStrip cards={cards} label="Money summary" />
 
       {isSeller && <MoneySendForm recipients={(recipientRes?.data ?? []) as { user_id: string; name: string }[]} />}
 
-      <section aria-labelledby="waiting" className="space-y-3">
-        <h2 id="waiting" className="font-display text-xl text-forest">{isStaff ? "Waiting for you" : "Waiting to be accepted"}</h2>
-        {pending.length > 0 ? <TransferList items={pending} userId={session.userId} isOwner={isOwner} /> : <p className="rounded-md border border-gold-soft bg-white p-4 text-ink-soft">{isStaff ? "Nothing is waiting for you." : "Nothing is waiting. Every transfer has been answered."}</p>}
-      </section>
+      <VStack gap={3}>
+        <VStack gap={1}>
+          <Heading level={2}>{isStaff ? "Waiting for you" : "Waiting to be accepted"}</Heading>
+          <Text type="supporting" color="secondary">{isStaff ? "Check your account, then accept or reject each one. Only accepted money is logged." : "Each one is logged only once the person it was sent to accepts it."}</Text>
+        </VStack>
+        {pending.length > 0
+          ? <TransferList items={pending} userId={session.userId} isOwner={isOwner} label="Waiting transfers" />
+          : <Card padding={5}><Text color="secondary">{isStaff ? "Nothing is waiting for you." : "Nothing is waiting. Every transfer has been answered."}</Text></Card>}
+      </VStack>
 
       {balances.length > 0 && (
-        <section aria-labelledby="people" className="space-y-3">
-          <h2 id="people" className="font-display text-xl text-forest">Totals by person</h2>
-          <div className="overflow-x-auto rounded-md border border-gold-soft bg-white">
-            <table className="w-full min-w-[34rem] text-sm">
-              <caption className="sr-only">Money logged between people</caption>
-              <thead className="bg-parchment"><tr className="text-left">
-                <th scope="col" className="px-3 py-2 font-medium">From</th><th scope="col" className="px-3 py-2 font-medium">To</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Logged</th><th scope="col" className="px-3 py-2 text-right font-medium">Waiting</th><th scope="col" className="px-3 py-2 font-medium">Last logged</th>
-              </tr></thead>
-              <tbody className="divide-y divide-gold-soft">
+        <VStack gap={3}>
+          <Heading level={2}>Totals by person</Heading>
+          <Card padding={0}>
+            <VStack className="hidden lg:flex">
+            <Table density="compact" aria-label="Money logged between people">
+              <TableHeader>
+                <TableRow isHeaderRow>
+                  <TableHeaderCell scope="col">From</TableHeaderCell>
+                  <TableHeaderCell scope="col">To</TableHeaderCell>
+                  <TableHeaderCell scope="col"><HStack justify="end">Logged</HStack></TableHeaderCell>
+                  <TableHeaderCell scope="col"><HStack justify="end">Waiting</HStack></TableHeaderCell>
+                  <TableHeaderCell scope="col">Last logged</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {balances.map((b) => (
-                  <tr key={`${b.from_user}-${b.to_user}`}>
-                    <td className="px-3 py-2 font-medium">{String(b.from_name)}</td><td className="px-3 py-2">{String(b.to_name)}</td>
-                    <td className="px-3 py-2 text-right font-medium">{usd.format(num(b.logged_total))}</td>
-                    <td className="px-3 py-2 text-right">{num(b.pending_total) > 0 ? usd.format(num(b.pending_total)) : "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{b.last_logged_at ? fmtDate(String(b.last_logged_at).slice(0, 10)) : "—"}</td>
-                  </tr>
+                  <TableRow key={`${b.from_user}-${b.to_user}`}>
+                    <TableCell><Text type="label">{String(b.from_name)}</Text></TableCell>
+                    <TableCell><Text>{String(b.to_name)}</Text></TableCell>
+                    <TableCell><HStack justify="end"><Text type="label" hasTabularNumbers>{usd.format(num(b.logged_total))}</Text></HStack></TableCell>
+                    <TableCell><HStack justify="end"><Text hasTabularNumbers color={num(b.pending_total) > 0 ? "primary" : "secondary"}>{num(b.pending_total) > 0 ? usd.format(num(b.pending_total)) : "—"}</Text></HStack></TableCell>
+                    <TableCell><Text type="supporting" color="secondary">{b.last_logged_at ? fmtDate(String(b.last_logged_at).slice(0, 10)) : "—"}</Text></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </TableBody>
+            </Table>
+            </VStack>
+            <VStack className="lg:hidden">
+              <List hasDividers edge="padded" aria-label="Money logged between people">
+                {balances.map((b) => (
+                  <ListItem
+                    key={`${b.from_user}-${b.to_user}`}
+                    label={`${String(b.from_name)} to ${String(b.to_name)}`}
+                    description={`${num(b.pending_total) > 0 ? `${usd.format(num(b.pending_total))} waiting · ` : ""}${b.last_logged_at ? `last logged ${fmtDate(String(b.last_logged_at).slice(0, 10))}` : "nothing logged yet"}`}
+                    endContent={<Text type="label" hasTabularNumbers>{usd.format(num(b.logged_total))}</Text>}
+                  />
+                ))}
+              </List>
+            </VStack>
+          </Card>
+        </VStack>
       )}
 
-      <section aria-labelledby="history" className="space-y-3">
-        <h2 id="history" className="font-display text-xl text-forest">History</h2>
-        <nav aria-label="Filter history" className="flex flex-wrap gap-2">
-          {HISTORY_FILTERS.map((f) => (
-            <Link key={f} href={`/dashboard/money${buildQuery({ status: f === "all" ? undefined : f })}`} aria-current={f === status ? "page" : undefined}
-              className={clsx("inline-flex min-h-11 items-center rounded-md px-4 text-sm font-semibold", f === status ? "bg-forest text-ivory" : "border border-gold-soft bg-white hover:bg-parchment")}>{FILTER_LABEL[f]}</Link>
-          ))}
-        </nav>
-        {rows.length > 0 ? <TransferList items={rows} userId={session.userId} isOwner={isOwner} /> : <p className="rounded-md border border-gold-soft bg-white p-4 text-ink-soft">{status === "all" ? "Nothing here yet." : "Nothing with that status."}</p>}
-        {pages > 1 && (
-          <nav aria-label="Pages" className="flex items-center justify-between text-sm"><span className="text-ink-soft">Page {page} of {pages}</span>
-            <div className="flex gap-2">
-              {page > 1 && <Link className="min-h-11 rounded-md border border-gold-soft bg-white px-4 py-2.5" href={`/dashboard/money${buildQuery({ status: status === "all" ? undefined : status, page: String(page - 1) })}`}>Previous</Link>}
-              {page < pages && <Link className="min-h-11 rounded-md border border-gold-soft bg-white px-4 py-2.5" href={`/dashboard/money${buildQuery({ status: status === "all" ? undefined : status, page: String(page + 1) })}`}>Next</Link>}
-            </div></nav>
-        )}
-      </section>
-    </div>
+      <VStack gap={3}>
+        <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
+          <VStack gap={1}>
+            <Heading level={2}>History</Heading>
+            <Text type="supporting" color="secondary">Answered transfers. Logged ones count in the totals; rejected, cancelled and reversed ones do not.</Text>
+          </VStack>
+          <HistoryFilter status={status} options={HISTORY_FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f] }))} />
+        </HStack>
+        {rows.length > 0
+          ? <TransferList items={rows} userId={session.userId} isOwner={isOwner} label="Transfer history" />
+          : <Card padding={5}><Text color="secondary">{status === "all" ? "Nothing here yet." : "Nothing with that status."}</Text></Card>}
+        {pages > 1 && <HistoryPages status={status} page={page} pages={pages} />}
+      </VStack>
+    </VStack>
   );
 }

@@ -8,6 +8,8 @@ import { buildInventory, totalPieces, type StockOrder, type StockTrade } from "@
 import { loadGallery, withGallery } from "@/lib/catalogue-load";
 import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-browser";
 import { SharePanel, type ShareLink } from "@/components/share-panel";
+import { VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
 
 export const metadata: Metadata = { title: "Inventory" };
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -60,13 +62,14 @@ export default async function InventoryPage() {
   }), await loadGallery(supabase), 3600);
 
   return (
-    <div className="space-y-6">
-      <div className="print:hidden">
-        <h1 className="font-display text-3xl text-forest">Inventory</h1>
-        <p className="text-ink-soft">{catalogue.length} designs · {totalPieces(items)} pieces in stock. Pieces out with a customer are not counted. Set each style&apos;s price on the Styles page.</p>
-      </div>
+    <VStack gap={5}>
+      <VStack gap={1} className="print:hidden">
+        <Heading level={1} type="display-2">Inventory</Heading>
+        <Text color="secondary">{catalogue.length} designs · {totalPieces(items)} pieces in stock. Pieces out with a customer are not counted. Set each style&apos;s price on the Styles page.</Text>
+      </VStack>
       {canShare && <SharePanel links={(linkRes.data ?? []) as ShareLink[]} site={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
+      {/* The design grid is shared with the buyer catalogue and share links, so it keeps the website's own look. */}
       <InventoryBrowser items={catalogue} />
-    </div>
+    </VStack>
   );
 }

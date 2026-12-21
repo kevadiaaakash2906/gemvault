@@ -102,7 +102,7 @@ export function ReceivablesBrowser({ rows, initial }: { rows: ReceivableRow[]; i
       <Card padding={0}>
         <section className="hidden lg:block">
           <Table<Row> data={visible as Row[]} columns={COLUMNS} idKey="buyer_id" density="compact" hasHover aria-label="Who owes me"
-            emptyState={<Text color="secondary" justify="center" display="block">{empty}</Text>} />
+            emptyState={<VStack padding={6}><Text color="secondary" justify="center" display="block">{empty}</Text></VStack>} />
         </section>
         <section className="lg:hidden">
           {visible.length === 0 ? (

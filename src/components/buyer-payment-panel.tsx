@@ -6,13 +6,17 @@ import { useRouter } from "next/navigation";
 import { recordBuyerPayment } from "@/app/actions/buyers";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { fmtDate, usd } from "@/lib/ledger";
 import { allocateOldestFirst } from "@/lib/buyer-payment";
 
 export type OpenMemo = { id: string; memo_no: string; created: string; billed: number; paid: number; balance: number };
 
 const cents = (v: string): number | null => (/^\d{1,12}(\.\d{1,2})?$/.test(v.trim()) ? Math.round(Number(v.trim()) * 100) : null);
-const box = "min-h-11 w-full rounded-md border border-gold-soft bg-white px-3 text-base";
+const box = "min-h-11 w-full rounded-ax-element border border-ax-border-control bg-ax-surface px-3 text-base focus-visible:border-ax-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ax-accent";
 
 /** One payment from a buyer, spread over their open memos (oldest first, or by hand). Pass the memos oldest first. */
 export function BuyerPaymentPanel({ buyerId, memos }: { buyerId: string; memos: OpenMemo[] }) {
@@ -72,29 +76,29 @@ export function BuyerPaymentPanel({ buyerId, memos }: { buyerId: string; memos: 
   }
 
   return (
-    <section aria-labelledby="receive" className="space-y-4 rounded-md border border-gold-soft bg-white p-5 print:hidden">
-      <div>
-        <h2 id="receive" className="font-display text-xl text-forest">Receive a payment</h2>
-        <p className="text-sm text-ink-soft">One payment from this buyer over several memos. Type the total, spread it oldest first, then change any memo if needed. Total due on {memos.length} open {memos.length === 1 ? "memo" : "memos"}: <strong>{usd.format(dueC / 100)}</strong>.</p>
-      </div>
+    <section aria-labelledby="receive" className="space-y-4 rounded-ax-container border border-ax-border bg-ax-surface p-5 print:hidden">
+      <VStack gap={1}>
+        <Heading level={2} id="receive">Receive a payment</Heading>
+        <Text type="supporting" color="secondary">One payment from this buyer over several memos. Type the total, spread it oldest first, then change any memo if needed. Total due on {memos.length} open {memos.length === 1 ? "memo" : "memos"}: <strong>{usd.format(dueC / 100)}</strong>.</Text>
+      </VStack>
       <form onSubmit={submit} className="space-y-4" autoComplete="off">
-        <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <Grid columns={{ minWidth: 200, repeat: "fit" }} gap={4} align="end">
           <Field id="bp-total" label="Total received (US$)" inputMode="decimal" placeholder="0.00" value={total} onChange={(e) => { setTotal(e.target.value); setHint(undefined); }} />
           <Field id="bp-date" label="Date paid" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} required />
-          <Button type="button" variant="ghost" onClick={spread}>Spread oldest first</Button>
-        </div>
-        <ul className="divide-y divide-gold-soft rounded-md border border-gold-soft">
+          <HStack><Button type="button" variant="ghost" onClick={spread}>Spread oldest first</Button></HStack>
+        </Grid>
+        <ul className="divide-y divide-ax-border rounded-ax-element border border-ax-border">
           {memos.map((m) => (
             <li key={m.id} className="grid gap-2 p-3 sm:grid-cols-[1fr_auto_12rem] sm:items-center">
-              <div className="min-w-0">
-                <Link href={`/dashboard/memos/${m.id}`} className="font-medium text-forest underline underline-offset-4">Memo {m.memo_no}</Link>
-                <p className="text-xs text-ink-soft">{fmtDate(m.created)} · billed {usd.format(m.billed)} · paid {usd.format(m.paid)}</p>
-              </div>
-              <p className="text-sm">Balance <strong>{usd.format(m.balance)}</strong></p>
-              <div className="flex gap-2">
+              <VStack gap={0} className="min-w-0">
+                <Link href={`/dashboard/memos/${m.id}`} className="font-medium text-ax-accent hover:underline">Memo {m.memo_no}</Link>
+                <Text type="supporting" color="secondary">{fmtDate(m.created)} · billed {usd.format(m.billed)} · paid {usd.format(m.paid)}</Text>
+              </VStack>
+              <Text type="supporting">Balance <Text type="label" hasTabularNumbers>{usd.format(m.balance)}</Text></Text>
+              <HStack gap={2} vAlign="center">
                 <input aria-label={`Amount paid on memo ${m.memo_no}`} inputMode="decimal" placeholder="0.00" value={amounts[m.id] ?? ""} onChange={(e) => setAmt(m.id, e.target.value)} className={box} />
-                <button type="button" onClick={() => setAmt(m.id, m.balance.toFixed(2))} className="min-h-11 shrink-0 rounded-md border border-gold-soft px-3 text-sm font-medium hover:bg-parchment">Full</button>
-              </div>
+                <AxButton label="Full" className="shrink-0" onClick={() => setAmt(m.id, m.balance.toFixed(2))} />
+              </HStack>
             </li>
           ))}
         </ul>
@@ -103,11 +107,11 @@ export function BuyerPaymentPanel({ buyerId, memos }: { buyerId: string; memos: 
         </p>
         {hint && <Notice tone="success">{hint}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
-        <div className="flex flex-wrap gap-3">
+        <HStack gap={3} wrap="wrap">
           <Button type="submit" loading={pending}>Save payment</Button>
           <Button type="button" variant="ghost" onClick={payAll}>Pay all in full</Button>
           <Button type="button" variant="ghost" onClick={clear}>Clear</Button>
-        </div>
+        </HStack>
       </form>
     </section>
   );
