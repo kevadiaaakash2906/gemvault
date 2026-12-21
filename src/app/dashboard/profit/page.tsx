@@ -184,7 +184,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
               <TableBody>
                 {months.map((m) => (
                   <TableRow key={String(m.month)}>
-                    <TableCell scope="row"><Text type="label">{monthLabel(m.month)}</Text>{noCostNote(m.no_cost_pieces)}</TableCell>
+                    <TableHeaderCell scope="row"><Text type="label">{monthLabel(m.month)}</Text>{noCostNote(m.no_cost_pieces)}</TableHeaderCell>
                     <TableCell className={right}><Text hasTabularNumbers>{m.pieces_sold}</Text></TableCell>
                     <TableCell className={right}>{amount(m.sales)}</TableCell>
                     <TableCell className={right}>{amount(m.order_profit)}</TableCell>
@@ -200,7 +200,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
               {months.length > 0 && (
                 <TableFooter>
                   <TableRow>
-                    <TableCell scope="row"><Text type="label">Total</Text></TableCell>
+                    <TableHeaderCell scope="row"><Text type="label">Total</Text></TableHeaderCell>
                     <TableCell className={right}><Text type="label" hasTabularNumbers>{sum("pieces_sold")}</Text></TableCell>
                     <TableCell className={right}>{amount(sum("sales"), true)}</TableCell>
                     <TableCell className={right}>{amount(orderProfit, true)}</TableCell>
@@ -252,7 +252,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
               <TableBody>
                 {buyers.map((b) => (
                   <TableRow key={b.buyer_id}>
-                    <TableCell scope="row"><Text type="label">{b.buyer}</Text>{noCostNote(b.no_cost_pieces)}</TableCell>
+                    <TableHeaderCell scope="row"><Text type="label">{b.buyer}</Text>{noCostNote(b.no_cost_pieces)}</TableHeaderCell>
                     <TableCell className={right}><Text hasTabularNumbers>{b.pieces_sold}</Text></TableCell>
                     <TableCell className={right}>{amount(b.sales)}</TableCell>
                     <TableCell className={right}>{amount(b.order_profit)}</TableCell>

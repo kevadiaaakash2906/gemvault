@@ -47,7 +47,7 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
   return (
     <li>
       <Card padding={5}>
-        <VStack gap={4}>
+        <VStack gap={4} as="section" aria-label={`Request from ${who}`}>
           <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
             <VStack gap={0.5}>
               <Text type="label">{who}</Text>
@@ -79,7 +79,7 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
 
           {canManage ? (
             <VStack gap={3}>
-              <TextArea label="Reply to the buyer" description="Optional. They see it under My requests." rows={2} maxLength={500} value={reply} onChange={setReply} />
+              <TextArea label={`Reply to ${who}`} description="Optional. They see it under My requests." rows={2} maxLength={500} value={reply} onChange={setReply} />
               <HStack gap={2} wrap="wrap">
                 {row.status !== "done" && <Button label="Mark done" variant="primary" isLoading={pending} onClick={() => set("done")} />}
                 {row.status !== "declined" && <Button label="Decline" variant="secondary" isLoading={pending} onClick={() => set("declined")} />}

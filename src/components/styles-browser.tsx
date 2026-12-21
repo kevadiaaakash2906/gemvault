@@ -49,7 +49,7 @@ export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls:
             return (
               <li key={r.id}>
                 {/* The whole card is the link; its border turns to the accent on hover and focus. */}
-                <NextLink href={`/dashboard/styles?edit=${r.id}`} aria-label={`Style ${r.style_no}`}
+                <NextLink href={`/dashboard/styles?edit=${r.id}`}
                   className="group block rounded-ax-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ax-accent">
                   <Card padding={0} className="overflow-hidden transition-colors group-hover:border-ax-accent">
                     <AspectRatio ratio={1} fit="cover">

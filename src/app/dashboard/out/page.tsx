@@ -40,9 +40,9 @@ export default async function OutWithCustomersPage() {
       {!error && rows.length === 0 && (
         <Card padding={6}><Text color="secondary">Nothing is out. To mark a piece, open an unsold order or trading item and use “Out with a customer”.</Text></Card>
       )}
-      {[...groups.values()].map(({ name, list }) => {
+      {[...groups.values()].map(({ name, list }, i) => {
         const cost = list.reduce((n, r) => n + num(r.cost), 0);
-        const id = `out-${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const id = `out-${i}`;
         return (
           <Card key={name.toLowerCase()} padding={5}>
             <VStack gap={3} as="section" aria-labelledby={id}>

@@ -44,23 +44,24 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
     });
   };
 
+  const who = name || email;
   return (
     <ListItem
       align="start"
       label={name || email}
       description={
-        <VStack gap={3} as="span">
+        <VStack gap={3} as="span" role="group" aria-label={`Access for ${who}`}>
           {name && <Text type="supporting" color="secondary">{email}</Text>}
           <HStack gap={3} vAlign="center" wrap="wrap" as="span">
             <CheckboxInput label="Show list prices" value={prices} onChange={setPrices} />
             {approved ? (
               <>
                 {/* Only offered once the tick has changed, so there is never a greyed-out Save to puzzle over. */}
-                {prices !== showPrices && <Button label="Save" variant="secondary" isLoading={pending} onClick={save} />}
-                <Button label="Remove access" variant="destructive" isLoading={pending} onClick={revoke} />
+                {prices !== showPrices && <Button label="Save" aria-label={`Save prices for ${who}`} variant="secondary" isLoading={pending} onClick={save} />}
+                <Button label="Remove access" aria-label={`Remove access for ${who}`} variant="destructive" isLoading={pending} onClick={revoke} />
               </>
             ) : (
-              <Button label="Approve" variant="primary" isLoading={pending} onClick={save} />
+              <Button label="Approve" aria-label={`Approve ${who}`} variant="primary" isLoading={pending} onClick={save} />
             )}
           </HStack>
           {approved && buyers && (
@@ -72,7 +73,7 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
                 options={[{ value: "none", label: "Not linked (no account page)" }, ...buyers.map((b) => ({ value: b.id, label: b.name }))]}
                 onChange={(v) => setLink(!v || v === "none" ? "" : v)}
               />
-              {link !== (buyerId ?? "") && <Button label={link ? "Link" : "Unlink"} variant="secondary" isLoading={pending} onClick={saveLink} />}
+              {link !== (buyerId ?? "") && <Button label={link ? "Link" : "Unlink"} aria-label={`${link ? "Link" : "Unlink"} ${who}`} variant="secondary" isLoading={pending} onClick={saveLink} />}
             </HStack>
           )}
           {error && <Notice tone="error">{error}</Notice>}

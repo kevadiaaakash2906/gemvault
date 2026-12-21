@@ -18,6 +18,8 @@ import type { PrivateRow } from "@/lib/private-pieces";
 
 const STATUS = { in_stock: "In stock", held: "Out with customer", sold: "Sold" } as const;
 const key = (r: PrivateRow) => `${r.kind}:${r.id}`;
+/** The piece as a screen reader hears it: two pieces can share a style number, so company and Sr. No. are added. */
+const named = (r: PrivateRow) => `${r.title}, ${r.company}${r.srNo != null ? ` ${r.srNo}` : ""}`;
 type Row = PrivateRow & { key: string } & Record<string, unknown>;
 
 /** The pieces with a Private switch each, plus "select several" to change many at once. */
@@ -47,9 +49,9 @@ export function PrivateList({ rows }: { rows: PrivateRow[] }) {
 
   if (rows.length === 0) return <Card padding={6}><Text color="secondary" justify="center" display="block">No pieces match.</Text></Card>;
 
-  const pick = (r: PrivateRow) => <CheckboxInput label={`Select ${r.title}`} isLabelHidden value={picked.has(key(r))} onChange={() => toggle(r)} />;
+  const pick = (r: PrivateRow) => <CheckboxInput label={`Select ${named(r)}`} isLabelHidden value={picked.has(key(r))} onChange={() => toggle(r)} />;
   const shown = (r: PrivateRow) => (
-    <Switch label={`${r.title}: shown in catalogue`} isLabelHidden value={!r.hidden} isDisabled={pending} onChange={() => save([r], !r.hidden)} />
+    <Switch label={`${named(r)}: shown in catalogue`} isLabelHidden value={!r.hidden} isDisabled={pending} onChange={() => save([r], !r.hidden)} />
   );
   const columns: TableColumn<Row>[] = [
     { key: "select", header: <Text className="sr-only">Select</Text>, width: pixel(48), renderCell: (r) => pick(r) },
