@@ -1,4 +1,13 @@
+/* Cascade-layer order for Astryx: it must come before the Tailwind import, so Tailwind utilities still win. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+/* Astryx design system. The neutral theme's own CSS and fonts load from src/astryx-themes.ts. */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+
+/* reset.css makes the page follow the OS light/dark setting; this app's colours are light only. */
+:where(html:not([data-theme])) { color-scheme: light; }
 
 @theme {
   --color-ivory: #fbf7ee;
@@ -17,6 +26,21 @@
 
 html { background: var(--color-ivory); color: var(--color-charcoal); }
 body { font-family: var(--font-sans); min-height: 100dvh; }
+
+/* The root Astryx <Theme> wraps the app in a div that sets Astryx's own font, size and colour. Pass the app's
+   own text styles through it, so existing pages look the same; Astryx components still style themselves. */
+body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; }
+
+/* The neutral theme also gives headings, paragraphs, small, code, pre and hr their own font, size, line height
+   and colour (in the low "reset" layer). Hand those back to the app in Tailwind's "base" layer, which sits above
+   "reset" and below the utility classes, so this app's pages keep their look and Tailwind classes still win. */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6) { font-family: inherit; line-height: inherit; color: inherit; }
+  :where(p) { font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; color: inherit; }
+  :where(small) { font-weight: inherit; line-height: inherit; color: inherit; }
+  :where(code, pre) { line-height: inherit; }
+  :where(hr) { border-top-color: currentColor; }
+}
 
 :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
 
