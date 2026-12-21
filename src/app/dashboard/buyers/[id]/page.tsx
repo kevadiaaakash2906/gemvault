@@ -6,9 +6,10 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Link as TextLink } from "@astryxdesign/core/Link";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { StatementLine } from "@/components/statement";
-import { FileText } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -71,13 +72,55 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
     billed: num(m.total_bill), paid: num(m.total_paid), balance: num(m.balance),
   }));
 
+  const isPaid = (m: (typeof memos)[number]) => num(m.balance) <= 0.004 && num(m.total_bill) > 0 && (out.get(String(m.memo_no)) ?? 0) === 0;
+  const openOnes = memos.filter((m) => !isPaid(m));
+  const paidOnes = memos.filter(isPaid);
+  const memoCard = (m: (typeof memos)[number], printOnly?: boolean) => {
+        const mid = String(m.id);
+        const mo = (orders ?? []).filter((o) => String(o.memo_id) === mid);
+        const mt = (trades ?? []).filter((t) => String(t.memo_id) === mid);
+        const mp = (pays ?? []).filter((p) => String(p.memo_id) === mid);
+        const st = statusOf(m);
+        return (
+          <Card key={mid} padding={5} className={printOnly ? "hidden break-inside-avoid print:block" : "break-inside-avoid"} aria-label={`Memo ${m.memo_no}`}>
+            <VStack gap={3}>
+              <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
+                <Heading level={2}><TextLink href={`/dashboard/memos/${mid}`} type="inherit" color="inherit">Memo {String(m.memo_no)}</TextLink></Heading>
+                <HStack gap={1.5} vAlign="center">
+                  <StatusDot variant={statusVariant(st)} label={st} />
+                  <Text type="label">{st}</Text>
+                </HStack>
+              </HStack>
+              <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
+              <VStack gap={0}>
+                {mo.map((o) => (
+                  <StatementRow key={`o${o.sr_no}`} label={`Order ${o.sr_no} · ${o.style_no}${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}${o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}`} value={usd.format(num(o.sale_price))} />
+                ))}
+                {mt.map((t) => (
+                  <StatementRow key={`t${t.sr_no}`} label={`Trading ${t.sr_no} · ${t.item}${t.date_sold ? ` · ${fmtDate(t.date_sold)}` : ""}`} value={usd.format(num(t.sale_price))} />
+                ))}
+                {mp.map((p, i) => (
+                  <StatementRow key={`p${i}`} label={`Payment received ${fmtDate(p.paid_on)}`} value={`−${usd.format(num(p.amount))}`} muted />
+                ))}
+              </VStack>
+              <Divider variant="strong" />
+              <HStack gap={6} justify="end" wrap="wrap">
+                <Text type="supporting" color="secondary">Billed <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text></Text>
+                <Text type="supporting" color="secondary">Paid <Text type="label" hasTabularNumbers>{usd.format(num(m.total_paid))}</Text></Text>
+                <Text type="supporting" color="secondary">Balance due <Text type="label" weight="semibold" hasTabularNumbers>{usd.format(num(m.balance))}</Text></Text>
+              </HStack>
+            </VStack>
+          </Card>
+        );
+      };
+
   const statusVariant = (t: string) => (t.startsWith("Paid") ? "success" : t.startsWith("Partial") ? "warning" : t.startsWith("Unpaid") ? "error" : t.startsWith("Out") ? "accent" : "neutral");
 
   return (
     <VStack gap={6} maxWidth={896}>
       <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
         <VStack gap={1}>
-          <TextLink href="/dashboard/buyers" type="supporting" className="print:hidden">← All buyers</TextLink>
+          <TextLink href="/dashboard/buyers" type="supporting" className="print:hidden"><HStack gap={1} vAlign="center" as="span"><ArrowLeft className="size-4" aria-hidden />All buyers</HStack></TextLink>
           <Heading level={1} type="display-2">Statement: {buyer.name}</Heading>
           <Text color="secondary">As of {fmtDate(today)} · {memos.length} {memos.length === 1 ? "memo" : "memos"}</Text>
         </VStack>
@@ -108,44 +151,35 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
       <BuyerPaymentPanel buyerId={id} memos={openMemos} />
 
       {memos.length === 0 && <Card padding={5}><Text color="secondary">No memos for this buyer yet.</Text></Card>}
-      {memos.map((m) => {
-        const mid = String(m.id);
-        const mo = (orders ?? []).filter((o) => String(o.memo_id) === mid);
-        const mt = (trades ?? []).filter((t) => String(t.memo_id) === mid);
-        const mp = (pays ?? []).filter((p) => String(p.memo_id) === mid);
-        const st = statusOf(m);
-        return (
-          <Card key={mid} padding={5} className="break-inside-avoid" aria-label={`Memo ${m.memo_no}`}>
-            <VStack gap={3}>
-              <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
-                <Heading level={2}><TextLink href={`/dashboard/memos/${mid}`} type="inherit" color="inherit">Memo {String(m.memo_no)}</TextLink></Heading>
-                <HStack gap={1.5} vAlign="center">
-                  <StatusDot variant={statusVariant(st)} label={st} />
-                  <Text type="label">{st}</Text>
-                </HStack>
-              </HStack>
-              <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
-              <VStack gap={0}>
-                {mo.map((o) => (
-                  <StatementRow key={`o${o.sr_no}`} label={`Order ${o.sr_no} · ${o.style_no}${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}${o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}`} value={usd.format(num(o.sale_price))} />
-                ))}
-                {mt.map((t) => (
-                  <StatementRow key={`t${t.sr_no}`} label={`Trading ${t.sr_no} · ${t.item}${t.date_sold ? ` · ${fmtDate(t.date_sold)}` : ""}`} value={usd.format(num(t.sale_price))} />
-                ))}
-                {mp.map((p, i) => (
-                  <StatementRow key={`p${i}`} label={`Payment received ${fmtDate(p.paid_on)}`} value={`−${usd.format(num(p.amount))}`} muted />
-                ))}
-              </VStack>
-              <Divider variant="strong" />
-              <HStack gap={6} justify="end" wrap="wrap">
-                <Text type="supporting" color="secondary">Billed <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text></Text>
-                <Text type="supporting" color="secondary">Paid <Text type="label" hasTabularNumbers>{usd.format(num(m.total_paid))}</Text></Text>
-                <Text type="supporting" color="secondary">Balance due <Text type="label" weight="semibold" hasTabularNumbers>{usd.format(num(m.balance))}</Text></Text>
-              </HStack>
+      {/* Memos still owing money are shown in full. Paid memos fold into one register on screen; the printed statement keeps every memo in full. */}
+      {openOnes.map((m) => memoCard(m))}
+      {paidOnes.length > 0 && (
+        <Card padding={5} className="print:hidden">
+          <VStack gap={3}>
+            <VStack gap={1}>
+              <Heading level={2}>Paid memos</Heading>
+              <Text type="supporting" color="secondary">{paidOnes.length} {paidOnes.length === 1 ? "memo" : "memos"} settled in full</Text>
             </VStack>
-          </Card>
-        );
-      })}
+            <List hasDividers edge="flush" density="compact" aria-label="Paid memos">
+              {paidOnes.map((m) => (
+                <ListItem
+                  key={String(m.id)}
+                  href={`/dashboard/memos/${m.id}`}
+                  label={`Memo ${String(m.memo_no)}`}
+                  description={fmtDate(String(m.created_at).slice(0, 10))}
+                  endContent={
+                    <HStack gap={3} vAlign="center" as="span">
+                      <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text>
+                      <StatusDot variant="success" label={statusOf(m)} />
+                    </HStack>
+                  }
+                />
+              ))}
+            </List>
+          </VStack>
+        </Card>
+      )}
+      {paidOnes.map((m) => memoCard(m, true))}
 
       {owner && (
         <Card padding={5} className="print:hidden">

@@ -35,8 +35,8 @@ const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-te
 const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
 const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-white group-hover:bg-ax-muted";
 
-/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). */
-const badge = (s: string) => {
+/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). Shared with Trading. */
+export const badge = (s: string) => {
   const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : s === "Unpaid" ? "error" : s === "Out" ? "accent" : "neutral";
   return (
     <HStack gap={1.5} vAlign="center" as="span">

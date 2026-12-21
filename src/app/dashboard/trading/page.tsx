@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { DownloadButton } from "@/components/download-button";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -79,22 +83,23 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl text-forest">Trading</h1><p className="text-ink-soft">{rows.length} {rows.length === 1 ? "item" : "items"}</p></div>
-        <div className="flex flex-wrap gap-2">
-          <div className="hidden lg:block"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></div>
-          <a href="/dashboard/export?sheet=trading" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment"><Download className="size-4" aria-hidden /> Download Excel</a>
-          {can(session.role, "trades.edit") && <Link href="/dashboard/trading/new" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-4 text-sm font-semibold text-ivory hover:bg-forest-deep"><Plus className="size-4" aria-hidden /> Add item</Link>}
-        </div>
-      </div>
+    <VStack gap={5}>
+      <PageHeader
+        title="Trading"
+        description={`${rows.length} ${rows.length === 1 ? "item" : "items"}`}
+        actions={<>
+          <HStack className="hidden lg:flex"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
+          <DownloadButton href="/dashboard/export?sheet=trading" />
+          {can(session.role, "trades.edit") && <Button href="/dashboard/trading/new" label="Add item" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
+        </>}
+      />
 
       {cards.length > 0 && <KpiStrip cards={cards} label="Trading summary" />}
 
-      {(trades.failed || costs.failed) && <p role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-danger">Could not load all trades. Please refresh the page.</p>}
+      {(trades.failed || costs.failed) && <Banner status="error" collapsible={false} title="Could not load all trades. Please refresh the page." />}
 
       <TradingBrowser rows={rows} costs={costMap} holds={holds} owner={owner} canEdit={can(session.role, "trades.edit")}
         initial={{ q: (sp.q ?? "").slice(0, 80), status: STATUSES.includes(sp.status ?? "") ? (sp.status as string) : "", page: parsePage(sp.page) }} />
-    </div>
+    </VStack>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, ExternalLink } from "lucide-react";
+import { ChevronDown, Copy, ExternalLink, Share2 } from "lucide-react";
 import { createShareLink, deleteShareLink, revokeShareLink } from "@/app/actions/share";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
@@ -59,8 +59,11 @@ export function SharePanel({ links, site }: { links: ShareLink[]; site: string }
   };
 
   return (
-    <details className="rounded-ax-container border border-ax-border bg-white print:hidden">
-      <summary className="flex min-h-11 cursor-pointer items-center px-5 text-sm font-semibold text-ax-text">Share with buyers (private link, no login needed)</summary>
+    <details className="group rounded-ax-container border border-ax-border bg-ax-surface print:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 text-sm font-semibold text-ax-text hover:bg-ax-muted [&::-webkit-details-marker]:hidden">
+        <HStack gap={2} vAlign="center" as="span"><Share2 className="size-4 text-ax-accent" aria-hidden />Share with buyers (private link, no login needed)</HStack>
+        <ChevronDown className="size-4 text-ax-text-secondary transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
       <VStack gap={4} paddingInline={5} paddingBlockEnd={5} className="border-t border-ax-border pt-4">
         <Text type="supporting" color="secondary">Buyers who open a link see photos, type, shape, carats and how many are in stock. They never see costs, buyers or pieces out with a customer. Make one link per buyer so you can switch it off later.</Text>
         <form onSubmit={create} className="grid gap-4 sm:grid-cols-4 sm:items-end" autoComplete="off">

@@ -58,7 +58,7 @@ export function BuyersBrowser({ rows, initialQ }: { rows: BuyerRow[]; initialQ: 
                   description={`${num(b.memos)} ${num(b.memos) === 1 ? "memo" : "memos"} · billed ${usd.format(num(b.billed))}`}
                   endContent={
                     <HStack gap={1} vAlign="center" as="span">
-                      {num(b.due) > 0 ? money(num(b.due), true) : <Text type="supporting" color="secondary">Nothing due</Text>}
+                      {num(b.due) > 0 ? <Text type="label" hasTabularNumbers>owes {usd.format(num(b.due))}</Text> : <Text type="supporting" color="secondary">Nothing due</Text>}
                     </HStack>
                   }
                 />

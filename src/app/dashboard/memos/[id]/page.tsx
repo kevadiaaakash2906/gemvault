@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { ArrowLeft, Check, X } from "lucide-react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -75,7 +75,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
     <VStack gap={6} maxWidth={896}>
       <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
         <VStack gap={1}>
-          {!limited && <TextLink href="/dashboard/memos" type="supporting" className="print:hidden">← All memos</TextLink>}
+          {!limited && <TextLink href="/dashboard/memos" type="supporting" className="print:hidden"><HStack gap={1} vAlign="center" as="span"><ArrowLeft className="size-4" aria-hidden />All memos</HStack></TextLink>}
           <Heading level={1} type="display-2">Memo {String(m.memo_no)}</Heading>
           <HStack gap={3} vAlign="center" wrap="wrap">
             <HStack gap={1.5} vAlign="center">
@@ -189,18 +189,14 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
                 {timeline.map(({ p, after }) => (
                   <ListItem
                     key={String(p.id)}
-                    startContent={p.voided_at ? <X className="size-5 text-ax-text-secondary" aria-hidden /> : <Check className="size-5 text-ax-success" aria-hidden />}
+                    startContent={p.voided_at ? <X className="size-5 text-ax-text-secondary" aria-label="Cancelled" /> : <Check className="size-5 text-ax-success" aria-label="Received" />}
                     label={<Text type="label" hasTabularNumbers hasStrikethrough={!!p.voided_at} color={p.voided_at ? "secondary" : "primary"}>{usd.format(num(p.amount))}</Text>}
-                    description={`${fmtDate(p.paid_on as string)}${p.voided_at ? ` · Cancelled: ${p.void_reason}` : ` · ${after <= 0.004 ? "paid in full" : `${usd.format(after)} still due after this`}`}`}
-                    endContent={
-                      <HStack gap={3} vAlign="center">
-                        <HStack gap={1.5} vAlign="center">
-                          <StatusDot variant={p.voided_at ? "neutral" : "success"} label={p.voided_at ? "Cancelled" : "Received"} />
-                          <Text type="supporting">{p.voided_at ? "Cancelled" : "Received"}</Text>
-                        </HStack>
-                        {!p.voided_at && can(session.role, "payments.void") && <section className="print:hidden"><VoidPayment paymentId={String(p.id)} /></section>}
-                      </HStack>
+                    description={
+                      <Text type="supporting" color="secondary">
+                        {fmtDate(p.paid_on as string)}{p.voided_at ? ` · Cancelled: ${p.void_reason}` : ` · ${after <= 0.004 ? "paid in full" : `${usd.format(after)} still due after this`}`}
+                      </Text>
                     }
+                    endContent={!p.voided_at && can(session.role, "payments.void") ? <section className="print:hidden"><VoidPayment paymentId={String(p.id)} /></section> : undefined}
                   />
                 ))}
               </List>

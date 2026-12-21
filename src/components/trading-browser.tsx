@@ -2,12 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import clsx from "clsx";
+import { Button as AxButton } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { List, ListItem } from "@astryxdesign/core/List";
+import { Pagination } from "@astryxdesign/core/Pagination";
+import { Selector } from "@astryxdesign/core/Selector";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
-import { pageWindow } from "@/lib/pagination";
-import { Tile, TileEmpty, type Fact } from "@/components/tiles";
-import { MemoRef, type HoldInfo } from "@/components/orders-browser";
+import { MemoRef, badge, type HoldInfo } from "@/components/orders-browser";
 
 export type TradeRow = {
   id: string; sr_no: number; trade_date: string | null; item: string; notes: string | null; sale_price: number | null; date_sold: string | null;
@@ -17,16 +22,11 @@ export type TradeCost = { vendor: string | null; purchase_price: number };
 export type TradeInitial = { q: string; status: string; page: number };
 
 const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
-const HEAD = "sticky top-0 z-20 bg-parchment";
-const HEAD_FIRST = "sticky left-0 top-0 z-30 bg-parchment shadow-[1px_0_0_var(--color-gold-soft)]";
-const CELL_FIRST = "sticky left-0 z-10 bg-white shadow-[1px_0_0_var(--color-gold-soft)] group-hover:bg-ivory";
-const input = "mt-1 min-h-11 w-full rounded-md border border-gold-soft bg-white px-3";
-const box = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm";
-
-const badge = (s: string) => {
-  const c = s === "Paid" ? "bg-emerald-100 text-emerald-900" : s === "Partial" ? "bg-amber-100 text-amber-900" : s === "Unpaid" ? "bg-red-100 text-red-900" : s === "Out" ? "bg-sky-100 text-sky-900" : "bg-parchment text-ink-soft";
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${c}`}>{s}</span>;
-};
+// Like Orders: the spreadsheet keeps its markup (the column picker hides columns through data-col), drawn with the
+// Astryx theme's tokens; everything around it is Astryx components.
+const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
+const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
+const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-white group-hover:bg-ax-muted";
 const effective = (r: TradeRow, holds: Record<string, HoldInfo>) => (r.payment_status === "Not Sold" && holds[r.id] ? "Out" : r.payment_status);
 const outWith = (h: HoldInfo | undefined) => (h ? h.held_by : "—");
 
@@ -56,39 +56,34 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
 
   const change = (fn: () => void) => { fn(); setPage(1); };
   const clear = () => change(() => { setQ(""); setStatus(""); });
-  const step = (symbol: string, label: string, n: number, enabled: boolean) => (
-    <button type="button" disabled={!enabled} onClick={() => setPage(n)} className={clsx(box, "border-gold-soft bg-white hover:bg-parchment disabled:opacity-40 disabled:hover:bg-white")}>
-      <span aria-hidden>{symbol}</span><span className="sr-only">{label}</span>
-    </button>
-  );
   const h = (key: string, label: string, right?: boolean) => <th key={key} data-col={key} scope="col" className={`px-2 py-1.5 font-medium whitespace-nowrap ${key === "sr_no" ? HEAD_FIRST : HEAD} ${right ? "text-right" : "text-left"}`}>{label}</th>;
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 rounded-md border border-gold-soft bg-white p-4 sm:grid-cols-[2fr_1fr_auto]">
-        <div><label htmlFor="q" className="block text-sm font-medium">Search</label>
-          <input id="q" value={q} autoComplete="off" placeholder="Item, sold to, memo, vendor, notes" onChange={(e) => change(() => setQ(e.target.value))} className={input} /></div>
-        <div><label htmlFor="status" className="block text-sm font-medium">Payment status</label>
-          <select id="status" value={status} onChange={(e) => change(() => setStatus(e.target.value))} className={input}>
-            <option value="">All</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></div>
-        <button type="button" onClick={clear} disabled={!anyFilter} className="min-h-11 self-end rounded-md border border-gold-soft bg-white px-4 text-sm font-semibold hover:bg-parchment disabled:opacity-40">Clear</button>
-      </form>
+      <Card padding={4}>
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+          <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Item, sold to, memo, vendor, notes" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
+          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUSES.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
+          <AxButton label="Clear filters" variant="ghost" onClick={clear} isDisabled={!anyFilter} />
+        </form>
+      </Card>
 
-      <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}` : `Showing ${filtered.length} of ${rows.length} items`}</p>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}` : `Showing ${filtered.length} of ${rows.length} items`}</Text>
 
-      <div className="hidden max-h-[calc(100dvh-2rem)] overflow-auto rounded-md border border-gold-soft bg-white lg:block">
-        <table data-table="trading" className="w-full text-xs">
+      {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
+      <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-white lg:block">
+        <table data-table="trading" className="w-full text-xs tabular-nums text-ax-text">
           <caption className="sr-only">Trading</caption>
           <thead><tr>
             {h("sr_no", "Sr. No.")}{h("trade_date", "Date")}{h("item", "Item")}{owner && <>{h("vendor", "Vendor")}{h("purchase_price", "Purchase Price", true)}</>}{h("sale_price", "Sale Price", true)}{h("date_sold", "Date Sold")}{h("sold_to", "Sold To")}{h("memo", "Memo")}{h("memo_paid", "Memo Paid", true)}{h("memo_balance", "Memo Balance", true)}{h("payment_status", "Payment Status")}{h("out_with", "Out With")}{owner && h("profit", "Profit/Loss", true)}{h("notes", "Notes")}
           </tr></thead>
-          <tbody className="divide-y divide-gold-soft">
+          <tbody className="divide-y divide-ax-border whitespace-nowrap">
             {visible.map((r) => {
               const c = costs[r.id];
               const profit = c && r.sale_price !== null ? num(r.sale_price) - num(c.purchase_price) : null;
               return (
-                <tr key={r.id} className="group hover:bg-ivory">
-                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}>{canEdit ? <Link href={`/dashboard/trading/${r.id}`} className="font-medium text-forest underline underline-offset-4">{r.sr_no}</Link> : r.sr_no}</td>
+                <tr key={r.id} className="group h-11 hover:bg-ax-muted">
+                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}>{canEdit ? <Link href={`/dashboard/trading/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link> : r.sr_no}</td>
                   <td data-col="trade_date" className="px-2 py-1.5 whitespace-nowrap">{fmtDate(r.trade_date)}</td>
                   <td data-col="item" className="px-2 py-1.5">{r.item}</td>
                   {owner && <><td data-col="vendor" className="px-2 py-1.5">{c?.vendor ?? "—"}</td><td data-col="purchase_price" className="px-2 py-1.5 text-right">{c ? usd.format(num(c.purchase_price)) : "—"}</td></>}
@@ -100,56 +95,51 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
                   <td data-col="memo_balance" className="px-2 py-1.5 text-right">{r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"}</td>
                   <td data-col="payment_status" className="px-2 py-1.5">{badge(effective(r, holds))}</td>
                   <td data-col="out_with" className="px-2 py-1.5">{outWith(holds[r.id])}</td>
-                  {owner && <td data-col="profit" className={`px-2 py-1.5 text-right ${profit !== null && profit < 0 ? "text-danger" : ""}`}>{profit !== null ? usd.format(profit) : "—"}</td>}
+                  {owner && <td data-col="profit" className={`px-2 py-1.5 text-right ${profit !== null && profit < 0 ? "text-ax-error" : ""}`}>{profit !== null ? usd.format(profit) : "—"}</td>}
                   <td data-col="notes" className="px-2 py-1.5">{r.notes ?? ""}</td>
                 </tr>
               );
             })}
-            {visible.length === 0 && <tr><td colSpan={owner ? 15 : 11} className="px-3 py-10 text-center text-ink-soft">{rows.length === 0 ? "No items yet." : "No items match. Try clearing the filters."}</td></tr>}
+            {visible.length === 0 && <tr><td colSpan={owner ? 15 : 11} className="px-3 py-10 text-center text-ax-text-secondary">{rows.length === 0 ? "No items yet." : "No items match. Try clearing the filters."}</td></tr>}
           </tbody>
         </table>
       </div>
 
-      <ul className="space-y-3 lg:hidden" aria-label="Trading items">
-        {visible.map((r) => {
-          const c = costs[r.id];
-          const profit = c && r.sale_price !== null ? num(r.sale_price) - num(c.purchase_price) : null;
-          const facts: Fact[] = [["Date", fmtDate(r.trade_date)]];
-          if (owner) facts.push(["Vendor", c?.vendor ?? "—"], ["Purchase Price", c ? usd.format(num(c.purchase_price)) : "—"], ["Profit/Loss", profit !== null ? usd.format(profit) : "—"]);
-          facts.push(
-            ["Date Sold", fmtDate(r.date_sold)], ["Sold To", r.sold_to ?? "—"],
-            ["Memo", <MemoRef key="m" memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} />],
-            ["Memo Paid", r.memo_paid !== null ? usd.format(num(r.memo_paid)) : "—"], ["Memo Balance", r.memo_balance !== null ? usd.format(num(r.memo_balance)) : "—"],
-            ["Out with", outWith(holds[r.id])],
-            ["Notes", r.notes ?? "—"],
-          );
-          return (
-            <Tile key={r.id} title={`#${r.sr_no} · ${r.item}`} subtitle={fmtDate(r.trade_date)}
-              right={<><p className="font-medium">{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</p>{badge(effective(r, holds))}</>}
-              facts={facts} href={canEdit ? `/dashboard/trading/${r.id}` : undefined} hrefLabel="Open / edit" />
-          );
-        })}
-        {visible.length === 0 && <TileEmpty>{rows.length === 0 ? "No items yet." : "No items match."}</TileEmpty>}
-      </ul>
+      <Card padding={0} className="lg:hidden">
+        {visible.length === 0 ? (
+          <VStack padding={6}><Text color="secondary" justify="center" display="block">{rows.length === 0 ? "No items yet." : "No items match. Try clearing the filters."}</Text></VStack>
+        ) : (
+          <List hasDividers edge="padded" aria-label="Trading items">
+            {visible.map((r) => {
+              const c = costs[r.id];
+              const profit = c && r.sale_price !== null ? num(r.sale_price) - num(c.purchase_price) : null;
+              return (
+                <ListItem
+                  key={r.id}
+                  href={canEdit ? `/dashboard/trading/${r.id}` : undefined}
+                  align="start"
+                  label={`#${r.sr_no} · ${r.item}`}
+                  description={
+                    <VStack gap={1} as="span">
+                      <Text type="supporting" color="secondary">{fmtDate(r.trade_date)}{owner && c?.vendor ? ` · from ${c.vendor}` : ""}</Text>
+                      {badge(effective(r, holds))}
+                      {(r.sold_to || holds[r.id]) && <Text type="supporting" color="secondary">{r.sold_to ? `Sold to ${r.sold_to}` : `Out with ${outWith(holds[r.id])}`}</Text>}
+                      {owner && profit !== null && <Text type="supporting" color="secondary">Profit {usd.format(profit)}</Text>}
+                    </VStack>
+                  }
+                  endContent={<Text type="label" hasTabularNumbers color={r.sale_price !== null ? "primary" : "secondary"}>{r.sale_price !== null ? usd.format(num(r.sale_price)) : "Not sold"}</Text>}
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
 
       {pages > 1 && (
-        <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <span className="text-ink-soft">Page {current} of {pages}</span>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {step("«", "First page", 1, current > 1)}
-            {step("‹", "Previous page", current - 1, current > 1)}
-            <div className="hidden items-center gap-1.5 sm:flex">
-              {pageWindow(current, pages).map((n, i) =>
-                n === "…" ? <span key={`gap-${i}`} aria-hidden className="px-1 text-ink-soft">…</span> : (
-                  <button key={n} type="button" onClick={() => setPage(n)} aria-current={n === current ? "page" : undefined} aria-label={`Page ${n}`}
-                    className={clsx(box, n === current ? "border-forest bg-forest font-semibold text-ivory" : "border-gold-soft bg-white hover:bg-parchment")}>{n}</button>
-                ),
-              )}
-            </div>
-            {step("›", "Next page", current + 1, current < pages)}
-            {step("»", "Last page", pages, current < pages)}
-          </div>
-        </nav>
+        <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
+          <Text type="supporting" color="secondary">Page {current} of {pages}</Text>
+          <Pagination page={current} totalPages={pages} onChange={setPage} label="Trading pages" />
+        </HStack>
       )}
     </>
   );

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { mergeBuyers, renameBuyer } from "@/app/actions/buyers";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
+import { Grid } from "@astryxdesign/core/Grid";
+import { HStack, VStack } from "@astryxdesign/core/Stack";
 
 /** Owner only: rename a buyer. */
 export function RenameBuyer({ id, name }: { id: string; name: string }) {
@@ -23,11 +25,13 @@ export function RenameBuyer({ id, name }: { id: string; name: string }) {
           if (r.error) setError(r.error); else { toast.success("Buyer renamed."); router.refresh(); }
         });
       }}
-      className="flex flex-wrap items-end gap-3"
+      className="space-y-3"
     >
-      <div className="min-w-[14rem] flex-1"><Field id="buyer-name" label="Buyer name" value={value} onChange={(e) => setValue(e.target.value)} maxLength={120} required /></div>
-      <Button type="submit" variant="ghost" loading={pending} disabled={value.trim() === name}>Rename</Button>
-      {error && <div className="w-full"><Notice tone="error">{error}</Notice></div>}
+      <Grid columns={{ minWidth: 220, repeat: "fit" }} gap={3} align="end">
+        <Field id="buyer-name" label="Buyer name" value={value} onChange={(e) => setValue(e.target.value)} maxLength={120} required />
+        <HStack><Button type="submit" variant="ghost" loading={pending} disabled={value.trim() === name}>Rename</Button></HStack>
+      </Grid>
+      {error && <Notice tone="error">{error}</Notice>}
     </form>
   );
 }
@@ -39,7 +43,7 @@ export function MergeBuyers({ from, into }: { from: { id: string; name: string }
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   return (
-    <div className="space-y-2">
+    <VStack gap={2} as="span">
       <Button
         type="button"
         variant="ghost"
@@ -56,6 +60,6 @@ export function MergeBuyers({ from, into }: { from: { id: string; name: string }
         Keep “{into.name}”
       </Button>
       {error && <Notice tone="error">{error}</Notice>}
-    </div>
+    </VStack>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
@@ -10,9 +9,11 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { PAGE_SIZE, buildQuery, fmtDate, num, parsePage, pickSort, usd } from "@/lib/ledger";
-import { HISTORY_FILTERS, MONEY_STATUS_LABEL, isMoneyStatus, moneyStatusHelp } from "@/lib/money";
+import { PAGE_SIZE, fmtDate, num, parsePage, pickSort, usd } from "@/lib/ledger";
+import { HISTORY_FILTERS, MONEY_STATUS_LABEL, isMoneyStatus } from "@/lib/money";
+import { ArrowRight } from "lucide-react";
 import { KpiStrip, type Kpi } from "@/components/kpi";
+import { HistoryFilter, HistoryPages } from "./history-controls";
 import { MoneyActions } from "@/components/money-actions";
 import { MoneySendForm } from "@/components/money-send-form";
 
@@ -34,12 +35,18 @@ function TransferList({ items, userId, isOwner, label }: { items: Row[]; userId:
             <ListItem
               key={String(r.id)}
               align="start"
-              label={`${String(r.from_name)} → ${String(r.to_name)}`}
+              label={
+                <HStack gap={1.5} vAlign="center" as="span">
+                  <Text type="label">{String(r.from_name)}</Text>
+                  <ArrowRight className="size-4 text-ax-text-secondary" aria-label="to" />
+                  <Text type="label">{String(r.to_name)}</Text>
+                </HStack>
+              }
               description={
                 <VStack gap={1.5} as="span">
                   <Text type="supporting" color="secondary">Transfer #{String(r.seq)} · sent {fmtDate(String(r.sent_on))}{st === "accepted" && r.accepted_at ? ` · logged ${fmtDate(String(r.accepted_at).slice(0, 10))}` : ""}</Text>
                   {typeof r.note === "string" && r.note && <Text type="supporting">Note: {r.note}</Text>}
-                  <Text type="supporting" color="secondary">{moneyStatusHelp(st, mine, String(r.to_name))}{typeof r.resolved_note === "string" && r.resolved_note ? ` Reason: ${r.resolved_note}` : ""}</Text>
+                  {typeof r.resolved_note === "string" && r.resolved_note && <Text type="supporting" color="secondary">Reason: {r.resolved_note}</Text>}
                   <MoneyActions id={String(r.id)} status={st} isReceiver={mine === "receiver"} isSender={mine === "sender"} isOwner={isOwner} />
                 </VStack>
               }
@@ -98,8 +105,6 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     : isStaff ? "Money sent to you appears here. Accept it once you have received it, and only then is it logged."
     : "Every transfer between sellers and staff. Only accepted transfers count as logged.";
 
-  const historyHref = (f: string, p?: number) => `/dashboard/money${buildQuery({ status: f === "all" ? undefined : f, page: p && p > 1 ? String(p) : undefined })}`;
-
   return (
     <VStack gap={6} maxWidth={896}>
       <VStack gap={1}>
@@ -112,7 +117,10 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
       {isSeller && <MoneySendForm recipients={(recipientRes?.data ?? []) as { user_id: string; name: string }[]} />}
 
       <VStack gap={3}>
-        <Heading level={2}>{isStaff ? "Waiting for you" : "Waiting to be accepted"}</Heading>
+        <VStack gap={1}>
+          <Heading level={2}>{isStaff ? "Waiting for you" : "Waiting to be accepted"}</Heading>
+          <Text type="supporting" color="secondary">{isStaff ? "Check your account, then accept or reject each one. Only accepted money is logged." : "Each one is logged only once the person it was sent to accepts it."}</Text>
+        </VStack>
         {pending.length > 0
           ? <TransferList items={pending} userId={session.userId} isOwner={isOwner} label="Waiting transfers" />
           : <Card padding={5}><Text color="secondary">{isStaff ? "Nothing is waiting for you." : "Nothing is waiting. Every transfer has been answered."}</Text></Card>}
@@ -122,6 +130,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         <VStack gap={3}>
           <Heading level={2}>Totals by person</Heading>
           <Card padding={0}>
+            <VStack className="hidden lg:flex">
             <Table density="compact" aria-label="Money logged between people">
               <TableHeader>
                 <TableRow isHeaderRow>
@@ -144,31 +153,35 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
                 ))}
               </TableBody>
             </Table>
+            </VStack>
+            <VStack className="lg:hidden">
+              <List hasDividers edge="padded" aria-label="Money logged between people">
+                {balances.map((b) => (
+                  <ListItem
+                    key={`${b.from_user}-${b.to_user}`}
+                    label={`${String(b.from_name)} to ${String(b.to_name)}`}
+                    description={`${num(b.pending_total) > 0 ? `${usd.format(num(b.pending_total))} waiting · ` : ""}${b.last_logged_at ? `last logged ${fmtDate(String(b.last_logged_at).slice(0, 10))}` : "nothing logged yet"}`}
+                    endContent={<Text type="label" hasTabularNumbers>{usd.format(num(b.logged_total))}</Text>}
+                  />
+                ))}
+              </List>
+            </VStack>
           </Card>
         </VStack>
       )}
 
       <VStack gap={3}>
         <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
-          <Heading level={2}>History</Heading>
-          <HStack gap={1} wrap="wrap" as="nav" aria-label="Filter history">
-            {HISTORY_FILTERS.map((f) => (
-              <Button key={f} size="sm" href={historyHref(f)} label={FILTER_LABEL[f]} variant={f === status ? "secondary" : "ghost"} aria-current={f === status ? "page" : undefined} />
-            ))}
-          </HStack>
+          <VStack gap={1}>
+            <Heading level={2}>History</Heading>
+            <Text type="supporting" color="secondary">Answered transfers. Logged ones count in the totals; rejected, cancelled and reversed ones do not.</Text>
+          </VStack>
+          <HistoryFilter status={status} options={HISTORY_FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f] }))} />
         </HStack>
         {rows.length > 0
           ? <TransferList items={rows} userId={session.userId} isOwner={isOwner} label="Transfer history" />
           : <Card padding={5}><Text color="secondary">{status === "all" ? "Nothing here yet." : "Nothing with that status."}</Text></Card>}
-        {pages > 1 && (
-          <HStack gap={3} justify="between" vAlign="center" as="nav" aria-label="Pages">
-            <Text type="supporting" color="secondary">Page {page} of {pages}</Text>
-            <HStack gap={2}>
-              {page > 1 && <Button size="sm" href={historyHref(status, page - 1)} label="Previous" />}
-              {page < pages && <Button size="sm" href={historyHref(status, page + 1)} label="Next" />}
-            </HStack>
-          </HStack>
-        )}
+        {pages > 1 && <HistoryPages status={status} page={page} pages={pages} />}
       </VStack>
     </VStack>
   );
