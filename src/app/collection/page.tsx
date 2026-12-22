@@ -48,9 +48,6 @@ export default function CollectionPage() {
 
       <main className="mx-auto max-w-7xl px-5 pb-20 pt-12 sm:px-6 sm:pt-16">
         <h1 className="font-display text-5xl font-light leading-tight sm:text-6xl">The catalogue</h1>
-        <p className="mt-4 max-w-xl font-light text-mauve sm:text-lg">
-          A few pieces of each type, all set with lab-grown diamonds. Sign in to see the full catalogue, live stock and trade prices.
-        </p>
         {PREVIEW.map((t) => (
           <section key={t.id} id={t.id} aria-labelledby={`${t.id}-title`} className="scroll-mt-32 pt-16">
             <h2 id={`${t.id}-title`} className="font-display text-4xl font-light sm:text-5xl">{t.title}</h2>

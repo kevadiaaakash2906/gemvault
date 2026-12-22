@@ -20,10 +20,10 @@ export function RequestsList({ rows, error }: { rows: RequestRowView[]; error: b
       ) : rows.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-ink-soft">Nothing sent yet.</p>
-          <Link href="/portal" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-forest px-5 text-sm font-medium text-ivory hover:bg-forest-deep">Browse the catalogue</Link>
+          <Link href="/portal" className="mt-3 inline-flex min-h-11 items-center bg-forest px-5 text-sm font-medium text-ivory hover:bg-forest-deep">Browse the catalogue</Link>
         </div>
       ) : (
-        <ul className="divide-y divide-gold-soft/70 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gold-soft/70">
+        <ul className="divide-y divide-gold-soft/70 border border-gold-soft bg-white">
           {rows.map((r) => {
             const pieces = r.items.reduce((n, i) => n + i.qty, 0);
             return (
@@ -38,11 +38,11 @@ export function RequestsList({ rows, error }: { rows: RequestRowView[]; error: b
                   </summary>
                   <div className="space-y-3 px-4 pb-4 text-sm">
                     <ul className="flex flex-wrap gap-1.5">
-                      {r.items.map((i) => <li key={`${i.kind}:${i.title}`} className="rounded-full bg-parchment px-2.5 py-1">{i.title}{i.qty > 1 && <span className="text-ink-soft"> × {i.qty}</span>}</li>)}
+                      {r.items.map((i) => <li key={`${i.kind}:${i.title}`} className="bg-parchment px-2.5 py-1">{i.title}{i.qty > 1 && <span className="text-ink-soft"> × {i.qty}</span>}</li>)}
                     </ul>
                     {r.note && <p className="whitespace-pre-line text-ink-soft">“{r.note}”</p>}
                     {r.staff_note && (
-                      <div className="rounded-xl bg-parchment/60 px-3 py-2">
+                      <div className="bg-parchment/60 px-3 py-2">
                         <p className="text-xs font-medium text-forest">Vinere</p>
                         <p className="whitespace-pre-line">{r.staff_note}</p>
                       </div>

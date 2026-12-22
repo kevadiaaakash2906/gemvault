@@ -29,9 +29,9 @@ export default async function PortalPage() {
   const items = await buildCatalogueItems(supabase, cat.items, await loadGallery(supabase), 3600);
   return (
     <PortalShell active="/portal" name={buyerName(session.fullName, session.email)}>
-      <div className="print:hidden">
-        <h1 className="font-display text-3xl font-light text-forest sm:text-4xl">Welcome, <em className="rose-text-dark">{buyerName(session.fullName, session.email)}</em></h1>
-        <p className="mt-1 text-sm text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock today. All diamonds are lab-grown. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add one to your list.</p>
+      <div className="pb-4 print:hidden">
+        <h1 className="font-display text-5xl font-light leading-tight text-forest sm:text-6xl">The catalogue</h1>
+        <p className="mt-4 max-w-xl font-light text-ink-soft sm:text-lg">Welcome, {buyerName(session.fullName, session.email)}. All diamonds are lab-grown.</p>
       </div>
       <BuyerCatalogue items={items} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
     </PortalShell>

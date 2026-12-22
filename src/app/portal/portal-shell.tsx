@@ -16,9 +16,9 @@ export function buyerName(fullName: string | null, email: string): string {
  */
 export function PortalShell({ active, tabs = true, name, children }: { active?: Page; tabs?: boolean; name?: string; children: React.ReactNode }) {
   return (
-    <div className={`${LUX} min-h-dvh bg-pearl`}>
+    <div className={`${LUX} min-h-dvh bg-white text-noir`}>
       <PortalHeader active={active} tabs={tabs} name={name} />
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 pb-28 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto max-w-7xl space-y-6 px-5 py-10 pb-28 sm:px-6 sm:py-14">{children}</main>
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function PortalTitle({ title, sub, children }: { title: string; sub?: str
       <Link href="/portal" className="inline-flex min-h-9 items-center gap-1.5 text-sm text-ink-soft hover:text-forest print:hidden"><ArrowLeft className="size-4" aria-hidden /> Catalogue</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-light text-forest sm:text-4xl">{title}</h1>
+          <h1 className="font-display text-5xl font-light leading-tight text-forest sm:text-6xl">{title}</h1>
           {sub && <p className="mt-0.5 text-sm text-ink-soft">{sub}</p>}
         </div>
         {children}
