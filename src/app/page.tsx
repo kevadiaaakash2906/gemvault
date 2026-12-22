@@ -3,14 +3,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, ShieldCheck, Truck, User } from "lucide-react";
-import { Jewel } from "@/components/site/jewels";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
 import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { SITE, whatsappLink } from "@/lib/site";
-import { BANNERS, CATEGORIES, FEATURED, HERO_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -100,9 +99,9 @@ export default function Home() {
                       </ul>
                     </div>
                   ))}
-                  <Link href={SHOP} className="group relative block overflow-hidden bg-champagne">
-                    <VisualBox v={BANNERS.necklaces} className="aspect-[4/3]" />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 font-display text-2xl text-white">Necklaces</span>
+                  <Link href={SHOP} className="group relative block self-start overflow-hidden">
+                    <VisualBox v={MENU_VISUAL} className="aspect-[4/3]" />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 font-display text-2xl text-white">Tennis bracelets</span>
                   </Link>
                 </div>
               </div>
@@ -143,7 +142,7 @@ export default function Home() {
               </div>
             </div>
             <div data-reveal="zoom" className="order-1 lg:order-2">
-              <VisualBox v={HERO_VISUAL} className="aspect-[4/5] max-h-[78vh] w-full" priority />
+              <VisualBox v={HERO} className="aspect-[4/5] max-h-[78vh] w-full" priority />
             </div>
           </div>
         </section>
@@ -152,11 +151,11 @@ export default function Home() {
         <section id="collections" className="scroll-mt-24 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Looking for something more…" />
-            <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+            <ul className="mt-10 grid grid-cols-2 gap-4 max-md:[&>li:first-child]:col-span-2 sm:gap-5 md:grid-cols-3">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
                   <Link href={SHOP} className="group block">
-                    <VisualBox v={{ kind: c.kind, metal: c.metal, video: c.video, image: c.poster }} className="aspect-[4/5]" />
+                    <VisualBox v={c} className={i === 0 ? "aspect-square md:aspect-[4/5]" : "aspect-[4/5]"} />
                     <div className="mt-4 flex items-center justify-between gap-2">
                       <span className="font-display text-2xl font-medium">{c.name}</span>
                       <span className="hidden text-[0.65rem] uppercase tracking-[0.22em] text-mauve transition-colors group-hover:text-noir sm:inline">Shop now</span>
@@ -198,8 +197,8 @@ export default function Home() {
         {/* Two editorial banners */}
         <section className="px-5 sm:px-6">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
-            <Banner v={BANNERS.earrings} title="Diamond earrings" text="Light-catching studs, hoops and drops." cta="Shop earrings" />
-            <Banner v={BANNERS.rings} title="Statement rings" text="Solitaires, halos and three-stone designs." cta="Shop rings" delay={120} />
+            <Banner v={BANNERS.fancy} title="Fancy-shape bracelets" text="Emerald, pear, marquise and oval cuts, side by side." cta="Shop bracelets" />
+            <Banner v={BANNERS.cushion} title="Bezel settings" text="Clean metal edges around every diamond." cta="Shop bezel designs" delay={120} />
           </div>
         </section>
 
@@ -216,13 +215,7 @@ export default function Home() {
                   <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
                     <Link href={SHOP} className="group block">
                       <div className="relative overflow-hidden bg-champagne">
-                        {p.image ? (
-                          <Image src={p.image} alt="" width={600} height={600} className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                        ) : (
-                          <div className="flex aspect-square items-center justify-center transition-transform duration-700 group-hover:scale-105">
-                            <Jewel kind={p.kind} metal={p.metal} className="w-3/4 drop-shadow-[0_18px_24px_rgba(58,20,38,0.25)]" />
-                          </div>
-                        )}
+                        <Image src={p.image} alt="" width={600} height={600} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 42vw, 72vw" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       </div>
                       <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
                       <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
@@ -236,35 +229,16 @@ export default function Home() {
         </section>
 
         {/* Full-width banner */}
-        <WideBanner v={BANNERS.necklaces} title="Necklaces that define elegance" text="From delicate tennis styles to statement diamond pieces." cta="Explore necklaces" />
-
-        {/* Shop by category */}
-        <section className="py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6">
-            <Heading title="Shop by category" text="Pieces for the big day and for every day." center />
-            <div className="mt-10">
-              <Rail label="Categories">
-                {[...CATEGORIES.map((c) => ({ name: c.name, v: { kind: c.kind, metal: c.metal, video: c.video, image: c.poster } as Visual })), { name: "Pendants", v: BANNERS.pendants as Visual }, { name: "Bridal", v: { kind: "bridal", metal: "white" } as Visual }].map((c) => (
-                  <li key={c.name} className="w-[60%] shrink-0 snap-start sm:w-[32%] lg:w-[calc((100%-80px)/5)]">
-                    <Link href={SHOP} className="group block">
-                      <VisualBox v={c.v} className="aspect-square rounded-full" />
-                      <h3 className="mt-4 text-center font-display text-xl font-medium group-hover:text-rose-deep">{c.name}</h3>
-                    </Link>
-                  </li>
-                ))}
-              </Rail>
-            </div>
-          </div>
-        </section>
+        <WideBanner v={BANNERS.necklace} title="Necklaces that define elegance" text="From delicate tennis styles to statement diamond pieces." cta="Explore necklaces" />
 
         {/* Bespoke spotlight */}
         <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-24">
             <div data-reveal="left">
-              <VisualBox v={{ kind: "bridal", metal: "rose" }} className="aspect-square" dark />
+              <VisualBox v={BANNERS.bespoke} className="aspect-square" />
             </div>
             <div data-reveal="right" style={d(150)}>
-              <p className={`${eyebrow} text-rose-soft`}>More than just a ring</p>
+              <p className={`${eyebrow} text-rose-soft`}>Your design, our workshop</p>
               <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, <em className="text-rose-soft">made for your client</em></h2>
               <p className="mt-6 font-light text-white/75 sm:text-lg">
                 Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched diamonds and inspected before it leaves our workshop.
@@ -285,8 +259,8 @@ export default function Home() {
         {/* Two more banners */}
         <section className="px-5 pt-16 sm:px-6 sm:pt-24">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
-            <Banner v={BANNERS.bracelets} title="Diamond bracelets" text="Refined sparkle for every wrist." cta="Shop bracelets" />
-            <Banner v={BANNERS.pendants} title="Minimal diamond drops" text="Delicate pendants with effortless brilliance." cta="Shop pendants" delay={120} />
+            <Banner v={BANNERS.baguette} title="Emerald-cut lines" text="Long, clean stones set end to end." cta="Shop emerald cuts" />
+            <Banner v={BANNERS.emerald} title="Mixed cuts" text="Emerald and round diamonds, one after the other." cta="Shop mixed cuts" delay={120} />
           </div>
         </section>
 
@@ -304,7 +278,7 @@ export default function Home() {
         </section>
 
         {/* Full-width statement banner */}
-        <WideBanner v={BANNERS.statement} title="Made to be noticed" text="Statement diamond earrings for unforgettable moments." cta="Shop statement earrings" />
+        <WideBanner v={BANNERS.statement} title="Made to be noticed" text="A full line of emerald cuts, each in its own bezel." cta="Shop statement bracelets" />
 
         {/* Our story + FAQ */}
         <section id="story" className="scroll-mt-24 py-16 sm:py-24">
@@ -383,28 +357,27 @@ function Heading({ title, text, center }: { title: string; text?: string; center
   );
 }
 
-/** A video, a photo, or a drawing of the piece when neither is set. Decorative: the label next to it names it. */
-function VisualBox({ v, className = "", dark, priority }: { v: Visual; className?: string; dark?: boolean; priority?: boolean }) {
+/** A looping video with its still, or a photo. Decorative: the label next to it names it. */
+function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; className?: string; priority?: boolean; position?: string }) {
+  const fit = `size-full object-cover ${position} transition-transform duration-700 group-hover:scale-105`;
   return (
-    <div className={`relative overflow-hidden ${v.video || v.image || dark ? "bg-black" : "bg-champagne"} ${className}`}>
-      {v.video ? (
-        <LoopVideo src={v.video} poster={v.image} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-      ) : v.image ? (
-        <Image src={v.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className="object-cover transition-transform duration-700 group-hover:scale-105" />
-      ) : (
-        <div className={`flex size-full items-center justify-center transition-transform duration-700 group-hover:scale-105 ${dark ? "bg-[radial-gradient(circle_at_50%_45%,#2b2026,#000_70%)]" : "bg-[radial-gradient(circle_at_50%_40%,#fff,#f7f0e6_70%)]"}`}>
-          <Jewel kind={v.kind} metal={v.metal} className="w-[70%] max-w-md drop-shadow-[0_24px_30px_rgba(58,20,38,0.25)]" />
-        </div>
-      )}
+    <div className={`relative overflow-hidden bg-black ${className}`}>
+      {v.video
+        ? <LoopVideo src={v.video} poster={v.image} className={fit} />
+        : <Image src={v.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className={fit} />}
     </div>
   );
 }
 
 function Banner({ v, title, text, cta, delay = 0 }: { v: Visual; title: string; text: string; cta: string; delay?: number }) {
   return (
-    <Link href={SHOP} data-reveal="zoom" style={d(delay)} className="group relative block overflow-hidden">
-      <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" dark />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-6 pt-20 text-white sm:p-8 sm:pt-24">
+    <Link href={SHOP} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
+      {/* The words sit on black under the piece, never over the diamonds; the picture fades into them. */}
+      <div className="relative">
+        <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black to-transparent" aria-hidden />
+      </div>
+      <div className="p-6 pt-2 text-white sm:p-8 sm:pt-2">
         <h2 className="font-display text-3xl font-light sm:text-4xl">{title}</h2>
         <p className="mt-1 font-light text-white/85">{text}</p>
         <span className="mt-4 inline-block text-[0.68rem] font-medium uppercase tracking-[0.22em] underline underline-offset-[6px]">{cta}</span>
@@ -415,9 +388,9 @@ function Banner({ v, title, text, cta, delay = 0 }: { v: Visual; title: string; 
 
 function WideBanner({ v, title, text, cta }: { v: Visual; title: string; text: string; cta: string }) {
   return (
-    <section className="group relative overflow-hidden">
-      <VisualBox v={v} className="h-[70vh] min-h-[26rem] w-full" dark />
-      <div className="absolute inset-0 flex items-center bg-gradient-to-r from-black/65 via-black/30 to-transparent">
+    <section className="group relative overflow-hidden bg-black">
+      <VisualBox v={v} className="w-full max-md:aspect-square md:h-[70vh] md:min-h-[26rem]" position="max-md:object-[100%_50%]" />
+      <div className="flex items-center max-md:pb-14 md:absolute md:inset-0">
         <div data-reveal="left" className="mx-auto w-full max-w-7xl px-5 text-white sm:px-6">
           <h2 className="max-w-md font-display text-4xl font-light leading-tight sm:text-6xl">{title}</h2>
           <p className="mt-4 max-w-sm font-light text-white/85 sm:text-lg">{text}</p>
