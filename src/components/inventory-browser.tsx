@@ -52,7 +52,7 @@ function detailRows(i: CatalogueItem): [string, string][] {
   add(i.shapes.length > 1 ? "Diamond shapes" : "Diamond shape", i.shapes.join(", "));
   add("Carat weight", caratLabel(i));
   add("Gold", i.metal ?? "");
-  if (i.kind === "Order") add("Diamonds", rangeLabel(i.specs.dia, "lab-grown", 0) || "Lab-grown");
+  if (i.kind === "Order") add("Diamonds", rangeLabel(i.specs.dia, "", 0));
   add("Colour stone", rangeLabel(i.specs.colour, "ct"));
   add("Gross weight", rangeLabel(i.specs.gross, "g", 3));
   add("Net weight", rangeLabel(i.specs.net, "g", 3));
@@ -165,6 +165,9 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
   const soldOut = items.filter((i) => i.count === 0 && !i.madeToOrder).length;
   const shown = useMemo(() => (showSoldOut ? items : items.filter((i) => i.count > 0 || i.madeToOrder)), [items, showSoldOut]);
+  // When most of the dated designs on show are new, a "New" mark on every tile says nothing.
+  const dated = shown.filter((i) => i.added);
+  const markNew = dated.filter((i) => isNew(i.added)).length * 2 <= dated.length;
   // One heading per type, like the website, unless the buyer picked a type or another order.
   const byType = !type && sort === "name" && types.length > 1;
   const groups = useMemo(() => {
@@ -250,7 +253,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
             <div role="group" aria-label="Jewelry type" className="rail flex justify-between gap-x-4 overflow-x-auto max-sm:w-full sm:gap-x-8">
               {["", ...types].map((t) => (
                 <button key={t || "all"} type="button" aria-pressed={type === t} onClick={() => pickType(t)}
-                  className={clsx("-mb-px min-h-11 shrink-0 border-b-2 text-[0.7rem] font-medium uppercase tracking-[0.06em] transition-colors sm:tracking-[0.18em]",
+                  className={clsx("-mb-px min-h-11 shrink-0 border-b-2 text-xs font-medium uppercase tracking-[0.06em] transition-colors sm:tracking-[0.18em]",
                     type === t ? "border-forest text-forest" : "border-transparent text-ink-soft hover:text-forest")}>
                   {t ? `${t}s` : "All"}
                 </button>
@@ -327,7 +330,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                   <button type="button" onClick={() => openPiece(i.key)} className="group flex w-full flex-1 flex-col text-left">
                     <div data-tile={i.key} className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
                       <div data-tile-photo className="size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
-                      {isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
+                      {markNew && isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
                       <FloatingStock item={i} className="right-2 top-2" />
                       {(videos || extra) && (
                         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
@@ -336,8 +339,9 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                         </span>
                       )}
                     </div>
-                    <span className="mt-3 block text-xs text-gold-deep">{[i.kind === "Order" && "Lab-grown", i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")].filter(Boolean).join(" · ")}</span>
-                    <span className="mt-1 block w-full break-words font-display text-xl font-medium leading-snug text-forest">{i.title}</span>
+                    {/* Under a heading such as "Rings" the type would only repeat it. */}
+                    {!g.title && <span className="mt-3 block text-xs text-gold-deep">{i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</span>}
+                    <span className={clsx(g.title ? "mt-3" : "mt-1", "block w-full break-words font-display text-xl font-medium leading-snug text-forest")}>{i.title}</span>
                     <span className="mt-1 text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
                     {i.price != null && <span className="mt-1 font-medium text-forest">{usd.format(i.price)}</span>}
                   </button>
@@ -364,7 +368,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
               <div>
                 <p className="flex items-center gap-2 text-xs text-gold-deep md:pr-10">
                   {cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}
-                  {isNew(cur.added) && <span className="bg-gold-deep px-1.5 py-0.5 font-medium uppercase tracking-wider text-white">New</span>}
+                  {markNew && isNew(cur.added) && <span className="bg-gold-deep px-1.5 py-0.5 font-medium uppercase tracking-wider text-white">New</span>}
                   <span className="ml-auto text-ink-soft">{idx + 1} of {filtered.length}</span>
                 </p>
                 <h2 className="mt-1 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>

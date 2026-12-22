@@ -55,7 +55,7 @@ export default async function BuyerAccessPage() {
     <VStack gap={6} className="max-w-4xl">
       <PageHeader
         title="Buyer access"
-        description="Buyers sign up at /register with their email and a password. They see nothing until you approve them here. Link an approved buyer to their name in the books, and they can see their own memos, payments and balance under My account. People without a role who are not buyers (for example future staff) also appear in the waiting list, so approve only the buyers."
+        description="Buyers sign up with Request access on the website. They see nothing until you approve them here. Link an approved buyer to their name in the books, and they can see their own memos, payments and balance under My account. People without a role who are not buyers (for example future staff) also appear in the waiting list, so approve only the buyers."
       />
       {error && <Banner status="error" collapsible={false} title="Could not load the list. Please refresh the page." />}
       {section("pending", "Waiting for approval", pending, "Nobody is waiting.", false)}

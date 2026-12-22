@@ -56,7 +56,7 @@ export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: bool
         <span aria-hidden />
         <Link href="/portal" aria-label="Catalogue"><Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-10 w-auto brightness-0" /></Link>
         <details ref={menu} className="group relative justify-self-end" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) seen(); }}>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-rose-deep sm:text-[0.7rem] sm:uppercase sm:tracking-[0.18em] [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-rose-deep sm:text-xs sm:uppercase sm:tracking-[0.18em] [&::-webkit-details-marker]:hidden">
             <User className="size-5 max-sm:hidden" aria-hidden />
             My account
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />

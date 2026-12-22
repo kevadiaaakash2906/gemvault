@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, ShieldCheck, Truck, User } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, Truck, User } from "lucide-react";
 import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
@@ -62,10 +62,9 @@ const FAQ = [
 ];
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-const eyebrow = "text-[0.68rem] font-medium uppercase tracking-[0.3em]";
-const btnDark = "inline-flex min-h-12 items-center justify-center gap-2 bg-noir px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-white transition-colors hover:bg-rose-deep";
-const btnLight = "inline-flex min-h-12 items-center justify-center gap-2 bg-white px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-noir transition-colors hover:bg-blush";
-const textLink = "group inline-flex min-h-11 items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] underline decoration-1 underline-offset-[6px]";
+const btnDark = "inline-flex min-h-12 items-center justify-center gap-2 bg-noir px-8 text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-rose-deep";
+const btnLight = "inline-flex min-h-12 items-center justify-center gap-2 bg-white px-8 text-xs font-medium uppercase tracking-[0.14em] text-noir transition-colors hover:bg-blush";
+const textLink = "group inline-flex min-h-11 items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] underline decoration-1 underline-offset-[6px]";
 
 export default function Home() {
   const wa = whatsappLink();
@@ -76,7 +75,7 @@ export default function Home() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-white focus:px-5 focus:py-2">Skip to content</a>
 
       {/* Announcement bar */}
-      <p className="bg-noir px-4 py-2.5 text-center text-[0.65rem] uppercase tracking-[0.25em] text-white/85">
+      <p className="bg-noir px-4 py-2.5 text-center text-xs uppercase tracking-[0.14em] text-white/85">
         For the trade only · <Link href={SHOP} className="underline underline-offset-4 hover:text-rose-soft">Request access</Link> to see live stock and prices
       </p>
 
@@ -99,7 +98,7 @@ export default function Home() {
               </div>
             </details>
             <div className="mega group/mega hidden lg:block">
-              <button type="button" className="flex min-h-11 items-center gap-1 px-3 text-[0.7rem] font-medium uppercase tracking-[0.2em]" aria-haspopup="true">
+              <button type="button" className="flex min-h-11 items-center gap-1 px-2 text-xs xl:px-3 font-medium uppercase tracking-[0.14em]" aria-haspopup="true">
                 Shop <ChevronDown className="size-3.5 transition-transform group-hover/mega:rotate-180 group-focus-within/mega:rotate-180" aria-hidden />
               </button>
               <div className="mega-panel absolute inset-x-0 top-full border-y border-noir/10 bg-white shadow-[0_30px_40px_-30px_rgba(0,0,0,0.25)]">
@@ -122,7 +121,7 @@ export default function Home() {
             </div>
             <div className="hidden lg:flex">
               {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="flex min-h-11 items-center px-3 text-[0.7rem] font-medium uppercase tracking-[0.2em] hover:text-rose-deep">{n.label}</Link>
+                <Link key={n.href} href={n.href} className="flex min-h-11 items-center whitespace-nowrap px-2 text-xs xl:px-3 font-medium uppercase tracking-[0.14em] hover:text-rose-deep">{n.label}</Link>
               ))}
             </div>
           </nav>
@@ -130,10 +129,10 @@ export default function Home() {
             <Image src="/vinere-logo-white.png" alt={SITE.name} width={212} height={92} priority className="h-10 w-auto brightness-0 sm:h-12" />
           </Link>
           <div className="flex items-center justify-end gap-1">
-            <Link href="/login" className="flex min-h-11 items-center gap-2 px-3 text-[0.7rem] font-medium uppercase tracking-[0.2em] hover:text-rose-deep" aria-label="Sign in">
+            <Link href="/login" className="flex min-h-11 items-center gap-2 px-3 text-xs font-medium uppercase tracking-[0.14em] hover:text-rose-deep" aria-label="Sign in">
               <User className="size-5" aria-hidden /><span className="hidden sm:inline">Sign in</span>
             </Link>
-            <Link href={SHOP} className="hidden min-h-11 items-center bg-noir px-5 text-[0.68rem] font-medium uppercase tracking-[0.2em] text-white hover:bg-rose-deep md:inline-flex">Request access</Link>
+            <Link href={SHOP} className="hidden min-h-11 items-center bg-noir px-5 text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-rose-deep md:inline-flex">Request access</Link>
           </div>
         </div>
       </header>
@@ -143,8 +142,7 @@ export default function Home() {
         <section className="bg-champagne">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
             <div data-reveal="fade" className="order-2 text-center lg:order-1 lg:text-left">
-              <p className={`${eyebrow} text-balance text-rose-deep`}>Lab-grown diamond jewellery · Trade only</p>
-              <h1 className="mt-5 font-display text-5xl font-light leading-[1.05] sm:text-6xl xl:text-7xl">
+              <h1 className="font-display text-5xl font-light leading-[1.05] sm:text-6xl xl:text-7xl">
                 Diamonds made for <em className="font-normal text-rose-deep">your counter</em>
               </h1>
               <p className="mx-auto mt-6 max-w-md font-light text-mauve sm:text-lg lg:mx-0">
@@ -152,7 +150,7 @@ export default function Home() {
               </p>
               <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link href={SHOP} className={btnDark}>Request trade access <ArrowRight className="size-4" aria-hidden /></Link>
-                <Link href={CATALOGUE} className="inline-flex min-h-12 items-center justify-center border border-noir px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors hover:bg-noir hover:text-white">See the catalogue</Link>
+                <Link href={CATALOGUE} className="inline-flex min-h-12 items-center justify-center border border-noir px-8 text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:bg-noir hover:text-white">See the catalogue</Link>
               </div>
             </div>
             <div data-reveal="zoom" className="order-1 lg:order-2">
@@ -164,7 +162,7 @@ export default function Home() {
         {/* Category tiles */}
         <section id="collections" className="scroll-mt-24 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
-            <Heading title="Looking for something more…" />
+            <Heading title="Shop by type" />
             <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
@@ -172,7 +170,7 @@ export default function Home() {
                     <VisualBox v={c} className="aspect-[4/5]" />
                     <div className="mt-4 flex items-center justify-between gap-2">
                       <span className="font-display text-2xl font-medium">{c.name}</span>
-                      <span className="hidden text-[0.65rem] uppercase tracking-[0.22em] text-mauve transition-colors group-hover:text-noir sm:inline">Shop now</span>
+                      <span className="hidden text-xs uppercase tracking-[0.14em] text-mauve transition-colors group-hover:text-noir sm:inline">Shop now</span>
                     </div>
                   </Link>
                 </li>
@@ -184,7 +182,7 @@ export default function Home() {
         {/* Brand statement */}
         <section className="border-y border-noir/10 py-16 text-center sm:py-24">
           <div data-reveal="blur" className="mx-auto max-w-3xl px-5">
-            <p className="font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">Selling <em className="text-rose-deep">sparkle</em>, not just stock</p>
+            <p className="font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">Selling sparkle, not just stock</p>
             <p className="mx-auto mt-5 max-w-xl font-light text-mauve sm:text-lg">Every piece is made by our craftsmen and checked by hand, so what you see in the catalogue is what arrives in your store.</p>
           </div>
         </section>
@@ -200,7 +198,7 @@ export default function Home() {
                     <span className="flex size-24 items-center justify-center rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush sm:size-28">
                       <ShapeIcon shape={s} className="size-12 text-noir transition-transform duration-500 group-hover:scale-110 sm:size-14" />
                     </span>
-                    <span className="text-[0.7rem] uppercase tracking-[0.2em]">{s}</span>
+                    <span className="text-xs uppercase tracking-[0.14em]">{s}</span>
                   </Link>
                 </li>
               ))}
@@ -240,7 +238,7 @@ export default function Home() {
                       </div>
                       <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
                       <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
-                      <p className="mt-2 text-[0.65rem] uppercase tracking-[0.2em] text-rose-deep">Sign in for trade price</p>
+                      <p className="mt-2 text-xs uppercase tracking-[0.14em] text-rose-deep">Sign in for trade price</p>
                     </Link>
                   </li>
                 ))}
@@ -250,7 +248,7 @@ export default function Home() {
         </section>
 
         {/* Full-width banner */}
-        <WideBanner href={shop("Necklaces")} v={BANNERS.necklace} title="Necklaces that define elegance" text="Lab-grown diamonds, from delicate tennis styles to statement pieces." cta="Explore necklaces" />
+        <WideBanner href={shop("Necklaces")} v={BANNERS.necklace} title="Necklaces that define elegance" text="From delicate tennis styles to statement pieces." cta="Explore necklaces" />
 
         {/* Bespoke spotlight */}
         <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
@@ -259,10 +257,9 @@ export default function Home() {
               <VisualBox v={BANNERS.bespoke} className="aspect-square" />
             </div>
             <div data-reveal="right" style={d(150)}>
-              <p className={`${eyebrow} text-rose-soft`}>Your design, our workshop</p>
-              <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, <em className="text-rose-soft">made for your client</em></h2>
+              <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, made for your client</h2>
               <p className="mt-6 font-light text-white/75 sm:text-lg">
-                Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched lab-grown diamonds and inspected before it leaves our workshop.
+                Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched diamonds and inspected before it leaves our workshop.
               </p>
               <ul className="mt-8 space-y-3 font-light">
                 {["Any shape, carat weight and metal", "Gross, net and diamond weights recorded for every piece", "Certificates on request for eligible stones"].map((t) => (
@@ -271,7 +268,7 @@ export default function Home() {
               </ul>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link href={ask("Bespoke order")} className={btnLight}>Start a bespoke order</Link>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-white/40 px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] hover:border-white hover:bg-white/10"><MessageCircle className="size-4" aria-hidden />WhatsApp us</a>}
+                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-white/40 px-8 text-xs font-medium uppercase tracking-[0.14em] hover:border-white hover:bg-white/10"><MessageCircle className="size-4" aria-hidden />WhatsApp us</a>}
               </div>
             </div>
           </div>
@@ -288,7 +285,7 @@ export default function Home() {
         {/* Pieces from the printed catalogue */}
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
-            <Heading title="More from the collection" text="Rings, earrings, pendants and bracelets in 14K gold, set with lab-grown diamonds." />
+            <Heading title="More from the collection" text="Rings, earrings, pendants and bracelets in 14K gold." />
             <div className="mt-10">
               <Rail label="More from the collection">
                 {COLLECTION.map((p) => (
@@ -311,7 +308,7 @@ export default function Home() {
             {SERVICES.map(({ icon: Icon, title, text }, i) => (
               <li key={title} data-reveal="fade" style={d(i * 100)} className="px-3 text-center">
                 <Icon className="mx-auto size-7 text-rose-deep" strokeWidth={1.3} aria-hidden />
-                <h3 className="mt-4 text-[0.72rem] font-medium uppercase tracking-[0.22em]">{title}</h3>
+                <h3 className="mt-4 text-xs font-medium uppercase tracking-[0.14em]">{title}</h3>
                 <p className="mx-auto mt-2 max-w-[15rem] text-sm font-light text-mauve">{text}</p>
               </li>
             ))}
@@ -325,17 +322,15 @@ export default function Home() {
         <section id="story" className="scroll-mt-24 py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
             <div data-reveal="left">
-              <p className={`${eyebrow} text-rose-deep`}>Our story</p>
-              <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">A workshop that sells to the trade</h2>
+              <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">A workshop that sells to the trade</h2>
               <p className="mt-6 font-light text-mauve sm:text-lg">
                 {SITE.name} makes lab-grown diamond jewellery for retailers and wholesalers. We keep our stock online so you can see what is ready to ship today, with the details you need to sell it, before you ever pick up the phone.
               </p>
-              <ShieldCheck className="mt-8 size-8 text-rose-deep" strokeWidth={1.3} aria-hidden />
             </div>
             <div id="faq" data-reveal="fade" style={d(120)} className="scroll-mt-24 divide-y divide-noir/10 border-y border-noir/10">
               {FAQ.map((f) => (
                 <details key={f.q} className="group">
-                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">
                     {f.q}
                     <span className="shrink-0 font-sans text-xl font-light transition-transform duration-300 group-open:rotate-45" aria-hidden>+</span>
                   </summary>
@@ -354,7 +349,6 @@ export default function Home() {
               {SITE.phone && <HelpCard icon={Phone} title="Call us" text={SITE.phone} href={`tel:${SITE.phone.replace(/\s/g, "")}`} cta="Call now" />}
               {wa && <HelpCard icon={MessageCircle} title="WhatsApp" text="Chat with our team" href={wa} cta="Chat now" external />}
               {SITE.email && <HelpCard icon={Mail} title="Email us" text={SITE.email} href={`mailto:${SITE.email}`} cta="Email us" />}
-              <HelpCard icon={User} title="Trade account" text="Request access to our live catalogue" href={SHOP} cta="Request access" />
             </ul>
           </div>
         </section>
@@ -422,7 +416,7 @@ function Banner({ v, title, text, cta, delay = 0, href = CATALOGUE }: { v: Visua
       <div className="p-6 pt-2 text-white sm:p-8 sm:pt-2">
         <h2 className="font-display text-3xl font-light sm:text-4xl">{title}</h2>
         <p className="mt-1 font-light text-white/85">{text}</p>
-        <span className="mt-4 inline-block text-[0.68rem] font-medium uppercase tracking-[0.22em] underline underline-offset-[6px]">{cta}</span>
+        <span className="mt-4 inline-block text-xs font-medium uppercase tracking-[0.14em] underline underline-offset-[6px]">{cta}</span>
       </div>
     </Link>
   );
@@ -449,7 +443,7 @@ function HelpCard({ icon: Icon, title, text, href, cta, external }: { icon: type
       <Icon className="size-7 text-rose-deep" strokeWidth={1.3} aria-hidden />
       <h3 className="mt-4 font-display text-2xl font-medium">{title}</h3>
       <p className="mt-1 break-all text-sm font-light text-mauve">{text}</p>
-      <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="mt-5 inline-flex min-h-11 items-center border border-noir px-6 text-[0.65rem] font-medium uppercase tracking-[0.22em] transition-colors hover:bg-noir hover:text-white">{cta}</a>
+      <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="mt-5 inline-flex min-h-11 items-center border border-noir px-6 text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:bg-noir hover:text-white">{cta}</a>
     </li>
   );
 }
@@ -457,7 +451,7 @@ function HelpCard({ icon: Icon, title, text, href, cta, external }: { icon: type
 function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <h2 className="text-[0.7rem] font-medium uppercase tracking-[0.25em] text-white">{title}</h2>
+      <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-white">{title}</h2>
       <ul className="mt-4 space-y-2.5 text-sm font-light">
         {links.map((l) => <li key={l.label}><Link href={l.href} className="hover:text-rose-soft">{l.label}</Link></li>)}
       </ul>

@@ -7,7 +7,7 @@ const TRAIL_COLOURS = ["#ffffff", "#f0cfc2", "#f6d98f", "#e6a990"];
 
 /**
  * Motion for the public home page. Renders nothing; it only adds behaviour:
- * - fades and zooms sections in as they scroll into view, and out again as they leave ([data-reveal] → .is-visible)
+ * - fades and zooms sections in the first time they scroll into view ([data-reveal] → .is-visible)
  * - marks the page as scrolled so the header turns solid (html[data-scrolled])
  * - moves [data-parallax] pieces at a different speed from the page
  * - follows the pointer for the soft spotlight ([data-spotlight]), the card tilt ([data-tilt])
@@ -49,7 +49,11 @@ export function SiteMotion() {
       root.dataset.motion = "on";
       const io = new IntersectionObserver(
         (entries) => {
-          for (const e of entries) e.target.classList.toggle("is-visible", e.isIntersecting);
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
         },
         { rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
       );

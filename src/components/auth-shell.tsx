@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LoopVideo } from "@/components/site/loop-video";
-import { Sparkles } from "@/components/site/sparkles";
 import { LUX } from "@/lib/lux-theme";
 import { SIGN_IN_VISUAL } from "@/lib/site-media";
 
@@ -9,17 +8,15 @@ import { SIGN_IN_VISUAL } from "@/lib/site-media";
 export function AuthShell({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
     <main className={`${LUX} grid min-h-dvh bg-pearl lg:grid-cols-[1.05fr_1fr]`}>
-      <section className="hero-bg-rose relative hidden flex-col items-center justify-center overflow-hidden px-10 text-center text-white lg:flex">
-        <Sparkles className="text-white/80" />
+      <section className="relative bg-black hidden flex-col items-center justify-center overflow-hidden px-10 text-center text-white lg:flex">
         <Link href="/" aria-label="Vinere Jewellery home" className="relative">
           <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-20 w-auto" />
         </Link>
-        <div className="relative mt-10 w-72">
-          <div className="halo pointer-events-none absolute inset-[-15%] rounded-full" aria-hidden />
-          <LoopVideo src={SIGN_IN_VISUAL.video!} poster={SIGN_IN_VISUAL.image} className="relative aspect-square w-full rounded-full object-cover shadow-[0_30px_60px_rgba(0,0,0,0.5)] ring-1 ring-rose-soft/40" />
+        <div className="relative mt-10 w-96">
+          <LoopVideo src={SIGN_IN_VISUAL.video!} poster={SIGN_IN_VISUAL.image} className="aspect-square w-full object-cover" />
         </div>
         <p className="relative mt-10 font-display text-3xl font-light">
-          Lab-grown diamond jewellery, <em className="rose-text">made for the trade.</em>
+          Lab-grown diamond jewellery, made for the trade.
         </p>
       </section>
       <div className="flex flex-col">

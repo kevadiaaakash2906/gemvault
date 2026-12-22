@@ -65,7 +65,7 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
   });
   const t = invoiceTotals(sections.flatMap((s) => s.lines.map((l) => l.amount)), taxRate, chosen.reduce((n, m) => n + num(m.total_paid), 0));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
+  const label = "text-xs font-semibold uppercase tracking-widest text-mauve";
   const back = `/dashboard/buyers/${id}`;
 
   return (
