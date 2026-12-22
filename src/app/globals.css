@@ -369,5 +369,7 @@ html:has(.auth-panel[open]) { overflow: hidden; padding-right: var(--scrollbar, 
 .piece-panel { view-transition-name: piece-panel; }
 .piece-photo { view-transition-name: piece-photo; }
 @supports (view-transition-name: none) { .piece-overlay, .piece-panel { animation: none; } }
-::view-transition-group(piece-panel), ::view-transition-group(piece-photo) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); overflow: clip; }
-::view-transition-old(piece-panel), ::view-transition-new(piece-panel), ::view-transition-old(piece-photo), ::view-transition-new(piece-photo) { width: 100%; height: 100%; object-fit: cover; object-position: center top; animation-duration: 240ms; }
+::view-transition-group(piece-panel), ::view-transition-group(piece-photo) { animation-duration: 750ms; animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); overflow: clip; }
+::view-transition-old(piece-panel), ::view-transition-new(piece-panel), ::view-transition-old(piece-photo), ::view-transition-new(piece-photo) { width: 100%; height: 100%; object-fit: cover; object-position: center top; animation-duration: 500ms; }
+/* The rest of the page dims and brightens along with it. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 600ms; }
