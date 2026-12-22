@@ -23,6 +23,8 @@ const stepButton = "grid size-11 shrink-0 place-items-center border border-gold-
 const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
 /** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
 const StockTag = ({ count }: { count: number }) => <Token label={stockText(count)} color={count === 0 ? "gray" : "blue"} size="sm" />;
+/** The stock label floating on a photo, always in the same corner. */
+const FloatingStock = ({ count, className }: { count: number; className: string }) => <span className={clsx("absolute z-10 flex rounded bg-white shadow-lg", className)}><StockTag count={count} /></span>;
 type Sort = "name" | "stock" | "new";
 /** The catalogue view a buyer starts with. Designs with no stock are hidden unless asked for, so a buyer can still enquire. */
 const VIEW_DEFAULTS = { q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false, showSoldOut: false, sort: "name" as Sort };
@@ -104,6 +106,7 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
             ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
             : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
       </div>
+      <FloatingStock count={item.count} className="left-3 top-3" />
       {many && (
         <>
           <button type="button" onClick={() => go(-1)} aria-label={`Previous photo or video of ${item.title}`} className={clsx(arrow, "left-2")}><ChevronLeft className="size-5" aria-hidden /></button>
@@ -323,6 +326,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                     <div data-tile={i.key} className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
                       <div data-tile-photo className="size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
                       {isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
+                      <FloatingStock count={i.count} className="right-2 top-2" />
                       {(videos || extra) && (
                         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
                           {videos && <Play className="size-3 fill-white" aria-hidden />}
@@ -332,10 +336,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                     </div>
                     <span className="mt-3 block text-xs text-gold-deep">{[i.kind === "Order" && "Lab-grown", i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")].filter(Boolean).join(" · ")}</span>
                     <span className="mt-1 block w-full break-words font-display text-xl font-medium leading-snug text-forest">{i.title}</span>
-                    <span className="mt-1 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <span className="text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
-                      <StockTag count={i.count} />
-                    </span>
+                    <span className="mt-1 text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
                     {i.price != null && <span className="mt-1 font-medium text-forest">{usd.format(i.price)}</span>}
                   </button>
                   {myList && <div className="pt-3 print:hidden">{listButton(i)}</div>}
@@ -364,10 +365,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                   {isNew(cur.added) && <span className="bg-gold-deep px-1.5 py-0.5 font-medium uppercase tracking-wider text-white">New</span>}
                   <span className="ml-auto text-ink-soft">{idx + 1} of {filtered.length}</span>
                 </p>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <h2 className="min-w-0 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>
-                  <StockTag count={cur.count} />
-                </div>
+                <h2 className="mt-1 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>
                 {cur.price != null && <p className="mt-1 font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></p>}
               </div>
               <dl className="grid grid-cols-3 gap-x-3 gap-y-3 border-t border-gold-soft pt-4 md:gap-y-5 md:pt-6">
