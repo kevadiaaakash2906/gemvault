@@ -366,3 +366,8 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 
 .auth-panel[data-open] .auth-panel-box { transform: none; transition-duration: 300ms; }
 /* The page behind stays put; the padding fills the space its scrollbar had, so nothing shifts sideways. */
 html:has(.auth-panel[open]) { overflow: hidden; padding-right: var(--scrollbar, 0px); }
+
+/* Catalogue preview: the locked pieces go from clear at the top to faint and blurred at the bottom, with no visible edge. */
+.locked-fade { mask-image: linear-gradient(to bottom, #000 12%, rgb(0 0 0 / 0.7) 38%, rgb(0 0 0 / 0.2) 68%, transparent); }
+.locked-blur { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(3px); mask-image: linear-gradient(to bottom, transparent 15%, #000 50%); }
+.locked-blur-more { backdrop-filter: blur(12px); mask-image: linear-gradient(to bottom, transparent 40%, #000 80%); }
