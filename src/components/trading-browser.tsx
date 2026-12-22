@@ -13,6 +13,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 import { MemoRef, badge, type HoldInfo } from "@/components/orders-browser";
+import { PieceStateKey, STATE_EDGE, STATUS_OPTIONS, pieceState } from "@/components/piece-state";
 
 export type TradeRow = {
   id: string; sr_no: number; trade_date: string | null; item: string; notes: string | null; sale_price: number | null; date_sold: string | null;
@@ -21,7 +22,6 @@ export type TradeRow = {
 export type TradeCost = { vendor: string | null; purchase_price: number };
 export type TradeInitial = { q: string; status: string; page: number };
 
-const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 // Like Orders: the spreadsheet keeps its markup (the column picker hides columns through data-col), drawn with the
 // Astryx theme's tokens; everything around it is Astryx components.
 const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
@@ -63,12 +63,15 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
       <Card padding={4}>
         <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
           <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Item, sold to, memo, vendor, notes" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
-          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUSES.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
+          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUS_OPTIONS]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
           <AxButton label="Clear filters" variant="ghost" onClick={clear} isDisabled={!anyFilter} />
         </form>
       </Card>
 
-      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}` : `Showing ${filtered.length} of ${rows.length} items`}</Text>
+      <HStack gap={4} justify="between" vAlign="center" wrap="wrap">
+        <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "item" : "items"}` : `Showing ${filtered.length} of ${rows.length} items`}</Text>
+        <PieceStateKey />
+      </HStack>
 
       {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
       <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-ax-card lg:block">
@@ -83,7 +86,7 @@ export function TradingBrowser({ rows, costs, holds, owner, canEdit, initial }: 
               const profit = c && r.sale_price !== null ? num(r.sale_price) - num(c.purchase_price) : null;
               return (
                 <tr key={r.id} className="group h-11 hover:bg-ax-muted">
-                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}>{canEdit ? <Link href={`/dashboard/trading/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link> : r.sr_no}</td>
+                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST} ${STATE_EDGE[pieceState(r.payment_status, !!holds[r.id])]}`}>{canEdit ? <Link href={`/dashboard/trading/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link> : r.sr_no}</td>
                   <td data-col="trade_date" className="px-2 py-1.5 whitespace-nowrap">{fmtDate(r.trade_date)}</td>
                   <td data-col="item" className="px-2 py-1.5">{r.item}</td>
                   {owner && <><td data-col="vendor" className="px-2 py-1.5">{c?.vendor ?? "—"}</td><td data-col="purchase_price" className="px-2 py-1.5 text-right">{c ? usd.format(num(c.purchase_price)) : "—"}</td></>}

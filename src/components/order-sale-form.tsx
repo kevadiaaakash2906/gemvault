@@ -7,7 +7,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { PaymentTag } from "@/components/piece-state";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Facts } from "@/components/facts";
 import { Button, Field, Notice } from "@/components/ui";
@@ -64,7 +64,6 @@ export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }:
 
   const price = /^\d{1,12}(\.\d{1,2})?$/.test(v.sale_price.trim()) ? Number(v.sale_price) : null;
   const after = memo && price !== null ? memoAfterSale(memo.bill, memo.paid, memo.thisPrice, price) : null;
-  const dot = memo?.status === "Paid" ? "success" : memo?.status === "Unpaid" ? "error" : "warning";
 
   return (
     <Card padding={6}>
@@ -87,7 +86,7 @@ export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }:
           <VStack gap={3} as="section" aria-label={`Memo ${memo.memo_no} overview`}>
             <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
               <Heading level={3}>Memo {memo.memo_no} · {memo.buyer}</Heading>
-              <HStack gap={1.5} vAlign="center" as="span"><StatusDot variant={dot} label={memo.status} /><Text type="supporting" weight="medium">{memo.status}</Text></HStack>
+              <PaymentTag status={memo.status} />
             </HStack>
             {memo.pieces.length === 0 ? <Text type="supporting" color="secondary">No pieces on this memo yet.</Text> : (
               <List hasDividers edge="flush" density="compact" aria-label="Pieces on this memo">

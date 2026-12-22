@@ -14,12 +14,12 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, num, usd } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 import { MemoRef, badge, type HoldInfo } from "@/components/orders-browser";
+import { STATUS_OPTIONS } from "@/components/piece-state";
 
 export type AdornetRow = {
   id: string; sr_no: number; style_no: string; jewelry_type: string | null; diamond_shape: string | null; in_ct: number | null;
   sale_price: number | null; memo_id: string | null; memo_no: string | null; payment_status: string;
 };
-const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 type Row = AdornetRow & Record<string, unknown>;
 /** Ten columns: each may shrink to 84px, so the table fits a laptop screen without scrolling sideways. */
 const W = proportional(1, { minWidth: 84 });
@@ -64,7 +64,7 @@ export function AdornetBrowser({ rows, purchase, holds, initial }: {
     { key: "purchase", header: "Purchase Price", width: W, align: "end", renderCell: (r) => <Text hasTabularNumbers color={purchase[r.id] ? "primary" : "secondary"}>{price(r.id)}</Text> },
     { key: "sale_price", header: "Sale Price", width: W, align: "end", renderCell: (r) => <Text type="label" hasTabularNumbers color={r.sale_price !== null ? "primary" : "secondary"}>{r.sale_price !== null ? usd.format(num(r.sale_price)) : "—"}</Text> },
     { key: "memo_no", header: "Memo", width: W, renderCell: (r) => <MemoRef memoId={r.memo_id} memoNo={r.memo_no} hold={holds[r.id]} /> },
-    { key: "payment_status", header: "Payment Status", width: W, renderCell: (r) => badge(effective(r, holds)) },
+    { key: "payment_status", header: "Payment Status", width: proportional(1.4, { minWidth: 124 }), renderCell: (r) => badge(effective(r, holds)) },
     { key: "out_with", header: "Out With", width: W, renderCell: (r) => <Text color={holds[r.id] ? "primary" : "secondary"}>{holds[r.id]?.held_by ?? "—"}</Text> },
   ];
 
@@ -73,7 +73,7 @@ export function AdornetBrowser({ rows, purchase, holds, initial }: {
       <Card padding={4}>
         <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
           <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Style no, type, shape, memo, out with" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
-          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUSES.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
+          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUS_OPTIONS]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
           <Button label="Clear filters" variant="ghost" isDisabled={!anyFilter} onClick={() => change(() => { setQ(""); setStatus(""); })} />
         </form>
       </Card>
