@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Jewel } from "@/components/site/jewels";
+import { LoopVideo } from "@/components/site/loop-video";
 import { Sparkles } from "@/components/site/sparkles";
 import { LUX } from "@/lib/lux-theme";
+import { SIGN_IN_VISUAL } from "@/lib/site-media";
 
 /** Sign-in, request-access and password pages, in the same jewellery look as the home page. */
 export function AuthShell({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
@@ -15,7 +16,7 @@ export function AuthShell({ title, intro, children }: { title: string; intro?: s
         </Link>
         <div className="relative mt-10 w-72">
           <div className="halo pointer-events-none absolute inset-[-15%] rounded-full" aria-hidden />
-          <div className="float"><Jewel kind="ring" metal="rose" className="w-full drop-shadow-[0_30px_50px_rgba(0,0,0,0.45)]" /></div>
+          <LoopVideo src={SIGN_IN_VISUAL.video!} poster={SIGN_IN_VISUAL.image} className="relative aspect-square w-full rounded-full object-cover shadow-[0_30px_60px_rgba(0,0,0,0.5)] ring-1 ring-rose-soft/40" />
         </div>
         <p className="relative mt-10 font-display text-3xl font-light">
           Fine diamond jewellery, <em className="rose-text">made for the trade.</em>

@@ -1,70 +1,49 @@
-import type { JewelKind, Metal } from "@/components/site/jewels";
-
 /**
- * The "Shop by category" row on the home page.
+ * Every photo and video on the public home page and the sign-in page.
  *
- * To show your own video loop on a tile:
- *   1. Put the file in the `public/media/` folder, for example `public/media/rings.mp4`.
- *   2. Set `video` below to its path without "public", for example "/media/rings.mp4".
- *   3. Optionally add a still image (`poster`), shown while the video loads, for example "/media/rings.jpg".
- * A tile with no video shows a drawing of the piece instead.
+ * To change one: put the file in `public/media/` and set its path here without "public", for example "/media/hero.mp4".
+ * Each file is used once; tests/site-media.test.ts fails if a photo or video appears twice or is missing.
  *
- * Best results: square (1:1), about 720 × 720 pixels, 4 to 8 seconds, no sound, the piece on a black
- * background, MP4 (H.264) under about 2 MB each. You can add, remove, rename or reorder categories here
- * (the drawings also include "pendant" and "bridal", ready if you add those later).
+ * Videos: 4 to 8 seconds, no sound, the piece on black, MP4 (H.264), about 2 MB at most. Each needs a still
+ * image too, shown while the video loads. Photos: JPG, about 1100 pixels wide.
  */
-export type Category = {
-  name: string;
-  /** The drawing shown when there is no video. */
-  kind: JewelKind;
-  metal: Metal;
-  /** Path of a looping video under public/, e.g. "/media/rings.mp4". Leave empty for the drawing. */
-  video?: string;
-  /** Path of a still image under public/, shown before the video plays, e.g. "/media/rings.jpg". */
-  poster?: string;
-};
+export type Visual = { image: string; video?: string };
+const loop = (name: string): Visual => ({ video: `/media/${name}.mp4`, image: `/media/${name}.jpg` });
 
-export const CATEGORIES: Category[] = [
-  { name: "Rings", kind: "ring", metal: "white", video: "/media/rings.mp4", poster: "/media/rings.jpg" },
-  { name: "Earrings", kind: "earrings", metal: "white", video: "" },
-  { name: "Bracelets", kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", poster: "/media/bracelets.jpg" },
-  { name: "Necklaces", kind: "necklace", metal: "white", video: "/media/necklaces.mp4", poster: "/media/necklaces.jpg" },
+/** The big picture beside the opening headline (4:5). */
+export const HERO: Visual = loop("hero");
+
+/** The category tiles (4:5). Add { name: "Earrings", ...loop("tile-earrings") } once there is a photo or video. */
+export const CATEGORIES: ({ name: string } & Visual)[] = [
+  { name: "Rings", ...loop("rings") },
+  { name: "Bracelets", ...loop("tile-bracelets") },
+  { name: "Necklaces", ...loop("tile-necklaces") },
 ];
 
-/**
- * A picture on the home page: a looping video, a still image, or (when both are empty) a drawing of the piece.
- * Paths are under public/, e.g. "/media/rings.mp4" or "/media/earrings-banner.jpg".
- */
-export type Visual = { kind: JewelKind; metal: Metal; video?: string; image?: string };
+/** The picture in the Shop menu on computers (4:3). */
+export const MENU_VISUAL: Visual = { image: "/media/menu.jpg" };
 
-/** The big picture beside the opening headline. Best as a tall (4:5) photo or loop, about 1200 × 1500. */
-export const HERO_VISUAL: Visual = { kind: "ring", metal: "white", video: "/media/rings.mp4", image: "/media/rings.jpg" };
-
-/**
- * The editorial banners further down the page, by position. Best as landscape (about 3:2) photos or loops.
- * Replace `image` or `video` with your own files to swap the drawings for real photography.
- */
+/** The banners down the page. The square ones are cut to 4:3 on computers; the wide ones keep the piece on the right. */
 export const BANNERS = {
-  earrings: { kind: "earrings", metal: "gold" },
-  rings: { kind: "ring", metal: "rose", video: "/media/rings.mp4", image: "/media/rings.jpg" },
-  necklaces: { kind: "necklace", metal: "white", video: "/media/necklaces.mp4", image: "/media/necklaces.jpg" },
-  bracelets: { kind: "bracelet", metal: "gold", video: "/media/bracelets.mp4", image: "/media/bracelets.jpg" },
-  pendants: { kind: "pendant", metal: "white" },
-  statement: { kind: "earrings", metal: "white" },
+  fancy: loop("banner-fancy"),
+  cushion: loop("banner-cushion"),
+  baguette: loop("banner-baguette"),
+  emerald: loop("banner-emerald"),
+  bespoke: loop("made-to-order"),
+  necklace: loop("wide-necklace"),
+  statement: loop("wide-statement"),
 } satisfies Record<string, Visual>;
 
-/**
- * "Featured designs" carousel. These are examples of the kinds of designs in the catalogue; change them to
- * your best sellers. Add `image` (a square photo under public/) to show a photo in place of the drawing.
- */
-export type Featured = { name: string; detail: string; kind: JewelKind; metal: Metal; image?: string };
-
-export const FEATURED: Featured[] = [
-  { name: "Round Solitaire Pavé Ring", detail: "Round · 18k white gold", kind: "ring", metal: "white" },
-  { name: "Oval Halo Engagement Ring", detail: "Oval · 18k rose gold", kind: "ring", metal: "rose" },
-  { name: "Classic Diamond Studs", detail: "Round · 14k yellow gold", kind: "earrings", metal: "gold" },
-  { name: "Graduated Tennis Necklace", detail: "Round · 18k white gold", kind: "necklace", metal: "white" },
-  { name: "Pear Drop Pendant", detail: "Pear · 14k white gold", kind: "pendant", metal: "white" },
-  { name: "Line Tennis Bracelet", detail: "Round · 18k yellow gold", kind: "bracelet", metal: "gold" },
-  { name: "Three Stone Bridal Set", detail: "Emerald · Platinum", kind: "bridal", metal: "white" },
+/** "Featured designs": real pieces from the catalogue, with their diamond shapes as recorded in Styles. */
+export const FEATURED: { name: string; detail: string; image: string }[] = [
+  { name: "Emerald-Cut Bezel Bracelet", detail: "Emerald cut", image: "/media/emerald-bezel-bracelet.jpg" },
+  { name: "Graduated Diamond Necklace", detail: "Round", image: "/media/graduated-necklace.jpg" },
+  { name: "Fancy-Shape Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-bracelet.jpg" },
+  { name: "Fancy-Shape Bezel Necklace", detail: "Oval, pear, marquise and emerald cut", image: "/media/fancy-bezel-necklace.jpg" },
+  { name: "Round Tennis Bracelet", detail: "Round", image: "/media/round-bracelet.jpg" },
+  { name: "Fancy-Shape Station Necklace", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-station-necklace.jpg" },
+  { name: "Oval Tennis Bracelet", detail: "Oval", image: "/media/oval-bracelet.jpg" },
 ];
+
+/** Beside the sign-in, register and password forms on computers. */
+export const SIGN_IN_VISUAL: Visual = loop("sign-in");
