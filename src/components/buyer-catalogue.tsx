@@ -5,7 +5,7 @@ import Link from "next/link";
 import clsx from "clsx";
 import { CheckCircle2, ChevronUp, Gem, Mail, MessageCircle, Minus, Plus, Trash2, X } from "lucide-react";
 import { InventoryBrowser, type CatalogueItem, type ListControl } from "@/components/inventory-browser";
-import { Button, Notice } from "@/components/site/form-controls";
+import { Button, Notice } from "@/components/ui";
 import { submitBuyerRequest } from "@/app/actions/buyer-requests";
 import { MAX_LIST, MAX_QTY, REQUEST_KINDS, REQUEST_KIND_LABEL, cleanList, mailtoLink, requestMessage, type ListItem, type RequestKind, type RequestLine } from "@/lib/buyer-requests";
 import { SITE, whatsappLink } from "@/lib/site";
@@ -200,7 +200,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                 </div>
 
                 <div className="sticky bottom-0 border-t border-gold-soft bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-                  <Button type="button" loading={pending} onClick={send} className="w-full">Send {list.length} {list.length === 1 ? "design" : "designs"} to Vinere</Button>
+                  <Button type="button" loading={pending} onClick={send} className="w-full min-h-11">Send {list.length} {list.length === 1 ? "design" : "designs"} to Vinere</Button>
                 </div>
               </>
             )}

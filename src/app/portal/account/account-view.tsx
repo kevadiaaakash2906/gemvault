@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { fmtDate, usd } from "@/lib/ledger";
 import { SITE } from "@/lib/site";
+import { PaymentTag } from "@/components/piece-state";
 import { RowChevron } from "../row-chevron";
 
 export type MemoItem = { label: string; type: string | null; price: number | null; sold: string | null };
@@ -12,7 +13,6 @@ export type Account =
   | { linked: true; buyer: string; billed: number; paid: number; balance: number; memos: Memo[];
       payments: { memo_no: string; paid_on: string; amount: number }[]; out: { label: string; since: string; memo_no: string | null }[] };
 
-const DOT: Record<string, string> = { Paid: "bg-emerald-500", Partial: "bg-amber-400", Unpaid: "bg-rose" };
 const day = (d: string | null | undefined) => fmtDate(d ? d.slice(0, 10) : d);
 const card = "overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gold-soft/70";
 
@@ -73,10 +73,9 @@ export function AccountView({ acc, failed }: { acc: Account | null; failed: bool
               <li key={m.memo_no} className="break-inside-avoid">
                 <details className="group">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-parchment/40 [&::-webkit-details-marker]:hidden">
-                    <span className={clsx("size-2.5 shrink-0 rounded-full", DOT[m.status] ?? "bg-stone-300")} aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{m.memo_no}</span>
-                      <span className="block text-sm text-ink-soft">{day(m.date)} · {m.pieces} {m.pieces === 1 ? "piece" : "pieces"} · {m.status}</span>
+                      <span className="flex flex-wrap items-center gap-2 font-medium">{m.memo_no}<PaymentTag status={m.status} /></span>
+                      <span className="block text-sm text-ink-soft">{day(m.date)} · {m.pieces} {m.pieces === 1 ? "piece" : "pieces"}</span>
                     </span>
                     <span className="text-right text-sm tabular-nums">
                       <span className="block font-medium">{usd.format(m.total)}</span>
@@ -84,7 +83,7 @@ export function AccountView({ acc, failed }: { acc: Account | null; failed: bool
                     </span>
                     <RowChevron />
                   </summary>
-                  <ul className="space-y-1.5 px-4 pb-4 pl-[2.375rem] text-sm">
+                  <ul className="space-y-1.5 px-4 pb-4 text-sm">
                     {m.items.map((i, n) => (
                       <li key={`${i.label}-${n}`} className="flex justify-between gap-3">
                         <span>{i.label}<span className="text-ink-soft">{i.type ? ` · ${i.type}` : ""}{i.sold ? "" : " · on memo"}</span></span>

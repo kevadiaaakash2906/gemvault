@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updatePassword } from "@/app/actions/auth";
 import { newPasswordSchema, type NewPasswordValues } from "@/lib/validation";
-import { Button, Field, Notice } from "@/components/site/form-controls";
+import { Button, Field, Notice } from "@/components/ui";
 
 export function ResetForm() {
   const [serverError, setServerError] = useState<string>();
@@ -28,7 +28,7 @@ export function ResetForm() {
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <Field id="password" label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...register("password")} />
       <Field id="confirm" label="Repeat new password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
-      <Button type="submit" loading={pending} className="w-full">
+      <Button type="submit" loading={pending} className="w-full min-h-11">
         Save new password
       </Button>
     </form>

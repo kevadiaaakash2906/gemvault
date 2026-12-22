@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerBuyer } from "@/app/actions/auth";
 import { registerBuyerSchema, type RegisterBuyerValues } from "@/lib/buyer-access";
-import { Button, Field, Notice } from "@/components/site/form-controls";
+import { Button, Field, Notice } from "@/components/ui";
 
 export function RegisterForm() {
   const [result, setResult] = useState<{ error?: string; success?: string }>();
@@ -23,7 +23,7 @@ export function RegisterForm() {
       <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <Field id="password" label="Password" type="password" autoComplete="new-password" hint="At least 10 characters, with letters and numbers." error={errors.password?.message} {...register("password")} />
       <Field id="confirm" label="Repeat password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register("confirm")} />
-      <Button type="submit" loading={pending} className="w-full">Request access</Button>
+      <Button type="submit" loading={pending} className="w-full min-h-11">Request access</Button>
     </form>
   );
 }

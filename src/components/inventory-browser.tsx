@@ -21,7 +21,6 @@ const input = `${box} w-full`;
 const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
 /** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
 const StockTag = ({ count }: { count: number }) => <Token label={stockText(count)} color={count === 0 ? "gray" : "blue"} size="sm" />;
-const NBSP = "\u00A0";
 type Sort = "name" | "stock" | "new";
 /** The catalogue view a buyer starts with. Designs with no stock are hidden unless asked for, so a buyer can still enquire. */
 const VIEW_DEFAULTS = { q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false, showSoldOut: false, sort: "name" as Sort };
@@ -304,10 +303,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
               <button type="button" onClick={() => show(i.key)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="relative aspect-square w-full shrink-0 overflow-hidden">
                   <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
-                    <StockTag count={i.count} />
-                    {isNew(i.added) && <span className="rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
-                  </span>
+                  {isNew(i.added) && <span className="absolute left-2 top-2 rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
                   {(videos || extra) && (
                     <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
                       {videos && <Play className="size-3 fill-white" aria-hidden />}
@@ -317,9 +313,12 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 </div>
                 <div className="flex flex-1 flex-col gap-0.5 p-3 sm:p-4">
                   <p className="truncate font-display text-lg text-forest">{i.title}</p>
-                  <p className="min-h-5 truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : NBSP)}</p>
-                  <p className="min-h-4 text-xs text-gold-deep">{caratLabel(i) || NBSP}</p>
-                  {anyPrice && <p className="mt-auto min-h-7 pt-1 font-semibold text-forest">{i.price != null ? usd.format(i.price) : NBSP}</p>}
+                  <p className="truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</p>
+                  {caratLabel(i) && <p className="text-xs text-gold-deep">{caratLabel(i)}</p>}
+                  <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2">
+                    <StockTag count={i.count} />
+                    {i.price != null && <span className="font-semibold text-forest">{usd.format(i.price)}</span>}
+                  </span>
                 </div>
               </button>
               {myList && <span className="absolute right-2 top-2 print:hidden">{listButton(i)}</span>}
