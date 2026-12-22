@@ -65,7 +65,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     const impliedRate = c && pg > 0 ? String(Math.round(Number(c.gold_amount) / pg)) : String(rates?.goldRate ?? "");
     const flat = !!c && Number(c.labor_amount) === Number(c.l_charges) && Math.round(Number(o.net_wt) * Number(c.l_charges)) !== Number(c.l_charges);
     const initial: OrderValues = {
-      id: o.id, sr_no: s(o.sr_no), customer: s(o.customer), style_no: o.style_no, jewelry_type: s(o.jewelry_type), diamond_shape: s(o.diamond_shape),
+      id: o.id, customer: s(o.customer), style_no: o.style_no, jewelry_type: s(o.jewelry_type), diamond_shape: s(o.diamond_shape),
       order_date: s(o.order_date), gross_wt: s(o.gross_wt), dia_qty: s(o.dia_qty), in_ct: s(o.in_ct), colour_stone: s(o.colour_stone),
       net_wt: s(o.net_wt), multiplier: s(o.multiplier), sold_to: s(o.sold_to), memo_no: s(o.memo_no), sale_price: s(o.sale_price), date_sold: s(o.date_sold),
       cost: owner ? { gold_rate: impliedRate, diam_amount: s(c?.diam_amount), l_charges: s(c?.l_charges ?? rates?.defaultLabor), flat_labor: flat } : undefined,

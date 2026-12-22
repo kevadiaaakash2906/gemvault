@@ -85,8 +85,7 @@ export function OrderForm({
     start(async () => {
       setServerError(undefined);
       const save = company === "pvinere" ? savePOrder : saveOrder;
-      // The Sr. No. of a saved order is only shown, never sent: it cannot change.
-      const r = await save({ ...values, sr_no: initial.id ? undefined : values.sr_no, cost: isOwner ? values.cost : undefined });
+      const r = await save(isOwner ? values : { ...values, cost: undefined });
       if (r.error) return setServerError(r.error);
       if (initial.id) router.replace(`${backTo}/${initial.id}`);   // back to the piece just edited
       else router.push(backTo);
@@ -101,9 +100,10 @@ export function OrderForm({
       <FormSection title="Piece">
         <Grid columns={{ minWidth: 200, repeat: "fit" }} gap={4}>
           <Field id="style_no" label="Style No." error={errors.style_no?.message} {...register("style_no", { onBlur: (e) => lookup(e.target.value, true) })} />
-          <Field id="sr_no" label="Sr. No." inputMode="numeric" error={errors.sr_no?.message} readOnly={!!initial.id}
-            hint={initial.id ? "The Sr. No. cannot be changed." : `Suggested: ${initial.sr_no}. Type another free number to use it, or clear the box to take the next number automatically.`}
-            {...register("sr_no")} />
+          {/* Only for a new order: a saved one shows its number in the page title, and it cannot change. */}
+          {!initial.id && <Field id="sr_no" label="Sr. No." inputMode="numeric" error={errors.sr_no?.message}
+            hint={`Suggested: ${initial.sr_no}. Type another free number to use it, or clear the box to take the next number automatically.`}
+            {...register("sr_no")} />}
           <Field id="customer" label="CUSTOMER" error={errors.customer?.message} {...register("customer")} />
           <Field id="order_date" label="Date" type="date" error={errors.order_date?.message} {...register("order_date")} />
           <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
