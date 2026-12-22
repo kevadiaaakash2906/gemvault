@@ -209,7 +209,7 @@ export default function Home() {
         </section>
 
         {/* One bracelet that turns as you scroll past it */}
-        <section className="h-[200svh] bg-black text-white motion-reduce:h-auto">
+        <section className="h-[160svh] bg-black text-white motion-reduce:h-auto">
           <div className="sticky top-0 mx-auto grid h-svh max-w-7xl content-center gap-2 px-5 motion-reduce:static motion-reduce:h-auto motion-reduce:py-16 sm:px-6 md:grid-cols-[2fr_3fr] md:items-center md:gap-10">
             <div className="relative -mx-5 sm:mx-0 md:order-2">
               <ScrollVideo src="/media/scroll-fancy.mp4" poster={BANNERS.fancy.image} className="mx-auto aspect-square max-h-[80svh] w-full object-cover" />
