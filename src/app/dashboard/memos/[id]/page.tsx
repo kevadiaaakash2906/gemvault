@@ -21,7 +21,7 @@ import { DeletePermanently } from "@/components/delete-permanently";
 import { PrintButton } from "@/components/print-button";
 import { InvoiceLink } from "@/components/invoice-link";
 import { PaidBar } from "@/components/paid-bar";
-import { PieceStateTag } from "@/components/piece-state";
+import { PaymentTag } from "@/components/piece-state";
 
 export const metadata: Metadata = { title: "Memo" };
 type HeldRow = { kind: string; piece_id: string; sr_no: number; label: string; held_by: string; held_since: string; company?: string };
@@ -69,7 +69,6 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   }, []);
   const received = timeline.filter((x) => !x.p.voided_at).length;
 
-  const statusVariant = statusText.startsWith("Paid") ? "success" : statusText.startsWith("Partial") ? "warning" : statusText.startsWith("Unpaid") ? "error" : "neutral";
   const tone = ageTone(waiting);
 
   return (
@@ -80,7 +79,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
           <Heading level={1} type="display-2">Memo {String(m.memo_no)}</Heading>
           <HStack gap={3} vAlign="center" wrap="wrap">
             <HStack gap={1.5} vAlign="center">
-              {onlyOut ? <PieceStateTag state="out" /> : <><StatusDot variant={statusVariant} label={statusText} /><Text type="label">{statusText}</Text></>}
+              <PaymentTag status={statusText} />
             </HStack>
             <Text color="secondary">
               {onlyOut ? "Out with" : "Sold to"} {limited ? String(m.buyer) : <TextLink href={`/dashboard/buyers/${m.buyer_id}`}>{String(m.buyer)}</TextLink>}

@@ -5,7 +5,6 @@ import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Link as TextLink } from "@astryxdesign/core/Link";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { StatementLine } from "@/components/statement";
@@ -18,7 +17,7 @@ import { PrintButton } from "@/components/print-button";
 import { PaidBar } from "@/components/paid-bar";
 import { RenameBuyer } from "@/components/buyer-tools";
 import { BuyerPaymentPanel, type OpenMemo } from "@/components/buyer-payment-panel";
-import { PieceStateTag } from "@/components/piece-state";
+import { PaymentTag } from "@/components/piece-state";
 
 export const metadata: Metadata = { title: "Buyer statement" };
 const MAX_MEMOS = 200;
@@ -88,7 +87,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
               <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
                 <Heading level={2}><TextLink href={`/dashboard/memos/${mid}`} type="inherit" color="inherit">Memo {String(m.memo_no)}</TextLink></Heading>
                 <HStack gap={1.5} vAlign="center">
-                  {st === "Out" ? <PieceStateTag state="out" /> : <><StatusDot variant={statusVariant(st)} label={st} /><Text type="label">{st}</Text></>}
+                  <PaymentTag status={st} />
                 </HStack>
               </HStack>
               <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
@@ -114,7 +113,6 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
         );
       };
 
-  const statusVariant = (t: string) => (t.startsWith("Paid") ? "success" : t.startsWith("Partial") ? "warning" : t.startsWith("Unpaid") ? "error" : "neutral");
 
   return (
     <VStack gap={6} maxWidth={896}>
@@ -170,7 +168,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
                   endContent={
                     <HStack gap={3} vAlign="center" as="span">
                       <Text type="label" hasTabularNumbers>{usd.format(num(m.total_bill))}</Text>
-                      <StatusDot variant="success" label={statusOf(m)} />
+                      <PaymentTag status={statusOf(m)} />
                     </HStack>
                   }
                 />

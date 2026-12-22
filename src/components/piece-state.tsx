@@ -42,3 +42,13 @@ export function PieceStateKey() {
     </HStack>
   );
 }
+
+/**
+ * How far a sale or a memo is paid, as a coloured tag: red unpaid, plum part paid, teal paid (set in the Vinere theme,
+ * apart from the piece-state colours). Takes the status words the pages show, such as "Partial" or "Paid · 2 out".
+ */
+export function PaymentTag({ status }: { status: string }) {
+  if (status === "Out") return <PieceStateTag state="out" />;
+  const color = status.startsWith("Paid") ? "teal" : status.startsWith("Partial") ? "purple" : status.startsWith("Unpaid") ? "red" : "gray";
+  return <Token label={status} color={color} size="sm" />;
+}

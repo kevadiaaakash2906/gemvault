@@ -12,7 +12,6 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -22,7 +21,7 @@ import { KpiStrip, type Kpi } from "@/components/kpi";
 import { useToast } from "@/components/toast";
 import { PAGE_SIZE, buildQuery, fmtDate, num, usd } from "@/lib/ledger";
 import { ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
-import { PieceStateTag } from "@/components/piece-state";
+import { PaymentTag } from "@/components/piece-state";
 
 export type MemoRow = {
   id: string; memo_no: string; buyer: string; buyer_id: string; created_at: string; pieces: number;
@@ -52,16 +51,15 @@ function statusText(r: MemoRow) {
   return r.out_count > 0 ? `${r.payment_status} · ${r.out_count} out` : r.payment_status;
 }
 
-/** The memo's payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). */
+/** The memo's payment state as a coloured tag. */
 function Status({ r }: { r: MemoRow }) {
   const text = statusText(r);
-  const variant = text.startsWith("Paid") ? "success" : text.startsWith("Partial") ? "warning" : text.startsWith("Unpaid") ? "error" : "neutral";
   const d = open(r) ? daysWaiting(r.billed_on) : null;
   const tone = ageTone(d);
   return (
     <VStack gap={0.5}>
       <HStack gap={1.5} vAlign="center">
-        {text === "Out" ? <PieceStateTag state="out" /> : <><StatusDot variant={variant} label={text} /><Text type="label">{text}</Text></>}
+        <PaymentTag status={text} />
       </HStack>
       {d !== null && (
         <Text type="supporting" color={tone === "ok" ? "secondary" : "primary"} weight={tone === "ok" ? undefined : "semibold"}>

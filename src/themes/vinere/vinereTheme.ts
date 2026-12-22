@@ -122,6 +122,20 @@ export const vinereTheme = defineTheme({
     "--color-border-blue": ["#a8b6ca", "#3f4d61"],
     "--color-icon-blue": ["#4f6683", "#93a8c4"],
 
+    // Payment states, kept apart from the piece states above: brick red = unpaid, plum = part paid, teal = paid.
+    "--color-background-red": ["#f7dfda", "#3d1f1c"],
+    "--color-text-red": ["#8f2822", "#f0a093"],
+    "--color-border-red": ["#dea49b", "#6e3a34"],
+    "--color-icon-red": ["#b3362f", "#e8806f"],
+    "--color-background-purple": ["#ecdfee", "#33233a"],
+    "--color-text-purple": ["#65396f", "#d6b6de"],
+    "--color-border-purple": ["#c6a6cd", "#5d4267"],
+    "--color-icon-purple": ["#844f90", "#bd93c8"],
+    "--color-background-teal": ["#d5ebe9", "#17302f"],
+    "--color-text-teal": ["#1d5753", "#9ad0cb"],
+    "--color-border-teal": ["#8fc2bd", "#32605c"],
+    "--color-icon-teal": ["#2f7f79", "#6db5af"],
+
     // Charts: rose gold leads, near-black second, then warm supporting hues.
     "--color-data-categorical-blue": [ROSE_DEEP, ROSE_LIGHT],
     "--color-data-categorical-orange": ["#3a2a32", "#d9c7bf"],

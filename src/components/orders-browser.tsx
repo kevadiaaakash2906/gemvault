@@ -9,12 +9,11 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { Pagination } from "@astryxdesign/core/Pagination";
 import { Selector } from "@astryxdesign/core/Selector";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, inr, num, usd } from "@/lib/ledger";
 import { matchCt, matchText } from "@/lib/order-search";
-import { PieceStateKey, PieceStateTag, STATE_EDGE, STATUS_OPTIONS, pieceState } from "@/components/piece-state";
+import { PaymentTag, PieceStateKey, PieceStateTag, STATE_EDGE, STATUS_OPTIONS, pieceState } from "@/components/piece-state";
 
 export type OrderRow = {
   id: string; sr_no: number; customer: string | null; style_no: string; jewelry_type: string | null; diamond_shape: string | null;
@@ -37,19 +36,15 @@ const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-ax-card grou
 
 /**
  * A piece's status: its state as a coloured tag (blue in stock, amber out, green sold), and for a sold piece how far
- * it is paid as a dot and a word. Shared with Trading and ADORNET.
+ * it is paid as a second tag. Shared with Trading and ADORNET.
  */
 export const badge = (s: string) => {
   const state = pieceState(s, s === "Out");
   if (state !== "sold") return <PieceStateTag state={state} />;
-  const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : "error";
   return (
     <HStack gap={2} vAlign="center" as="span">
       <PieceStateTag state="sold" />
-      <HStack gap={1.5} vAlign="center" as="span">
-        <StatusDot variant={v} label={s} />
-        <Text type="supporting" weight="medium">{s}</Text>
-      </HStack>
+      <PaymentTag status={s} />
     </HStack>
   );
 };
