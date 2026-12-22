@@ -7,7 +7,7 @@ import { AuthPanel } from "@/components/site/auth-panel";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { lockedPhotos, photoOf, PREVIEW, type PreviewPiece } from "@/lib/preview-catalogue";
-import { SITE, whatsappLink } from "@/lib/site";
+import { instagramLink, SITE, whatsappLink } from "@/lib/site";
 
 const description = "A first look at our lab-grown diamond rings, earrings, necklaces and bracelets. Sign in to see the full catalogue, live stock and trade prices.";
 export const metadata: Metadata = {
@@ -64,7 +64,10 @@ export default function CollectionPage() {
 
       <footer className="bg-noir px-5 py-10 text-center text-sm font-light text-white/75">
         <p>All our diamonds are lab-grown. Weights are from our printed catalogue; a piece shown here may not be in stock.</p>
-        <p className="mt-2"><a href={`mailto:${SITE.email}`} className="underline underline-offset-4 hover:text-white">{SITE.email}</a></p>
+        <p className="mt-2 flex flex-wrap justify-center gap-x-6 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-white">
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          {instagramLink && <a href={instagramLink} target="_blank" rel="noopener noreferrer">Instagram: @{SITE.instagram}</a>}
+        </p>
       </footer>
     </div>
   );

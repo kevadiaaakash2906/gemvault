@@ -9,7 +9,7 @@ import { Rail } from "@/components/site/rail";
 import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
-import { SITE, whatsappLink } from "@/lib/site";
+import { instagramLink, SITE, whatsappLink } from "@/lib/site";
 import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
@@ -369,6 +369,7 @@ export default function Home() {
             <Image src="/vinere-logo-white.png" alt={SITE.name} width={212} height={92} className="h-12 w-auto" />
             <p className="mt-5 max-w-xs text-sm font-light">{SITE.tagline}.</p>
             {SITE.address && <p className="mt-3 max-w-xs text-sm font-light">{SITE.address}</p>}
+            {instagramLink && <a href={instagramLink} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center text-sm font-light underline underline-offset-4 hover:text-white">Instagram: @{SITE.instagram}</a>}
           </div>
           <FooterCol title="Shop" links={MENU.map((m) => ({ href: shop(m.title), label: m.title }))} />
           <FooterCol title="About" links={[{ href: "#story", label: "Our story" }, { href: "#bespoke", label: "Bespoke" }, { href: "#faq", label: "FAQ" }]} />
