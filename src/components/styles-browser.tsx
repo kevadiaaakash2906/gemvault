@@ -10,6 +10,7 @@ import { Pagination } from "@astryxdesign/core/Pagination";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { LoadingPhoto } from "@/components/loading-photo";
 import { buildQuery } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 
@@ -54,8 +55,7 @@ export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls:
                   <Card padding={0} className="overflow-hidden transition-colors group-hover:border-ax-accent">
                     <AspectRatio ratio={1} fit="cover">
                       {url
-                        // eslint-disable-next-line @next/next/no-img-element
-                        ? <img src={url} alt="" loading="lazy" />
+                        ? <LoadingPhoto src={url} alt="" loading="lazy" />
                         : <VStack hAlign="center" vAlign="center" className="bg-ax-muted"><Gem className="size-6 text-ax-text-secondary" aria-hidden /><Text type="supporting" color="secondary">No photo</Text></VStack>}
                     </AspectRatio>
                     <VStack gap={0.5} padding={3}>

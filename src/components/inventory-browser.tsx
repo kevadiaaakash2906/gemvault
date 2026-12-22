@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, Search, SlidersHoriz
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
 import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, typesInOrder } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
+import { LoadingPhoto } from "@/components/loading-photo";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
 import { tileTransition } from "@/lib/tile-transition";
@@ -34,8 +35,7 @@ function Photo({ item, className }: { item: CatalogueItem; className: string }) 
   const video = item.imageUrl ? null : item.media?.find((m) => m.kind === "video");
   const still = item.imageUrl ?? video?.thumb ?? null;
   if (still) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={still} alt={item.title} loading="lazy" className={className} />;
+    return <LoadingPhoto src={still} alt={item.title} loading="lazy" className={className} />;
   }
   if (video) {
     // "#t=0.1" makes the browser show the first frame without playing; only the start of the file is fetched.
@@ -73,8 +73,7 @@ function ZoomPhoto({ src, alt }: { src: string; alt: string }) {
       onMouseLeave={() => setOrigin(null)}
       onClick={(e) => setOrigin(origin ? null : at(e))}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} draggable={false} style={origin ? { transformOrigin: origin, transform: "scale(2.2)" } : undefined}
+      <LoadingPhoto src={src} alt={alt} draggable={false} style={origin ? { transformOrigin: origin, transform: "scale(2.2)" } : undefined}
         className="size-full object-contain transition-transform duration-200" />
     </div>
   );

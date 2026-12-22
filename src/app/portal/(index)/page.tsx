@@ -4,7 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BuyerCatalogue } from "@/components/buyer-catalogue";
 import { buildCatalogueItems, loadGallery, type CataloguePayload } from "@/lib/catalogue-load";
-import { PortalShell, buyerName } from "./portal-shell";
+import { PortalShell, buyerName } from "../portal-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue" };
 

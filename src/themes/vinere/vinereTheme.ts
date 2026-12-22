@@ -80,7 +80,7 @@ export const vinereTheme = defineTheme({
     "--color-overlay-hover": [a(NOIR, "0b"), a("#f6efe9", "0f")],
     "--color-overlay-pressed": [a(NOIR, "17"), a("#f6efe9", "1f")],
     "--color-tint-hover": [NOIR, "#f6efe9"],
-    "--color-skeleton": ["#ece1da", "#3a2d33"],
+    "--color-skeleton": ["#d9c6bc", "#3a2d33"],
     "--color-track": ["#e8dbd3", "#3a2d33"],
     "--color-shadow": [a(NOIR, "1a"), a("#000000", "4d")],
 
