@@ -19,6 +19,7 @@ export type ListControl = { has: (key: string) => boolean; toggle: (item: Catalo
 
 const box = "mt-1 min-h-11 border border-gold-soft bg-white px-3";
 const input = `${box} w-full`;
+const stepButton = "grid size-11 shrink-0 place-items-center border border-gold-soft text-forest transition-colors hover:bg-parchment";
 const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
 /** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
 const StockTag = ({ count }: { count: number }) => <Token label={stockText(count)} color={count === 0 ? "gray" : "blue"} size="sm" />;
@@ -41,18 +42,17 @@ function Photo({ item, className }: { item: CatalogueItem; className: string }) 
   return <div className={clsx(className, "grid place-items-center bg-black text-gold/70")}><Gem className="size-10" strokeWidth={1} aria-hidden /></div>;
 }
 
-/** Everything we know about a design, as label and value pairs (empty ones are left out). */
+/** The facts about a design, as label and value pairs (empty ones are left out). Its name, type and stock are shown apart from these. */
 function detailRows(i: CatalogueItem): [string, string][] {
   const rows: [string, string][] = [];
   const add = (label: string, v: string) => { if (v) rows.push([label, v]); };
-  if (i.kind === "Order") add("Style no.", i.title);
-  add("Jewelry type", i.type ?? "");
   add(i.shapes.length > 1 ? "Diamond shapes" : "Diamond shape", i.shapes.join(", "));
   add("Carat weight", caratLabel(i));
-  if (i.kind === "Order") add("Diamonds", ["Lab-grown", rangeLabel(i.specs.dia, "pcs", 0)].filter(Boolean).join(", "));
+  if (i.kind === "Order") add("Diamonds", rangeLabel(i.specs.dia, "lab-grown", 0) || "Lab-grown");
   add("Colour stone", rangeLabel(i.specs.colour, "ct"));
   add("Gross weight", rangeLabel(i.specs.gross, "g", 3));
   add("Net weight", rangeLabel(i.specs.net, "g", 3));
+  add("Added", i.added ? fmtDate(i.added) : "");
   return rows;
 }
 
@@ -73,7 +73,7 @@ function ZoomPhoto({ src, alt }: { src: string; alt: string }) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} draggable={false} style={origin ? { transformOrigin: origin, transform: "scale(2.2)" } : undefined}
-        className="size-full object-cover transition-transform duration-200" />
+        className="size-full object-contain transition-transform duration-200" />
     </div>
   );
 }
@@ -89,40 +89,39 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
   const [touchX, setTouchX] = useState<number | null>(null);
   const arrow = "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-forest shadow-sm backdrop-blur transition hover:bg-white focus-visible:bg-white";
   return (
-    <div className="piece-photo flex flex-col bg-black">
-      <div className="relative aspect-square w-full md:aspect-auto md:min-h-[28rem] md:flex-1"
-        onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          if (touchX === null || !many) return;
-          const dx = e.changedTouches[0].clientX - touchX;
-          setTouchX(null);
-          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-        }}>
-        <div className="absolute inset-0">
-          {!cur ? <Photo item={item} className="size-full object-cover" />
-            : cur.kind === "video"
-              ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
-              : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
-        </div>
-        {many && (
-          <>
-            <button type="button" onClick={() => go(-1)} aria-label={`Previous photo or video of ${item.title}`} className={clsx(arrow, "left-2")}><ChevronLeft className="size-5" aria-hidden /></button>
-            <button type="button" onClick={() => go(1)} aria-label={`Next photo or video of ${item.title}`} className={clsx(arrow, "right-2")}><ChevronRight className="size-5" aria-hidden /></button>
-            <ol className={clsx("absolute inset-x-0 z-10 flex justify-center gap-1.5", cur?.kind === "video" ? "bottom-14" : "bottom-3")} aria-label="Photos and videos">
-              {media.map((m, n) => (
-                <li key={m.url}>
-                  <button type="button" onClick={() => onIndex(n)} aria-label={`${m.kind === "video" ? "Video" : "Photo"} ${n + 1} of ${media.length}`} aria-current={n === at}
-                    className="grid size-6 place-items-center">
-                    {m.kind === "video"
-                      ? <Play className={clsx("size-3 drop-shadow", n === at ? "fill-white text-white" : "fill-white/60 text-white/60")} aria-hidden />
-                      : <span className={clsx("block rounded-full shadow transition-all", n === at ? "size-2.5 bg-white" : "size-2 bg-white/60")} />}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+    // On a phone the photo gives way when the screen is short, so the details below always fit.
+    <div className={clsx("piece-photo relative min-h-28 w-full shrink overflow-hidden bg-black md:h-auto md:min-h-[28rem]", cur || item.imageUrl ? "h-80" : "h-48")}
+      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX === null || !many) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        setTouchX(null);
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      }}>
+      <div className="absolute inset-0">
+        {!cur ? <Photo item={item} className="size-full object-cover" />
+          : cur.kind === "video"
+            ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
+            : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
       </div>
+      {many && (
+        <>
+          <button type="button" onClick={() => go(-1)} aria-label={`Previous photo or video of ${item.title}`} className={clsx(arrow, "left-2")}><ChevronLeft className="size-5" aria-hidden /></button>
+          <button type="button" onClick={() => go(1)} aria-label={`Next photo or video of ${item.title}`} className={clsx(arrow, "right-2")}><ChevronRight className="size-5" aria-hidden /></button>
+          <ol className={clsx("absolute inset-x-0 z-10 flex justify-center gap-1.5", cur?.kind === "video" ? "bottom-14" : "bottom-3")} aria-label="Photos and videos">
+            {media.map((m, n) => (
+              <li key={m.url}>
+                <button type="button" onClick={() => onIndex(n)} aria-label={`${m.kind === "video" ? "Video" : "Photo"} ${n + 1} of ${media.length}`} aria-current={n === at}
+                  className="grid size-6 place-items-center">
+                  {m.kind === "video"
+                    ? <Play className={clsx("size-3 drop-shadow", n === at ? "fill-white text-white" : "fill-white/60 text-white/60")} aria-hidden />
+                    : <span className={clsx("block rounded-full shadow transition-all", n === at ? "size-2.5 bg-white" : "size-2 bg-white/60")} />}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
     </div>
   );
 }
@@ -355,37 +354,33 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
 
       {cur && (
         <div className="fade-in piece-overlay fixed inset-0 z-50 m-0 grid place-items-center bg-black/60 p-4 print:hidden" onClick={closePiece}>
-          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in piece-panel relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto bg-white shadow-2xl md:grid-cols-2">
-            <button type="button" onClick={closePiece} aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 shadow hover:bg-parchment"><X className="size-5" aria-hidden /></button>
+          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in piece-panel relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-y-auto overscroll-contain bg-white shadow-2xl md:grid md:grid-cols-2">
+            <button type="button" onClick={closePiece} aria-label="Close" className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-full bg-white/90 hover:bg-parchment"><X className="size-5" aria-hidden /></button>
             <Gallery item={cur} index={mediaIdx} onIndex={setMediaIdx} />
-            <div className="flex flex-col gap-5 p-6 sm:p-8">
-              <div className="space-y-2 pr-10">
-                <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">
+            <div className="flex shrink-0 flex-col gap-4 p-5 md:gap-6 md:p-8">
+              <div>
+                <p className="flex items-center gap-2 text-xs text-gold-deep md:pr-10">
                   {cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}
-                  {isNew(cur.added) && <span className="ml-2 bg-gold-deep px-2 py-0.5 text-white">New</span>}
+                  {isNew(cur.added) && <span className="bg-gold-deep px-1.5 py-0.5 font-medium uppercase tracking-wider text-white">New</span>}
+                  <span className="ml-auto text-ink-soft">{idx + 1} of {filtered.length}</span>
                 </p>
-                <h2 className="font-display text-3xl text-forest">{cur.title}</h2>
-                <p className="flex flex-wrap items-center gap-2">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <h2 className="min-w-0 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>
                   <StockTag count={cur.count} />
-                  {cur.price != null && <span className="font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></span>}
-                </p>
+                </div>
+                {cur.price != null && <p className="mt-1 font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></p>}
               </div>
-              {myList && <div>{listButton(cur, true)}</div>}
-              {cur.count === 0 && (
-                <p className="bg-parchment p-3 text-sm">This design is sold out right now. {myList ? "Add it to your list and send us a request if you would like one made." : "Ask us if you would like one made."}</p>
-              )}
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gold-soft pt-4 text-sm">
-                {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}
-                <div><dt className="text-ink-soft">Available</dt><dd className="font-medium">{cur.count} {cur.count === 1 ? "piece" : "pieces"}</dd></div>
-                {cur.added && <div><dt className="text-ink-soft">Added</dt><dd className="font-medium">{fmtDate(cur.added)}</dd></div>}
+              <dl className="grid grid-cols-3 gap-x-3 gap-y-3 border-t border-gold-soft pt-4 md:gap-y-5 md:pt-6">
+                {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-ink-soft">{k}</dt><dd className="break-words text-sm font-medium leading-snug">{v}</dd></div>)}
               </dl>
+              {cur.count === 0 && <p className="text-sm text-ink-soft">Sold out right now. {myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
               {(cur.specs.gross[0] !== cur.specs.gross[1] || cur.specs.dia[0] !== cur.specs.dia[1] || cur.shapes.length > 1) && (
-                <p className="text-xs text-ink-soft">Pieces of this design vary slightly, so weights and counts are shown as a range.</p>
+                <p className="text-xs text-ink-soft">Weights and counts vary slightly from piece to piece.</p>
               )}
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-gold-soft pt-4 text-sm">
-                <button type="button" onClick={() => step(-1)} className="inline-flex min-h-11 items-center gap-1 border border-gold-soft px-3 font-medium hover:bg-parchment"><ChevronLeft className="size-4" aria-hidden /> Previous</button>
-                <span className="text-ink-soft">{idx + 1} of {filtered.length}</span>
-                <button type="button" onClick={() => step(1)} className="inline-flex min-h-11 items-center gap-1 border border-gold-soft px-3 font-medium hover:bg-parchment">Next <ChevronRight className="size-4" aria-hidden /></button>
+              <div className="mt-auto flex items-center gap-2">
+                <button type="button" onClick={() => step(-1)} aria-label="Previous design" className={stepButton}><ChevronLeft className="size-5" aria-hidden /></button>
+                <div className="flex-1">{listButton(cur, true)}</div>
+                <button type="button" onClick={() => step(1)} aria-label="Next design" className={stepButton}><ChevronRight className="size-5" aria-hidden /></button>
               </div>
             </div>
           </div>
