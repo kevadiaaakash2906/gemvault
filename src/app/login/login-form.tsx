@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { login } from "@/app/actions/auth";
 import { loginSchema, type LoginValues } from "@/lib/validation";
-import { Button, Field, Notice } from "@/components/site/form-controls";
+import { Button, Field, Notice } from "@/components/ui";
 
 export function LoginForm() {
   const [serverError, setServerError] = useState<string>();
@@ -28,7 +28,7 @@ export function LoginForm() {
       {serverError && <Notice tone="error">{serverError}</Notice>}
       <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
       <Field id="password" label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
-      <Button type="submit" loading={pending} className="w-full">
+      <Button type="submit" loading={pending} className="w-full min-h-11">
         Sign in
       </Button>
     </form>

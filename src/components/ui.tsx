@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button as AxButton } from "@astryxdesign/core/Button";
+import { VStack } from "@astryxdesign/core/Stack";
 
 /** The plain text inside a button's children, for its accessible label. */
 function textOf(node: ReactNode): string {
@@ -94,7 +95,8 @@ export function Field({
 
 /** A short message on a page: Astryx's Banner, red for a problem, green for a done action. */
 export function Notice({ tone, children }: { tone: "error" | "success"; children: ReactNode }) {
-  return <Banner status={tone} title={children} collapsible={false} />;
+  // The Banner sets no live role itself, so the wrapper has the message read out as it appears.
+  return <VStack role={tone === "error" ? "alert" : "status"}><Banner status={tone} title={children} collapsible={false} /></VStack>;
 }
 
 export function SelectField({
