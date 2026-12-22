@@ -7,6 +7,7 @@ import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
+import { ScrollVideo } from "@/components/site/scroll-video";
 import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
@@ -207,11 +208,18 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Two editorial banners */}
-        <section className="px-5 sm:px-6">
-          <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
-            <Banner v={BANNERS.fancy} title="Fancy-shape bracelets" text="Emerald, pear, marquise and oval cuts, side by side." cta="Shop bracelets" href={shop("Bracelets")} />
-            <Banner v={BANNERS.cushion} title="Bezel settings" text="Clean metal edges around every diamond." cta="Shop bezel designs" delay={120} />
+        {/* One bracelet that turns as you scroll past it */}
+        <section className="h-[200svh] bg-black text-white motion-reduce:h-auto">
+          <div className="sticky top-0 mx-auto grid h-svh max-w-7xl content-center gap-2 px-5 motion-reduce:static motion-reduce:h-auto motion-reduce:py-16 sm:px-6 md:grid-cols-[2fr_3fr] md:items-center md:gap-10">
+            <div className="relative -mx-5 sm:mx-0 md:order-2">
+              <ScrollVideo src="/media/scroll-fancy.mp4" poster={BANNERS.fancy.image} className="mx-auto aspect-square max-h-[80svh] w-full object-cover" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,black,transparent_12%,transparent_88%,black),linear-gradient(to_bottom,black,transparent_12%)]" aria-hidden />
+            </div>
+            <div>
+              <h2 className="font-display text-4xl font-light leading-tight sm:text-6xl">Fancy-shape bracelets</h2>
+              <p className="mt-4 max-w-sm font-light text-white/85 sm:text-lg">Emerald, pear, marquise and oval cuts, side by side.</p>
+              <Link href={shop("Bracelets")} className={`${btnLight} mt-8`}>Shop bracelets</Link>
+            </div>
           </div>
         </section>
 
