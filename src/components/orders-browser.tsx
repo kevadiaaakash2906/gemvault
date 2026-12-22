@@ -14,6 +14,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { PAGE_SIZE, buildQuery, fmtDate, inr, num, usd } from "@/lib/ledger";
 import { matchCt, matchText } from "@/lib/order-search";
+import { PieceStateKey, PieceStateTag, STATE_EDGE, STATUS_OPTIONS, pieceState } from "@/components/piece-state";
 
 export type OrderRow = {
   id: string; sr_no: number; customer: string | null; style_no: string; jewelry_type: string | null; diamond_shape: string | null;
@@ -28,20 +29,27 @@ export type SortKey = "sr_no" | "order_date" | "style_no" | "in_ct" | "sale_pric
 export type Dir = "asc" | "desc";
 export type Initial = { q: string; ct: string; status: string; type: string; sort: SortKey; dir: Dir; page: number };
 
-const STATUSES = ["Not Sold", "Out", "Unpaid", "Partial", "Paid"];
 // The spreadsheet keeps its own markup (the column picker hides columns through each cell's data-col), drawn
 // with the Astryx theme's surfaces and hairlines; everything around it is Astryx components.
 const HEAD = "sticky top-0 z-20 border-b border-ax-border bg-ax-muted text-ax-text-secondary";
 const HEAD_FIRST = "sticky left-0 top-0 z-30 border-b border-r border-ax-border bg-ax-muted text-ax-text-secondary";
 const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-ax-card group-hover:bg-ax-muted";
 
-/** Payment state as a coloured dot and its word (dots, not badges: badges are kept for counts). Shared with Trading. */
+/**
+ * A piece's status: its state as a coloured tag (blue in stock, amber out, green sold), and for a sold piece how far
+ * it is paid as a dot and a word. Shared with Trading and ADORNET.
+ */
 export const badge = (s: string) => {
-  const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : s === "Unpaid" ? "error" : s === "Out" ? "accent" : "neutral";
+  const state = pieceState(s, s === "Out");
+  if (state !== "sold") return <PieceStateTag state={state} />;
+  const v = s === "Paid" ? "success" : s === "Partial" ? "warning" : "error";
   return (
-    <HStack gap={1.5} vAlign="center" as="span">
-      <StatusDot variant={v} label={s} />
-      <Text type="supporting" weight="medium">{s}</Text>
+    <HStack gap={2} vAlign="center" as="span">
+      <PieceStateTag state="sold" />
+      <HStack gap={1.5} vAlign="center" as="span">
+        <StatusDot variant={v} label={s} />
+        <Text type="supporting" weight="medium">{s}</Text>
+      </HStack>
     </HStack>
   );
 };
@@ -128,13 +136,16 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
         <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
           <VStack className="sm:col-span-2"><TextInput type="search" label="Search" placeholder="Style no, customer, sold to, memo" value={q} hasClear onChange={(v) => change(() => setQ(v))} /></VStack>
           <TextInput label="IN CT" placeholder="5.15 or 3-5" inputMode="decimal" value={ct} hasClear onChange={(v) => change(() => setCt(v))} />
-          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUSES.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
+          <Selector label="Payment status" value={status || "all"} options={[{ value: "all", label: "All" }, ...STATUS_OPTIONS]} onChange={(v) => change(() => setStatus(!v || v === "all" ? "" : v))} />
           <Selector label="Jewelry type" value={type || "all"} options={[{ value: "all", label: "All" }, ...types.map((x) => ({ value: x, label: x }))]} onChange={(v) => change(() => setType(!v || v === "all" ? "" : v))} />
           <AxButton label="Clear filters" variant="ghost" onClick={clear} isDisabled={!anyFilter} />
         </form>
       </Card>
 
-      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "piece" : "pieces"}` : `Showing ${filtered.length} of ${rows.length} pieces`}</Text>
+      <HStack gap={4} justify="between" vAlign="center" wrap="wrap">
+        <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length === rows.length ? `${rows.length} ${rows.length === 1 ? "piece" : "pieces"}` : `Showing ${filtered.length} of ${rows.length} pieces`}</Text>
+        <PieceStateKey />
+      </HStack>
 
       {/* The spreadsheet scrolls in its own box, so its header row and Sr. No. column stay in view. */}
       <div className="hidden max-h-dvh overflow-auto rounded-ax-element border border-ax-border bg-ax-card lg:block">
@@ -162,7 +173,7 @@ export function OrdersBrowser({ rows, costs, thumbs, holds, owner, initial, base
                         : null}
                     </td>
                   )}
-                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST}`}><Link href={`${basePath}/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link></td>
+                  <td data-col="sr_no" className={`px-2 py-1.5 ${CELL_FIRST} ${STATE_EDGE[pieceState(r.payment_status, !!holds[r.id])]}`}><Link href={`${basePath}/${r.id}`} className="font-semibold text-ax-accent hover:underline">{r.sr_no}</Link></td>
                   <td data-col="customer" className="px-2 py-1.5">{r.customer ?? "—"}</td>
                   <td data-col="style_no" className="px-2 py-1.5 whitespace-nowrap">{r.style_no}</td>
                   <td data-col="jewelry_type" className="px-2 py-1.5">{r.jewelry_type ?? "—"}</td>

@@ -10,6 +10,7 @@ import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { daysWaiting } from "@/lib/reports";
+import { PieceStateTag } from "@/components/piece-state";
 
 export const metadata: Metadata = { title: "Out with customers" };
 
@@ -47,7 +48,7 @@ export default async function OutWithCustomersPage() {
           <Card key={name.toLowerCase()} padding={5}>
             <VStack gap={3} as="section" aria-labelledby={id}>
               <HStack gap={3} justify="between" vAlign="end" wrap="wrap">
-                <Heading level={2} id={id}>{name}</Heading>
+                <HStack gap={2} vAlign="center" wrap="wrap"><Heading level={2} id={id}>{name}</Heading><PieceStateTag state="out" /></HStack>
                 <Text type="supporting" color="secondary" hasTabularNumbers>{pieces(list.length)}{cost > 0 ? ` · cost ${usd.format(cost)}` : ""}</Text>
               </HStack>
               <Divider />

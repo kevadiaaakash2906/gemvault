@@ -19,6 +19,7 @@ import { ageTone, daysWaiting, mergeBuyers, mergeMonths, type CompanyPiece } fro
 import { fetchAllRows } from "@/lib/fetch-all";
 import { MoneyStatement, StatementLine } from "@/components/statement";
 import { MoreLink } from "@/components/more-link";
+import { PiecesSummary } from "@/components/pieces-summary";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -59,7 +60,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const showProfit = can(role, "reports.profit");
   const supabase = await createClient();
   // Everything on this page is asked for at the same time: one round trip to the database, not several.
-  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes, companyRes] = await Promise.all([
+  const showPieces = can(role, "orders.view");
+  const count = async (q: PromiseLike<{ count: number | null; error: unknown }>) => { const r = await q; return r.error ? null : r.count ?? 0; };
+  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes, companyRes, pieceCounts] = await Promise.all([
     showMoney ? supabase.from("receivables_summary").select("*").maybeSingle() : null,
     showMoney ? supabase.from("buyer_receivables").select("buyer,balance_due,oldest_unpaid_on").gt("balance_due", 0).order("oldest_unpaid_on", { ascending: true, nullsFirst: false }).limit(5) : null,
     showMoney ? supabase.from("recent_payments").select("buyer,memo_no,amount,paid_on").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(5) : null,
@@ -68,7 +71,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     can(role, "money.send") || can(role, "money.respond") ? supabase.from("money_summary").select("pending_total,pending_count").maybeSingle() : null,   // money waiting to be accepted
     showProfit ? supabase.from("buyer_profit").select("*") : null,
     showProfit ? fetchAllRows(supabase, "company_piece_profit", "sr_no") : null,   // P-Vinere and ADORNET sales, added in like on the Profit tab
+    // Pieces by state for the coloured summary: unsold and sold orders and trades, and how many are out with a customer.
+    showPieces ? Promise.all([
+      count(supabase.from("orders").select("id", { count: "exact", head: true }).is("sale_price", null)),
+      count(supabase.from("orders").select("id", { count: "exact", head: true }).not("sale_price", "is", null)),
+      can(role, "trades.view") ? count(supabase.from("trades").select("id", { count: "exact", head: true }).is("sale_price", null)) : 0,
+      can(role, "trades.view") ? count(supabase.from("trades").select("id", { count: "exact", head: true }).not("sale_price", "is", null)) : 0,
+      count(supabase.from("held_pieces").select("piece_id", { count: "exact", head: true })),
+    ]) : null,
   ]);
+  // If any count failed the summary is left out, rather than showing a wrong number.
+  const [ordersLeft, ordersSold, tradesLeft, tradesSold, out] = pieceCounts ?? [null, null, null, null, null];
+  const pieces = ordersLeft === null || ordersSold === null || tradesLeft === null || tradesSold === null || out === null
+    ? null
+    : { in_stock: Math.max(0, ordersLeft + tradesLeft - out), out, sold: ordersSold + tradesSold };
   const companyPieces = (companyRes?.rows ?? []) as unknown as CompanyPiece[];
   const waitingMoney = num(ledgerRes?.data?.pending_count);
 
@@ -117,6 +133,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           collapsible={false}
           title={`${waitingMoney} money ${waitingMoney === 1 ? "transfer" : "transfers"} (${usd.format(num(ledgerRes?.data?.pending_total))}) ${can(role, "money.respond") ? "waiting for you to accept" : "you sent, not yet accepted"}`}
           endContent={<Button href="/dashboard/money" label="Open Money" size="sm" />}
+        />
+      )}
+
+      {pieces && (
+        <PiecesSummary
+          counts={pieces}
+          links={{
+            in_stock: role === "pv_staff" ? "/dashboard/pvinere?status=Not%20Sold" : "/dashboard/inventory",
+            out: "/dashboard/out",
+            sold: showProfit ? "/dashboard/profit" : undefined,
+          }}
         />
       )}
 

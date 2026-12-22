@@ -15,8 +15,9 @@ import { setCatalogueHidden } from "@/app/actions/private-pieces";
 import { Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import type { PrivateRow } from "@/lib/private-pieces";
+import { PIECE_STATE_LABEL, PieceStateTag } from "@/components/piece-state";
 
-const STATUS = { in_stock: "In stock", held: "Out with customer", sold: "Sold" } as const;
+const STATE = { in_stock: "in_stock", held: "out", sold: "sold" } as const;
 const key = (r: PrivateRow) => `${r.kind}:${r.id}`;
 /** The piece as a screen reader hears it: two pieces can share a style number, so company and Sr. No. are added. */
 const named = (r: PrivateRow) => `${r.title}, ${r.company}${r.srNo != null ? ` ${r.srNo}` : ""}`;
@@ -58,7 +59,7 @@ export function PrivateList({ rows }: { rows: PrivateRow[] }) {
     { key: "company", header: "Company" },
     { key: "srNo", header: "Sr. No.", renderCell: (r) => <Text hasTabularNumbers>{r.srNo ?? "—"}</Text> },
     { key: "title", header: "Style no. / item", width: proportional(2), renderCell: (r) => <Text><Text type="label">{r.title}</Text>{r.type && <Text color="secondary"> · {r.type}</Text>}</Text> },
-    { key: "status", header: "Status", renderCell: (r) => <Text color="secondary">{STATUS[r.status]}</Text> },
+    { key: "status", header: "Status", renderCell: (r) => <PieceStateTag state={STATE[r.status]} /> },
     {
       key: "hidden", header: "In catalogue?", align: "end",
       renderCell: (r) => (
@@ -96,7 +97,7 @@ export function PrivateList({ rows }: { rows: PrivateRow[] }) {
                 align="start"
                 startContent={pick(r)}
                 label={r.title}
-                description={`${r.company}${r.srNo != null ? ` #${r.srNo}` : ""}${r.type ? ` · ${r.type}` : ""} · ${STATUS[r.status]}${r.hidden ? " · Private" : ""}`}
+                description={`${r.company}${r.srNo != null ? ` #${r.srNo}` : ""}${r.type ? ` · ${r.type}` : ""} · ${PIECE_STATE_LABEL[STATE[r.status]]}${r.hidden ? " · Private" : ""}`}
                 endContent={shown(r)}
               />
             ))}

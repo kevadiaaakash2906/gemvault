@@ -7,11 +7,11 @@ import { lookupMemo } from "@/app/actions/ledger";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { fmtDate } from "@/lib/ledger";
+import { PieceStateTag } from "@/components/piece-state";
 
 export type Hold = { held_by: string; held_since: string; note: string | null; memo_no?: string | null };
 type Result = { error?: string; success?: string };
@@ -68,7 +68,7 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
       <VStack gap={4} as="section" aria-labelledby="out-with">
         <VStack gap={1}>
           <HStack gap={2} vAlign="center">
-            <StatusDot variant="accent" label="Out with a customer" />
+            <PieceStateTag state="out" />
             <Heading level={2} id="out-with">Out with {hold.held_by}{hold.memo_no ? ` · Memo ${hold.memo_no}` : ""}</Heading>
           </HStack>
           <Text type="supporting" color="secondary">Since {fmtDate(hold.held_since)}. Not sold: it is on the memo but not billed, and it still counts as stock.{hold.note ? ` Note: ${hold.note}` : ""}</Text>

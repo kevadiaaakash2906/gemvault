@@ -9,6 +9,7 @@ import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
 import { usePathname } from "next/navigation";
+import { Token } from "@astryxdesign/core/Token";
 
 export type MediaItem = { kind: "photo" | "video"; url: string; thumb?: string | null };
 export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: number | null; media?: MediaItem[] };
@@ -18,7 +19,8 @@ export type ListControl = { has: (key: string) => boolean; toggle: (item: Catalo
 const box = "mt-1 min-h-11 rounded-md border border-gold-soft bg-white px-3";
 const input = `${box} w-full`;
 const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
-const stockTone = (n: number) => (n === 0 ? "bg-stone-200 text-stone-700" : n === 1 ? "bg-amber-100 text-amber-900" : "bg-forest text-ivory");
+/** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
+const StockTag = ({ count }: { count: number }) => <Token label={stockText(count)} color={count === 0 ? "gray" : "blue"} size="sm" />;
 const NBSP = "\u00A0";
 type Sort = "name" | "stock" | "new";
 /** The catalogue view a buyer starts with. Designs with no stock are hidden unless asked for, so a buyer can still enquire. */
@@ -303,7 +305,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 <div className="relative aspect-square w-full shrink-0 overflow-hidden">
                   <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
                   <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
-                    <span className={clsx("rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm", stockTone(i.count))}>{stockText(i.count)}</span>
+                    <StockTag count={i.count} />
                     {isNew(i.added) && <span className="rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
                   </span>
                   {(videos || extra) && (
@@ -345,7 +347,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 </p>
                 <h2 className="font-display text-3xl text-forest">{cur.title}</h2>
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className={clsx("rounded-full px-3 py-1 text-sm font-semibold", stockTone(cur.count))}>{stockText(cur.count)}</span>
+                  <StockTag count={cur.count} />
                   {cur.price != null && <span className="font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></span>}
                 </p>
               </div>

@@ -113,6 +113,10 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   --color-ax-success: var(--color-text-success);
   --color-ax-success-muted: var(--color-success-muted);
   --color-ax-warning: var(--color-text-warning);
+  /* The three piece states (sold, out, in stock), for the Overview's stacked bar. */
+  --color-ax-sold: var(--color-icon-green);
+  --color-ax-out: var(--color-icon-orange);
+  --color-ax-stock: var(--color-icon-blue);
   --radius-ax-element: var(--radius-element);
   --radius-ax-container: var(--radius-container);
 }

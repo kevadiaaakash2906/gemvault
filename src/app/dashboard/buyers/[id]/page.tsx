@@ -18,6 +18,7 @@ import { PrintButton } from "@/components/print-button";
 import { PaidBar } from "@/components/paid-bar";
 import { RenameBuyer } from "@/components/buyer-tools";
 import { BuyerPaymentPanel, type OpenMemo } from "@/components/buyer-payment-panel";
+import { PieceStateTag } from "@/components/piece-state";
 
 export const metadata: Metadata = { title: "Buyer statement" };
 const MAX_MEMOS = 200;
@@ -87,8 +88,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
               <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
                 <Heading level={2}><TextLink href={`/dashboard/memos/${mid}`} type="inherit" color="inherit">Memo {String(m.memo_no)}</TextLink></Heading>
                 <HStack gap={1.5} vAlign="center">
-                  <StatusDot variant={statusVariant(st)} label={st} />
-                  <Text type="label">{st}</Text>
+                  {st === "Out" ? <PieceStateTag state="out" /> : <><StatusDot variant={statusVariant(st)} label={st} /><Text type="label">{st}</Text></>}
                 </HStack>
               </HStack>
               <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
@@ -114,7 +114,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
         );
       };
 
-  const statusVariant = (t: string) => (t.startsWith("Paid") ? "success" : t.startsWith("Partial") ? "warning" : t.startsWith("Unpaid") ? "error" : t.startsWith("Out") ? "accent" : "neutral");
+  const statusVariant = (t: string) => (t.startsWith("Paid") ? "success" : t.startsWith("Partial") ? "warning" : t.startsWith("Unpaid") ? "error" : "neutral");
 
   return (
     <VStack gap={6} maxWidth={896}>
