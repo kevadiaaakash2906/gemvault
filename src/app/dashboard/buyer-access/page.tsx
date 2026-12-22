@@ -14,11 +14,12 @@ export const metadata: Metadata = { title: "Buyer access" };
 export default async function BuyerAccessPage() {
   await requirePermission("team.manage");
   const supabase = await createClient();
-  const [{ data: profiles, error }, { data: roles }, linkedRes, { data: buyers }] = await Promise.all([
+  const [{ data: profiles, error }, { data: roles }, linkedRes, { data: buyers }, { data: interests }] = await Promise.all([
     supabase.from("profiles").select("id,email,full_name,is_active,created_at").order("created_at", { ascending: false }).limit(500),
     supabase.from("user_roles").select("user_id"),
     supabase.from("buyer_accounts").select("user_id,show_prices,buyer_id"),
     supabase.from("buyers").select("id,name").order("name").limit(2000),
+    supabase.rpc("access_request_interests"), // nothing before its database update: the line is simply not shown
   ]);
   // Before the buyer-portal database update there is no buyer_id column: fall back to the old list, without linking.
   const canLink = !linkedRes.error;
@@ -28,6 +29,7 @@ export default async function BuyerAccessPage() {
   const account = new Map(accounts.map((a) => [String(a.user_id), Boolean(a.show_prices)] as const));
   const linked = new Map(accounts.map((a) => [String(a.user_id), a.buyer_id ?? null] as const));
   const buyerOptions = (buyers ?? []).map((b) => ({ id: String(b.id), name: String(b.name) }));
+  const interest = new Map(((interests ?? []) as { user_id: string; interest: string }[]).map((i) => [i.user_id, i.interest] as const));
   const all = profiles ?? [];
   const pending = all.filter((p) => p.is_active && !team.has(p.id) && !account.has(p.id));
   const approved = all.filter((p) => account.has(p.id));
@@ -42,7 +44,7 @@ export default async function BuyerAccessPage() {
           <List hasDividers edge="padded" aria-labelledby={id}>
             {people.map((p) => isApproved
               ? <BuyerAccessRow key={p.id} userId={p.id} name={p.full_name} email={p.email} approved showPrices={account.get(p.id) ?? false} buyers={canLink ? buyerOptions : undefined} buyerId={linked.get(p.id) ?? null} />
-              : <BuyerAccessRow key={p.id} userId={p.id} name={p.full_name} email={p.email} approved={false} showPrices={false} />)}
+              : <BuyerAccessRow key={p.id} userId={p.id} name={p.full_name} email={p.email} approved={false} showPrices={false} interest={interest.get(p.id)} />)}
           </List>
         )}
       </Card>

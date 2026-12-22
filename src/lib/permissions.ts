@@ -70,6 +70,11 @@ export function isPublicPath(path: string): boolean {
   return PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
 }
 
+/** The signed-in parts of the site. Signed out, these ask you to sign in; any other private or unknown address shows "page not found". */
+export function needsSignIn(path: string): boolean {
+  return ["/dashboard", "/portal"].some((p) => path === p || path.startsWith(p + "/"));
+}
+
 /** Only allow redirects to pages inside this website. */
 export function safeNextPath(next: string | null | undefined): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/dashboard";

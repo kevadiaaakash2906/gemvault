@@ -13,10 +13,12 @@ import { Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 
 /** One person in the Buyer access lists: approve (with or without list prices), change prices, or remove access. */
-export function BuyerAccessRow({ userId, name, email, approved, showPrices, buyers, buyerId = null }: {
+export function BuyerAccessRow({ userId, name, email, approved, showPrices, buyers, buyerId = null, interest }: {
   userId: string; name: string | null; email: string; approved: boolean; showPrices: boolean;
   /** Buyers in the books, to link this login to. Left out before the database update, or for people not yet approved. */
   buyers?: { id: string; name: string }[]; buyerId?: string | null;
+  /** What they had tapped on the website when they asked for access. */
+  interest?: string;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -52,6 +54,7 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
       description={
         <VStack gap={3} as="span" role="group" aria-label={`Access for ${who}`}>
           {name && <Text type="supporting" color="secondary">{email}</Text>}
+          {interest && <Text type="supporting">Asked about: {interest}</Text>}
           <HStack gap={3} vAlign="center" wrap="wrap" as="span">
             <CheckboxInput label="Show list prices" value={prices} onChange={setPrices} />
             {approved ? (

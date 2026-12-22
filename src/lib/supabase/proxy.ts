@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseEnv } from "@/lib/env";
-import { isPublicPath } from "@/lib/permissions";
+import { isPublicPath, needsSignIn } from "@/lib/permissions";
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -31,7 +31,10 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (!user && !isPublicPath(path)) return redirectTo("/login");
+  if (!user && !isPublicPath(path)) {
+    if (needsSignIn(path)) return redirectTo("/login");
+    return NextResponse.rewrite(new URL("/page-not-found", request.url)); // no such page, so src/app/not-found.tsx is shown
+  }
   if (user && path === "/login") return redirectTo("/dashboard");
   return response;
 }

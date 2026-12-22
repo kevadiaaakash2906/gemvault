@@ -16,10 +16,15 @@ export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
   description: "Lab-grown diamond jewellery for retailers and wholesale buyers. Request trade access to browse our live stock, with shapes, carat weights and prices.",
   robots: { index: true, follow: true },
+  // The picture beside this when the link is shared is src/app/opengraph-image.jpg.
+  openGraph: { type: "website", siteName: SITE.name, title: SITE.name, description: `${SITE.tagline}. Request access to see live stock and prices.` },
+  twitter: { card: "summary_large_image" },
 };
 
 /** Every "shop" link goes to the access request: the catalogue itself is for approved buyers. */
 const SHOP = "/register";
+/** The same, remembering what was tapped: the request form names it and the owner sees it with the request. */
+const ask = (piece: string) => `${SHOP}?for=${encodeURIComponent(piece)}`;
 
 const MENU = [
   { title: "Rings", items: ["Solitaire", "Halo", "Hidden halo", "Three stone", "Toi et moi", "Eternity bands", "Side stones"] },
@@ -79,7 +84,7 @@ export default function Home() {
               </summary>
               <div className="absolute left-0 mt-3 max-h-[75vh] w-72 overflow-y-auto border border-noir/10 bg-white p-2 shadow-xl">
                 {MENU.map((m) => (
-                  <Link key={m.title} href={SHOP} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{m.title}</Link>
+                  <Link key={m.title} href={ask(m.title)} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{m.title}</Link>
                 ))}
                 {NAV.map((n) => (
                   <a key={n.href} href={n.href} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{n.label}</a>
@@ -95,14 +100,14 @@ export default function Home() {
                 <div className="mx-auto grid max-w-7xl grid-cols-[repeat(4,1fr)_1.3fr] gap-8 px-6 py-10">
                   {MENU.map((m) => (
                     <div key={m.title}>
-                      <Link href={SHOP} className="font-display text-xl font-medium hover:text-rose-deep">{m.title}</Link>
+                      <Link href={ask(m.title)} className="font-display text-xl font-medium hover:text-rose-deep">{m.title}</Link>
                       <ul className="mt-3 space-y-2 text-sm font-light text-mauve">
-                        {m.items.map((it) => <li key={it}><Link href={SHOP} className="hover:text-noir">{it}</Link></li>)}
-                        <li><Link href={SHOP} className="text-noir underline underline-offset-4">Shop all</Link></li>
+                        {m.items.map((it) => <li key={it}><Link href={ask(`${m.title}: ${it}`)} className="hover:text-noir">{it}</Link></li>)}
+                        <li><Link href={ask(m.title)} className="text-noir underline underline-offset-4">Shop all</Link></li>
                       </ul>
                     </div>
                   ))}
-                  <Link href={SHOP} className="group relative block self-start overflow-hidden">
+                  <Link href={ask("Tennis bracelets")} className="group relative block self-start overflow-hidden">
                     <VisualBox v={MENU_VISUAL} className="aspect-[4/3]" />
                     <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 font-display text-2xl text-white">Tennis bracelets</span>
                   </Link>
@@ -157,7 +162,7 @@ export default function Home() {
             <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
-                  <Link href={SHOP} className="group block">
+                  <Link href={ask(c.name)} className="group block">
                     <VisualBox v={c} className="aspect-[4/5]" />
                     <div className="mt-4 flex items-center justify-between gap-2">
                       <span className="font-display text-2xl font-medium">{c.name}</span>
@@ -185,7 +190,7 @@ export default function Home() {
             <ul className="rail -mx-5 mt-10 flex snap-x gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:gap-6 [&>li:first-child]:ms-auto [&>li:last-child]:me-auto">
               {SHAPE_NAMES.map((s, i) => (
                 <li key={s} data-reveal="zoom" style={d(i * 60)} className="shrink-0 snap-start">
-                  <Link href={SHOP} className="group flex w-24 flex-col items-center gap-3 sm:w-28">
+                  <Link href={ask(`${s} cut`)} className="group flex w-24 flex-col items-center gap-3 sm:w-28">
                     <span className="flex size-24 items-center justify-center rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush sm:size-28">
                       <ShapeIcon shape={s} className="size-12 text-noir transition-transform duration-500 group-hover:scale-110 sm:size-14" />
                     </span>
@@ -216,7 +221,7 @@ export default function Home() {
               <Rail label="Featured designs">
                 {FEATURED.map((p) => (
                   <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
-                    <Link href={SHOP} className="group block">
+                    <Link href={ask(p.name)} className="group block">
                       <div className="relative overflow-hidden bg-champagne">
                         <Image src={p.image} alt="" width={600} height={600} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 42vw, 72vw" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       </div>
@@ -252,7 +257,7 @@ export default function Home() {
                 ))}
               </ul>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link href={SHOP} className={btnLight}>Start a bespoke order</Link>
+                <Link href={ask("Bespoke order")} className={btnLight}>Start a bespoke order</Link>
                 {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-white/40 px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] hover:border-white hover:bg-white/10"><MessageCircle className="size-4" aria-hidden />WhatsApp us</a>}
               </div>
             </div>
@@ -275,7 +280,7 @@ export default function Home() {
               <Rail label="More from the collection">
                 {COLLECTION.map((p) => (
                   <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
-                    <Link href={SHOP} className="group block">
+                    <Link href={ask(p.name)} className="group block">
                       <VisualBox v={p} className="aspect-square" />
                       <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
                       <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
@@ -361,7 +366,7 @@ export default function Home() {
             <p className="mt-5 max-w-xs text-sm font-light">{SITE.tagline}.</p>
             {SITE.address && <p className="mt-3 max-w-xs text-sm font-light">{SITE.address}</p>}
           </div>
-          <FooterCol title="Shop" links={MENU.map((m) => ({ href: SHOP, label: m.title }))} />
+          <FooterCol title="Shop" links={MENU.map((m) => ({ href: ask(m.title), label: m.title }))} />
           <FooterCol title="About" links={[{ href: "#story", label: "Our story" }, { href: "#bespoke", label: "Bespoke" }, { href: "#faq", label: "FAQ" }]} />
           <FooterCol title="Trade" links={[{ href: SHOP, label: "Request access" }, { href: "/login", label: "Sign in" }, { href: "#contact", label: "Contact us" }]} />
         </div>
@@ -394,7 +399,7 @@ function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; 
 
 function Banner({ v, title, text, cta, delay = 0 }: { v: Visual; title: string; text: string; cta: string; delay?: number }) {
   return (
-    <Link href={SHOP} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
+    <Link href={ask(title)} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
       {/* The words sit on black under the piece, never over the diamonds; the picture fades into them. */}
       <div className="relative">
         <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" />
@@ -417,7 +422,7 @@ function WideBanner({ v, title, text, cta }: { v: Visual; title: string; text: s
         <div data-reveal="left" className="mx-auto w-full max-w-7xl px-5 text-white sm:px-6">
           <h2 className="max-w-md font-display text-4xl font-light leading-tight sm:text-6xl">{title}</h2>
           <p className="mt-4 max-w-sm font-light text-white/85 sm:text-lg">{text}</p>
-          <Link href={SHOP} className={`${btnLight} mt-8`}>{cta}</Link>
+          <Link href={ask(title)} className={`${btnLight} mt-8`}>{cta}</Link>
         </div>
       </div>
     </section>

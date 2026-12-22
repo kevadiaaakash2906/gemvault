@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS, can, isPublicPath, safeNextPath, type Permission, type Role } from "@/lib/permissions";
+import { PERMISSIONS, can, isPublicPath, needsSignIn, safeNextPath, type Permission, type Role } from "@/lib/permissions";
 import { loginSchema, newPasswordSchema, setRoleSchema } from "@/lib/validation";
 
 const ALL = Object.keys(PERMISSIONS) as Permission[];
@@ -48,6 +48,12 @@ describe("route helpers", () => {
     expect(isPublicPath("/loginevil")).toBe(false);
     expect(isPublicPath("/")).toBe(true);
     expect(isPublicPath("//dashboard")).toBe(false);
+  });
+  it("asks for sign-in only on the signed-in parts", () => {
+    expect(needsSignIn("/dashboard/team")).toBe(true);
+    expect(needsSignIn("/portal")).toBe(true);
+    expect(needsSignIn("/dashboards")).toBe(false);
+    expect(needsSignIn("/no-such-page")).toBe(false);
   });
   it("blocks redirects to other websites", () => {
     expect(safeNextPath("/reset-password")).toBe("/reset-password");

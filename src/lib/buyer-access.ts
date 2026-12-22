@@ -10,6 +10,8 @@ export const registerBuyerSchema = z
       .regex(/[A-Za-z]/, "Include at least one letter.")
       .regex(/[0-9]/, "Include at least one number."),
     confirm: z.string(),
+    /** What they tapped on the website, if anything. */
+    interest: z.string().trim().max(80).optional(),
   })
   .refine((v) => v.password === v.confirm, { message: "The two passwords do not match.", path: ["confirm"] });
 export type RegisterBuyerValues = z.infer<typeof registerBuyerSchema>;
