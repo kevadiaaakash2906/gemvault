@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysSince, filterCatalogue, isNew, parseBound, shapeOptions, type Filterable } from "@/lib/catalogue-filters";
+import { daysSince, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, type Filterable } from "@/lib/catalogue-filters";
 
 const item = (over: Partial<Filterable>): Filterable => ({ title: "R100", type: "Ring", shapes: ["Round"], count: 1, ctMin: 1, ctMax: 1, added: null, price: null, ...over });
 const today = new Date("2026-12-18T12:00:00Z");
@@ -65,5 +65,14 @@ describe("filterCatalogue", () => {
     expect(filterCatalogue(items, { shape: "Oval" }).map((i) => i.title)).toEqual(["A", "B"]);
     expect(filterCatalogue(items, { shape: "Round" }).map((i) => i.title)).toEqual(["B"]);
     expect(filterCatalogue(items, { shape: "Heart" }).map((i) => i.title)).toEqual(["D"]);
+  });
+});
+
+describe("sections by type", () => {
+  it("follow the website's order, then other types, then designs without one", () => {
+    const items = [item({ title: "A", type: null }), item({ title: "B", type: "Bracelet" }), item({ title: "C", type: "Anklet" }), item({ title: "D" }), item({ title: "E" })];
+    expect(groupByType(items).map((g) => [g.title, g.items.map((i) => i.title)])).toEqual([
+      ["Rings", ["D", "E"]], ["Bracelets", ["B"]], ["Anklets", ["C"]], ["More pieces", ["A"]],
+    ]);
   });
 });

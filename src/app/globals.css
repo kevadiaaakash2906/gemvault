@@ -178,14 +178,6 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   color: transparent;
   animation: shimmer 6s linear infinite;
 }
-.rose-text-dark {
-  background: linear-gradient(100deg, #9a5a47 0%, #9a5a47 30%, #e0a48c 45%, #7a3f30 58%, #9a5a47 70%, #9a5a47 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 7s linear infinite;
-}
 
 /* Rounded, letter-spaced buttons. */
 .btn-lux {
@@ -339,7 +331,7 @@ html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: sc
 
 @media (prefers-reduced-motion: reduce) {
   .sparkle { opacity: 0.6; }
-  .rose-text, .rose-text-dark { background-position: 0 50%; }
+  .rose-text { background-position: 0 50%; }
   .slide, .slide.is-active { transition: none; }
   .slide-art, .slide-text > * { transform: none; filter: none; opacity: 1; }
   .slide:not(.is-active) .slide-text > * { opacity: 0; }

@@ -35,8 +35,8 @@ const KIND_SHORT: Record<RequestKind, string> = { enquiry: "Ask", hold: "Hold", 
 function Thumb({ url, className }: { url: string | null | undefined; className?: string }) {
   return url
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={url} alt="" className={clsx("shrink-0 rounded-full object-cover", className)} />
-    : <span className={clsx("grid shrink-0 place-items-center rounded-full bg-parchment text-gold", className)}><Gem className="size-1/2" aria-hidden /></span>;
+    ? <img src={url} alt="" className={clsx("shrink-0 object-cover", className)} />
+    : <span className={clsx("grid shrink-0 place-items-center bg-noir text-gold", className)}><Gem className="size-1/2" aria-hidden /></span>;
 }
 
 /** The buyer catalogue plus "My list": tick designs, then send them to us as an enquiry or a hold or memo request. */
@@ -105,7 +105,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
     <>
       <InventoryBrowser items={items} list={control} />
 
-      {full && <p role="alert" className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md rounded-md bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 shadow">Your list is full ({MAX_LIST} designs). Send it, or remove a design first.</p>}
+      {full && <p role="alert" className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 shadow">Your list is full ({MAX_LIST} designs). Send it, or remove a design first.</p>}
 
       {list.length > 0 && !open && (
         <>
@@ -120,16 +120,16 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                 <span className="block font-medium text-forest">My list</span>
                 <span className="block truncate text-sm text-ink-soft">{list.length} {list.length === 1 ? "design" : "designs"} chosen</span>
               </span>
-              <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-forest px-5 text-sm font-semibold text-ivory">Review <ChevronUp className="size-4" aria-hidden /></span>
+              <span className="inline-flex min-h-11 items-center gap-1.5 bg-forest px-5 text-sm font-medium text-ivory">Review <ChevronUp className="size-4" aria-hidden /></span>
             </button>
           </div>
         </>
       )}
 
       {open && (
-        <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 print:hidden sm:items-center sm:p-4" onClick={close}>
+        <div className="fade-in fixed inset-0 z-50 m-0 flex items-end justify-center bg-black/60 print:hidden sm:items-center sm:p-4" onClick={close}>
           <div role="dialog" aria-modal="true" aria-labelledby="my-list-title" onClick={(e) => e.stopPropagation()}
-            className="pop-in relative flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-2xl">
+            className="pop-in relative flex max-h-[92dvh] w-full flex-col overflow-y-auto overscroll-contain bg-white shadow-2xl sm:max-w-lg">
             <div className="sticky top-0 z-10 border-b border-gold-soft bg-white/95 px-5 pb-3 pt-2 backdrop-blur">
               <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-gold-soft sm:hidden" aria-hidden />
               <div className="flex items-center justify-between gap-3">
@@ -149,15 +149,15 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                   <div className="space-y-2">
                     <p className="text-sm text-ink-soft">Want a copy in your own inbox or chat? Send it to us this way too:</p>
                     <div className="flex flex-wrap gap-2">
-                      {mail && <a href={mail} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft px-4 text-sm font-medium hover:bg-parchment"><Mail className="size-4" aria-hidden /> Email</a>}
-                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-gold-soft px-4 text-sm font-medium hover:bg-parchment"><MessageCircle className="size-4" aria-hidden /> WhatsApp</a>}
+                      {mail && <a href={mail} className="inline-flex min-h-11 items-center gap-2 border border-gold-soft px-4 text-sm font-medium hover:bg-parchment"><Mail className="size-4" aria-hidden /> Email</a>}
+                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 border border-gold-soft px-4 text-sm font-medium hover:bg-parchment"><MessageCircle className="size-4" aria-hidden /> WhatsApp</a>}
                     </div>
                   </div>
                 )}
                 <div className="flex justify-end"><Button type="button" onClick={close}>Back to the catalogue</Button></div>
               </div>
             ) : list.length === 0 ? (
-              <p className="p-6 text-ink-soft">Your list is empty. Tap + on any design to add it.</p>
+              <p className="p-6 text-ink-soft">Your list is empty. Choose “Add to my list” on any design.</p>
             ) : (
               <>
                 <ul className="divide-y divide-gold-soft px-5">
@@ -168,7 +168,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                         <p className="truncate text-sm font-medium">{i.title}</p>
                         {i.kind === "Trading" && <p className="text-xs text-ink-soft">Trading piece</p>}
                       </div>
-                      <div className="flex items-center rounded-full border border-gold-soft" role="group" aria-label={`Quantity of ${i.title}`}>
+                      <div className="flex items-center border border-gold-soft" role="group" aria-label={`Quantity of ${i.title}`}>
                         <button type="button" onClick={() => setQty(i.key, i.qty - 1)} disabled={i.qty <= 1} aria-label="One fewer" className="grid size-9 place-items-center rounded-full disabled:opacity-30"><Minus className="size-3.5" aria-hidden /></button>
                         <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">{i.qty}</span>
                         <button type="button" onClick={() => setQty(i.key, i.qty + 1)} disabled={i.qty >= MAX_QTY} aria-label="One more" className="grid size-9 place-items-center rounded-full disabled:opacity-30"><Plus className="size-3.5" aria-hidden /></button>
@@ -181,9 +181,9 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                 <div className="space-y-4 border-t border-gold-soft bg-parchment/40 px-5 py-4">
                   <fieldset>
                     <legend className="text-sm font-medium">What would you like us to do?</legend>
-                    <div className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-gold-soft bg-white p-1">
+                    <div className="mt-2 grid grid-cols-3 gap-1 border border-gold-soft bg-white p-1">
                       {REQUEST_KINDS.map((k) => (
-                        <label key={k} className={clsx("flex min-h-10 cursor-pointer items-center justify-center rounded-full text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest",
+                        <label key={k} className={clsx("flex min-h-10 cursor-pointer items-center justify-center text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest",
                           kind === k ? "bg-forest text-ivory" : "text-ink hover:bg-parchment")}>
                           <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
                           {KIND_SHORT[k]}
@@ -194,7 +194,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
                   </fieldset>
                   <div className="space-y-1.5">
                     <label htmlFor="list-note" className="block text-sm font-medium">Note <span className="font-normal text-ink-soft">(optional)</span></label>
-                    <textarea id="list-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sizes, metal colour, delivery date…" className="block w-full rounded-xl border border-gold-soft bg-white px-3 py-2 text-base" />
+                    <textarea id="list-note" rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Sizes, metal colour, delivery date…" className="block w-full border border-gold-soft bg-white px-3 py-2 text-base" />
                   </div>
                   {error && <Notice tone="error">{error}</Notice>}
                 </div>
@@ -209,9 +209,9 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
       )}
       {undo && (
         <div role="status" className="pop-in fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 print:hidden">
-          <div className="flex max-w-md items-center gap-4 rounded-full bg-noir py-2 pl-5 pr-2 text-sm text-white shadow-2xl">
+          <div className="flex max-w-md items-center gap-4 bg-noir py-2 pl-5 pr-2 text-sm text-white shadow-2xl">
             <span className="min-w-0 truncate">Removed {undo.item.title}</span>
-            <button type="button" onClick={restore} className="min-h-10 shrink-0 rounded-full bg-white/15 px-4 font-semibold hover:bg-white/25">Undo</button>
+            <button type="button" onClick={restore} className="min-h-10 shrink-0 bg-white/15 px-4 font-semibold hover:bg-white/25">Undo</button>
           </div>
         </div>
       )}

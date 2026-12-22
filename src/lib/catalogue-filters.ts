@@ -1,6 +1,7 @@
 /** Catalogue filters shared by the buyer catalogue, share links and the staff inventory. Pure, so they are easy to test. */
 import { matchText } from "@/lib/order-search";
 import { shapeGroup } from "@/lib/diamond-shapes";
+import { JEWELRY_TYPES } from "@/lib/jewelry-types";
 
 export type Filterable = {
   title: string; type: string | null; shapes: string[]; count: number;
@@ -20,6 +21,19 @@ export type CatalogueFilter = {
 /** The plain shapes to offer in a shape filter, one per shape however many styles of it there are. */
 export function shapeOptions(items: Pick<Filterable, "shapes">[]): string[] {
   return [...new Set(items.flatMap((i) => i.shapes.map(shapeGroup)).filter(Boolean))].sort();
+}
+
+/** The jewellery types in the order the website shows them (rings first); any other type follows in A to Z order. */
+export function typesInOrder(items: Pick<Filterable, "type">[]): string[] {
+  const rank = (t: string) => { const n = (JEWELRY_TYPES as readonly string[]).indexOf(t); return n < 0 ? JEWELRY_TYPES.length : n; };
+  return [...new Set(items.map((i) => i.type).filter((t): t is string => !!t))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+/** The designs under one heading per type, keeping their order inside each. Designs without a type come last. */
+export function groupByType<T extends Pick<Filterable, "type">>(items: T[]): { title: string; items: T[] }[] {
+  const groups = typesInOrder(items).map((t) => ({ title: `${t}s`, items: items.filter((i) => i.type === t) }));
+  const rest = items.filter((i) => !i.type);
+  return rest.length ? [...groups, { title: "More pieces", items: rest }] : groups;
 }
 
 /** Days a design counts as "New" in the catalogue (the "New this week" filter uses the same window). */

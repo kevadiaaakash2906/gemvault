@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
-import { NEW_DAYS, filterCatalogue, isNew, parseBound, shapeOptions } from "@/lib/catalogue-filters";
+import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, typesInOrder } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
@@ -16,7 +16,7 @@ export type CatalogueItem = InventoryItem & { imageUrl: string | null; price?: n
 /** Lets buyers tick designs onto their enquiry list. Left out on the staff inventory and share links. */
 export type ListControl = { has: (key: string) => boolean; toggle: (item: CatalogueItem) => void };
 
-const box = "mt-1 min-h-11 rounded-md border border-gold-soft bg-white px-3";
+const box = "mt-1 min-h-11 border border-gold-soft bg-white px-3";
 const input = `${box} w-full`;
 const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
 /** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
@@ -37,7 +37,7 @@ function Photo({ item, className }: { item: CatalogueItem; className: string }) 
     // "#t=0.1" makes the browser show the first frame without playing; only the start of the file is fetched.
     return <video src={`${video.url}#t=0.1`} muted playsInline preload="metadata" aria-label={item.title} className={clsx(className, "bg-black")} />;
   }
-  return <div className={clsx(className, "grid place-items-center bg-parchment text-gold")}><Gem className="size-10" aria-hidden /></div>;
+  return <div className={clsx(className, "grid place-items-center bg-black text-gold/70")}><Gem className="size-10" strokeWidth={1} aria-hidden /></div>;
 }
 
 /** Everything we know about a design, as label and value pairs (empty ones are left out). */
@@ -147,7 +147,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const [mediaIdx, setMediaIdx] = useState(0);
   const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
 
-  const types = useMemo(() => [...new Set(items.map((i) => i.type).filter((t): t is string => !!t))].sort(), [items]);
+  const types = useMemo(() => typesInOrder(items), [items]);
   // Only the shapes that exist for the chosen jewellery type.
   const shapesFor = useCallback((t: string) => shapeOptions(t ? items.filter((i) => i.type === t) : items), [items]);
   const shapes = useMemo(() => shapesFor(type), [shapesFor, type]);
@@ -158,15 +158,20 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
   const soldOut = items.filter((i) => i.count === 0).length;
   const shown = useMemo(() => (showSoldOut ? items : items.filter((i) => i.count > 0)), [items, showSoldOut]);
-  const filtered = useMemo(() => {
+  // One heading per type, like the website, unless the buyer picked a type or another order.
+  const byType = !type && sort === "name" && types.length > 1;
+  const groups = useMemo(() => {
     const f = filterCatalogue(shown, {
       q, type, shape, ctMin: parseBound(ctFrom), ctMax: parseBound(ctTo),
       priceMin: parseBound(priceFrom), priceMax: parseBound(priceTo), newDays: onlyNew ? NEW_DAYS : null,
     });
-    if (sort === "stock") return [...f].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
-    if (sort === "new") return [...f].sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
-    return f;
-  }, [shown, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort]);
+    if (byType) return groupByType(f);
+    if (sort === "stock") f.sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+    if (sort === "new") f.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
+    return f.length ? [{ title: type ? `${type}s` : "", items: f }] : [];
+  }, [shown, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort, byType]);
+  // In the order shown, so Previous and Next follow the page.
+  const filtered = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const filtering = !!(q || type || shape || ctFrom || ctTo || priceFrom || priceTo || onlyNew);
   /** How many of the folded-away filters are on, shown on the Filters button. */
   const extraCount = [shape, ctFrom || ctTo, priceFrom || priceTo, onlyNew, showSoldOut, sort !== "name"].filter(Boolean).length;
@@ -194,14 +199,13 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
     const on = myList.has(i.key);
     return (
       <button type="button" onClick={() => myList.toggle(i)} aria-pressed={on}
-        aria-label={big ? undefined : on ? `Remove ${i.title} from my list` : `Add ${i.title} to my list`}
+        aria-label={big ? undefined : on ? `On my list: ${i.title}. Remove it` : `Add to my list: ${i.title}`}
         className={clsx(
-          "inline-flex items-center justify-center gap-1.5 rounded-full font-medium shadow-sm transition",
-          big ? "min-h-11 px-5 text-sm" : "size-10",
-          on ? "bg-forest text-ivory hover:bg-forest/90" : "border border-gold-soft bg-white/95 text-forest hover:bg-parchment",
+          "flex min-h-11 w-full items-center justify-center gap-2 border border-forest px-2 text-sm font-medium transition-colors",
+          on ? "bg-forest text-ivory hover:bg-forest-deep" : "text-forest hover:bg-forest hover:text-ivory",
         )}>
         {on ? <Check className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
-        {big && (on ? "On my list" : "Add to my list")}
+        {on ? "On my list" : "Add to my list"}
       </button>
     );
   };
@@ -215,30 +219,30 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
             <span id="q-hint" className="sr-only">By style number, jewellery type or diamond shape</span>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
             <input id="q" type="search" value={q} autoComplete="off" aria-describedby="q-hint" placeholder="Search designs" onChange={(e) => setQ(e.target.value)}
-              className="block min-h-11 w-full rounded-full border border-gold-soft bg-white pl-10 pr-4 shadow-sm" />
+              className="block min-h-11 w-full border border-gold-soft bg-white pl-10 pr-4" />
           </div>
           <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel} aria-controls="more-filters"
-            className={clsx("relative inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium shadow-sm transition",
-              panel ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white text-forest hover:bg-parchment")}>
+            className={clsx("relative inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-sm font-medium transition-colors",
+              panel ? "border-forest bg-forest text-ivory" : "border-forest bg-white text-forest hover:bg-parchment")}>
             <SlidersHorizontal className="size-4" aria-hidden />Filters
             {extraCount > 0 && <span className={clsx("grid size-5 place-items-center rounded-full text-xs", panel ? "bg-ivory text-forest" : "bg-forest text-ivory")}>{extraCount}<span className="sr-only"> on</span></span>}
           </button>
         </div>
 
         {types.length > 1 && (
-          <div role="group" aria-label="Jewelry type" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          <div role="group" aria-label="Jewelry type" className="rail flex justify-between gap-x-4 overflow-x-auto border-b border-noir/10 sm:justify-start sm:gap-x-8">
             {["", ...types].map((t) => (
               <button key={t || "all"} type="button" aria-pressed={type === t} onClick={() => pickType(t)}
-                className={clsx("min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition",
-                  type === t ? "border-forest bg-forest text-ivory" : "border-gold-soft bg-white text-ink hover:bg-parchment")}>
-                {t || "All"}
+                className={clsx("-mb-px min-h-11 shrink-0 border-b-2 text-[0.7rem] font-medium uppercase tracking-[0.06em] transition-colors sm:tracking-[0.18em]",
+                  type === t ? "border-forest text-forest" : "border-transparent text-ink-soft hover:text-forest")}>
+                {t ? `${t}s` : "All"}
               </button>
             ))}
           </div>
         )}
 
         {panel && (
-          <div id="more-filters" className="fade-in space-y-4 rounded-2xl border border-gold-soft bg-white p-4 shadow-sm sm:p-5">
+          <div id="more-filters" className="fade-in space-y-4 border border-gold-soft bg-white p-4 sm:p-5">
             <div className="grid grid-cols-2 gap-x-3 gap-y-4 lg:grid-cols-4">
               <div><label htmlFor="shape" className="block text-sm font-medium">Diamond shape</label>
                 <select id="shape" value={shape} onChange={(e) => setShape(e.target.value)} className={input}><option value="">All</option>{shapes.map((s) => <option key={s}>{s}</option>)}</select></div>
@@ -282,7 +286,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
               )}
               <div className="ml-auto flex items-center gap-2">
                 <PrintButton label="Print / PDF" />
-                <button type="button" onClick={() => setPanel(false)} className="min-h-11 rounded-md bg-forest px-5 text-sm font-medium text-ivory hover:bg-forest/90">Done</button>
+                <button type="button" onClick={() => setPanel(false)} className="min-h-11 bg-forest px-5 text-sm font-medium text-ivory hover:bg-forest/90">Done</button>
               </div>
             </div>
           </div>
@@ -294,55 +298,58 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
         {(filtering || showSoldOut) && <button type="button" onClick={() => setView({ ...VIEW_DEFAULTS, sort })} className="text-sm font-medium text-forest underline-offset-4 hover:underline">Clear all</button>}
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4 print:grid-cols-3">
-        {filtered.map((i) => {
-          const videos = i.media?.some((m) => m.kind === "video");
-          const extra = (i.media?.length ?? 0) > 1;
-          return (
-            <li key={i.key} className="relative h-full break-inside-avoid">
-              <button type="button" onClick={() => show(i.key)} className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-gold-soft bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                <div className="relative aspect-square w-full shrink-0 overflow-hidden">
-                  <Photo item={i} className="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  {isNew(i.added) && <span className="absolute left-2 top-2 rounded-full bg-gold-deep px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-sm">New</span>}
-                  {(videos || extra) && (
-                    <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
-                      {videos && <Play className="size-3 fill-white" aria-hidden />}
-                      {videos ? "Video" : `${i.media!.length} photos`}
+      {groups.map((g) => (
+        <section key={g.title} aria-label={g.title || "Designs"} className="pt-6 first-of-type:pt-0">
+          {g.title && <h2 className="mb-6 font-display text-4xl font-light text-forest sm:text-5xl">{g.title}</h2>}
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 print:grid-cols-3">
+            {g.items.map((i) => {
+              const videos = i.media?.some((m) => m.kind === "video");
+              const extra = (i.media?.length ?? 0) > 1;
+              return (
+                <li key={i.key} className="flex break-inside-avoid flex-col">
+                  <button type="button" onClick={() => show(i.key)} className="group flex w-full flex-1 flex-col text-left">
+                    <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
+                      <Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                      {isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
+                      {(videos || extra) && (
+                        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
+                          {videos && <Play className="size-3 fill-white" aria-hidden />}
+                          {videos ? "Video" : `${i.media!.length} photos`}
+                        </span>
+                      )}
+                    </div>
+                    <span className="mt-4 block text-xs text-gold-deep">{[i.kind === "Order" && "Lab-grown", i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")].filter(Boolean).join(" · ")}</span>
+                    <span className="mt-1 block w-full break-words font-display text-xl font-medium leading-snug text-forest">{i.title}</span>
+                    <span className="mt-1 block text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
+                    <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3">
+                      <StockTag count={i.count} />
+                      {i.price != null && <span className="font-medium text-forest">{usd.format(i.price)}</span>}
                     </span>
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col gap-0.5 p-3 sm:p-4">
-                  <p className="truncate font-display text-lg text-forest">{i.title}</p>
-                  <p className="truncate text-sm text-ink-soft">{[i.type, i.shapes[0]].filter(Boolean).join(" · ") || (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</p>
-                  {caratLabel(i) && <p className="text-xs text-gold-deep">{caratLabel(i)}</p>}
-                  <span className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2">
-                    <StockTag count={i.count} />
-                    {i.price != null && <span className="font-semibold text-forest">{usd.format(i.price)}</span>}
-                  </span>
-                </div>
-              </button>
-              {myList && <span className="absolute right-2 top-2 print:hidden">{listButton(i)}</span>}
-            </li>
-          );
-        })}
-        {filtered.length === 0 && (
-          <li className="col-span-full rounded-md border border-gold-soft bg-white p-10 text-center text-ink-soft">
-            {shown.length === 0 ? (soldOut > 0 ? "Nothing in stock right now. Tick \"Show out of stock\" to see earlier designs." : "Nothing in stock right now.") : "No designs match."}
-            {filtering && shown.length > 0 && <> <button type="button" onClick={clear} className="font-medium text-forest underline underline-offset-4">Clear filters</button></>}
-          </li>
-        )}
-      </ul>
+                  </button>
+                  {myList && <div className="pt-4 print:hidden">{listButton(i)}</div>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {filtered.length === 0 && (
+        <p className="border border-gold-soft bg-white p-10 text-center text-ink-soft">
+          {shown.length === 0 ? (soldOut > 0 ? "Nothing in stock right now. Tick \"Show out of stock\" to see earlier designs." : "Nothing in stock right now.") : "No designs match."}
+          {filtering && shown.length > 0 && <> <button type="button" onClick={clear} className="font-medium text-forest underline underline-offset-4">Clear filters</button></>}
+        </p>
+      )}
 
       {cur && (
-        <div className="fade-in fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 print:hidden" onClick={() => setOpen(null)}>
-          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto rounded-2xl bg-white shadow-2xl md:grid-cols-2">
+        <div className="fade-in fixed inset-0 z-50 m-0 grid place-items-center bg-black/60 p-4 print:hidden" onClick={() => setOpen(null)}>
+          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto bg-white shadow-2xl md:grid-cols-2">
             <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 shadow hover:bg-parchment"><X className="size-5" aria-hidden /></button>
             <Gallery item={cur} index={mediaIdx} onIndex={setMediaIdx} />
             <div className="flex flex-col gap-5 p-6 sm:p-8">
               <div className="space-y-2 pr-10">
                 <p className="text-xs font-semibold uppercase tracking-widest text-ink-soft">
                   {cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}
-                  {isNew(cur.added) && <span className="ml-2 rounded-full bg-gold-deep px-2 py-0.5 text-white">New</span>}
+                  {isNew(cur.added) && <span className="ml-2 bg-gold-deep px-2 py-0.5 text-white">New</span>}
                 </p>
                 <h2 className="font-display text-3xl text-forest">{cur.title}</h2>
                 <p className="flex flex-wrap items-center gap-2">
@@ -352,7 +359,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
               </div>
               {myList && <div>{listButton(cur, true)}</div>}
               {cur.count === 0 && (
-                <p className="rounded-md bg-parchment p-3 text-sm">This design is sold out right now. {myList ? "Add it to your list and send us a request if you would like one made." : "Ask us if you would like one made."}</p>
+                <p className="bg-parchment p-3 text-sm">This design is sold out right now. {myList ? "Add it to your list and send us a request if you would like one made." : "Ask us if you would like one made."}</p>
               )}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gold-soft pt-4 text-sm">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-ink-soft">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}
@@ -363,9 +370,9 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                 <p className="text-xs text-ink-soft">Pieces of this design vary slightly, so weights and counts are shown as a range.</p>
               )}
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-gold-soft pt-4 text-sm">
-                <button type="button" onClick={() => step(-1)} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-gold-soft px-3 font-medium hover:bg-parchment"><ChevronLeft className="size-4" aria-hidden /> Previous</button>
+                <button type="button" onClick={() => step(-1)} className="inline-flex min-h-11 items-center gap-1 border border-gold-soft px-3 font-medium hover:bg-parchment"><ChevronLeft className="size-4" aria-hidden /> Previous</button>
                 <span className="text-ink-soft">{idx + 1} of {filtered.length}</span>
-                <button type="button" onClick={() => step(1)} className="inline-flex min-h-11 items-center gap-1 rounded-md border border-gold-soft px-3 font-medium hover:bg-parchment">Next <ChevronRight className="size-4" aria-hidden /></button>
+                <button type="button" onClick={() => step(1)} className="inline-flex min-h-11 items-center gap-1 border border-gold-soft px-3 font-medium hover:bg-parchment">Next <ChevronRight className="size-4" aria-hidden /></button>
               </div>
             </div>
           </div>

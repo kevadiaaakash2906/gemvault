@@ -19,7 +19,7 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
 
   if (!cat) {
     return (
-      <main className={`${LUX} grid min-h-dvh place-items-center bg-pearl px-6 text-center`}>
+      <main className={`${LUX} grid min-h-dvh place-items-center bg-white px-6 text-center`}>
         <div className="max-w-sm space-y-2">
           <p className="font-display text-3xl font-light text-forest">This catalogue is no longer available</p>
           <p className="text-ink-soft">The link has expired or was switched off. Please ask us for a new one.</p>
@@ -31,15 +31,14 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
   const items = await buildCatalogueItems(sb, cat.items, await loadGallery(sb, token), 21600);
 
   return (
-    <div className={`${LUX} min-h-dvh bg-pearl`}>
-      <header className="lux-bar px-5 py-4 print:hidden">
-        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="mx-auto h-12 w-auto sm:mx-0 sm:h-14" />
+    <div className={`${LUX} min-h-dvh bg-white text-noir`}>
+      <header className="border-b border-noir/10 px-5 py-3 print:hidden">
+        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="mx-auto h-10 w-auto brightness-0 sm:h-12" />
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="text-center sm:text-left print:hidden">
-          <p className="text-[0.7rem] font-medium uppercase tracking-[0.32em] text-rose-deep">Catalogue</p>
-          <h1 className="mt-2 font-display text-4xl font-light text-forest sm:text-5xl">Available <em className="rose-text-dark">now</em></h1>
-          <p className="mt-2 font-light text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock. All diamonds are lab-grown. Stock changes daily, so please confirm availability with us before ordering.</p>
+      <main className="mx-auto max-w-7xl space-y-6 px-5 py-10 sm:px-6 sm:py-14">
+        <div className="pb-4 print:hidden">
+          <h1 className="font-display text-5xl font-light leading-tight text-forest sm:text-6xl">The catalogue</h1>
+          <p className="mt-4 max-w-xl font-light text-ink-soft sm:text-lg">{items.filter((i) => i.count > 0).length} designs in stock. All diamonds are lab-grown. Stock changes daily, so please confirm availability with us before ordering.</p>
         </div>
         <InventoryBrowser items={items} />
       </main>
