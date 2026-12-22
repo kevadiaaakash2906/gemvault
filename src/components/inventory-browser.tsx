@@ -21,11 +21,12 @@ export type ListControl = { has: (key: string) => boolean; toggle: (item: Catalo
 const box = "mt-1 min-h-11 border border-gold-soft bg-white px-3";
 const input = `${box} w-full`;
 const stepButton = "grid size-11 shrink-0 place-items-center border border-gold-soft text-forest transition-colors hover:bg-parchment";
-const stockText = (n: number) => (n === 0 ? "Out of stock" : n === 1 ? "Last piece" : `${n} in stock`);
-/** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. */
-const StockTag = ({ count }: { count: number }) => <Token label={stockText(count)} color={count === 0 ? "gray" : "blue"} size="sm" />;
+type Stock = Pick<CatalogueItem, "count" | "madeToOrder">;
+const stockText = ({ count: n, madeToOrder }: Stock) => (n === 0 ? (madeToOrder ? "Made to order" : "Out of stock") : n === 1 ? "Last piece" : `${n} in stock`);
+/** Stock in the piece-state colours used everywhere: blue while any is in stock, grey when none is. Made to order has its own. */
+const StockTag = ({ item }: { item: Stock }) => <Token label={stockText(item)} color={item.count > 0 ? "blue" : item.madeToOrder ? "default" : "gray"} size="sm" />;
 /** The stock label floating on a photo, always in the same corner. */
-const FloatingStock = ({ count, className }: { count: number; className: string }) => <span className={clsx("absolute z-10 flex rounded bg-white shadow-lg", className)}><StockTag count={count} /></span>;
+const FloatingStock = ({ item, className }: { item: Stock; className: string }) => <span className={clsx("absolute z-10 flex rounded bg-white shadow-lg", className)}><StockTag item={item} /></span>;
 type Sort = "name" | "stock" | "new";
 /** The catalogue view a buyer starts with. Designs with no stock are hidden unless asked for, so a buyer can still enquire. */
 const VIEW_DEFAULTS = { q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false, showSoldOut: false, sort: "name" as Sort };
@@ -50,6 +51,7 @@ function detailRows(i: CatalogueItem): [string, string][] {
   const add = (label: string, v: string) => { if (v) rows.push([label, v]); };
   add(i.shapes.length > 1 ? "Diamond shapes" : "Diamond shape", i.shapes.join(", "));
   add("Carat weight", caratLabel(i));
+  add("Gold", i.metal ?? "");
   if (i.kind === "Order") add("Diamonds", rangeLabel(i.specs.dia, "lab-grown", 0) || "Lab-grown");
   add("Colour stone", rangeLabel(i.specs.colour, "ct"));
   add("Gross weight", rangeLabel(i.specs.gross, "g", 3));
@@ -105,7 +107,7 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
             ? <video key={cur.url} src={cur.url} poster={cur.thumb ?? undefined} controls autoPlay muted loop playsInline className="size-full bg-black object-contain" />
             : <ZoomPhoto key={cur.url} src={cur.url} alt={item.title} />}
       </div>
-      <FloatingStock count={item.count} className="left-3 top-3" />
+      <FloatingStock item={item} className="left-3 top-3" />
       {many && (
         <>
           <button type="button" onClick={() => go(-1)} aria-label={`Previous photo or video of ${item.title}`} className={clsx(arrow, "left-2")}><ChevronLeft className="size-5" aria-hidden /></button>
@@ -161,8 +163,8 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
   const anyPrice = items.some((i) => i.price != null);
   const anyNew = items.some((i) => isNew(i.added));
   const anyCt = items.some((i) => i.ctMin != null || i.ctMax != null);
-  const soldOut = items.filter((i) => i.count === 0).length;
-  const shown = useMemo(() => (showSoldOut ? items : items.filter((i) => i.count > 0)), [items, showSoldOut]);
+  const soldOut = items.filter((i) => i.count === 0 && !i.madeToOrder).length;
+  const shown = useMemo(() => (showSoldOut ? items : items.filter((i) => i.count > 0 || i.madeToOrder)), [items, showSoldOut]);
   // One heading per type, like the website, unless the buyer picked a type or another order.
   const byType = !type && sort === "name" && types.length > 1;
   const groups = useMemo(() => {
@@ -170,6 +172,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
       q, type, shape, ctMin: parseBound(ctFrom), ctMax: parseBound(ctTo),
       priceMin: parseBound(priceFrom), priceMax: parseBound(priceTo), newDays: onlyNew ? NEW_DAYS : null,
     });
+    if (sort === "name") f.sort((a, b) => Number(b.count > 0) - Number(a.count > 0));   // in stock first; each part keeps its A to Z order
     if (byType) return groupByType(f);
     if (sort === "stock") f.sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
     if (sort === "new") f.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
@@ -325,7 +328,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                     <div data-tile={i.key} className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
                       <div data-tile-photo className="size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
                       {isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
-                      <FloatingStock count={i.count} className="right-2 top-2" />
+                      <FloatingStock item={i} className="right-2 top-2" />
                       {(videos || extra) && (
                         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
                           {videos && <Play className="size-3 fill-white" aria-hidden />}
@@ -370,7 +373,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
               <dl className="grid grid-cols-3 gap-x-3 gap-y-3 border-t border-gold-soft pt-4 md:gap-y-5 md:pt-6">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-ink-soft">{k}</dt><dd className="break-words text-sm font-medium leading-snug">{v}</dd></div>)}
               </dl>
-              {cur.count === 0 && <p className="text-sm text-ink-soft">Sold out right now. {myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
+              {cur.count === 0 && <p className="text-sm text-ink-soft">{cur.madeToOrder ? "We make this piece to order." : "Sold out right now."} {myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
               {(cur.specs.gross[0] !== cur.specs.gross[1] || cur.specs.dia[0] !== cur.specs.dia[1] || cur.shapes.length > 1) && (
                 <p className="text-xs text-ink-soft">Weights and counts vary slightly from piece to piece.</p>
               )}

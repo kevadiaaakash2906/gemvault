@@ -15,6 +15,7 @@ import { StyleEditor } from "../style-editor";
 import type { StyleMediaView } from "../media-panel";
 import { bucketFor } from "@/lib/files";
 import { StylesBrowser, type StyleRow } from "@/components/styles-browser";
+import { MadeToOrderPanel } from "@/components/made-to-order-panel";
 import { StylePricePanel } from "@/components/style-price-panel";
 
 export const metadata: Metadata = { title: "Styles" };
@@ -46,6 +47,7 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
       photoUrl = signed?.signedUrl ?? null;
     }
     const { data: pr } = await supabase.from("style_prices").select("list_price").eq("style_id", st.id).maybeSingle();
+    const { data: mto, error: mtoErr } = await supabase.from("made_to_order").select("ct_min,ct_max,metal").eq("style_id", st.id).maybeSingle();
     // Extra photos and videos (left out before the buyer-portal database update, and for people who cannot edit).
     let media: StyleMediaView[] | undefined;
     if (canEdit) {
@@ -68,6 +70,7 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
         <PageHeader title={`Style ${st.style_no}`} />
         <StyleEditor initial={{ id: st.id, style_no: st.style_no, jewelry_type: s(st.jewelry_type), diamond_shape: s(st.diamond_shape) }}
           isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} media={media} />
+        {canEdit && !mtoErr && <MadeToOrderPanel hasPhoto={!!st.photo_path} initial={{ style_id: st.id, on: !!mto, ct_min: s(mto?.ct_min), ct_max: s(mto?.ct_max), metal: s(mto?.metal) }} />}
         {canEdit && <StylePricePanel styleId={st.id} initial={pr?.list_price != null ? String(pr.list_price) : ""} />}
       </VStack>
     );
