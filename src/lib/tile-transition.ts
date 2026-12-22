@@ -3,8 +3,8 @@ import { flushSync } from "react-dom";
 /**
  * Opens a piece out of its tile, and shrinks it back into the tile when it closes, with the browser's own view
  * transitions (styled under "piece-" in globals.css). The tile is the element with data-tile=<key>; its photo is the
- * child marked data-tile-photo. Where the browser has no view transitions, or the person prefers less motion, the
- * change simply happens.
+ * child marked data-tile-photo. For people who prefer less motion the piece fades in and out in place, without
+ * travelling. Where the browser has no view transitions, the change simply happens.
  */
 let named: HTMLElement[] = [];
 let latest = 0;
@@ -24,9 +24,10 @@ function nameTile(tile: HTMLElement | null) {
 const tileOf = (key: string) => document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(key)}"]`);
 
 export function tileTransition(direction: "open" | "close", key: string, update: () => void) {
-  if (typeof document.startViewTransition !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { update(); return; }
+  if (typeof document.startViewTransition !== "function") { update(); return; }
+  const travel = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const run = ++latest;
-  if (direction === "open") nameTile(tileOf(key));
+  if (direction === "open" && travel) nameTile(tileOf(key));
   const t = document.startViewTransition(() => {
     unname();
     flushSync(update);
@@ -35,7 +36,7 @@ export function tileTransition(direction: "open" | "close", key: string, update:
     const tile = tileOf(key);
     const box = tile?.getBoundingClientRect();
     if (tile && box && (box.bottom < 80 || box.top > window.innerHeight - 80)) tile.scrollIntoView({ block: "center", behavior: "instant" });
-    nameTile(tile);
+    if (travel) nameTile(tile);
   });
   t.ready.catch(() => { /* skipped, for example by a second tap: the change itself still happened */ });
   t.finished.finally(() => { if (run === latest) unname(); }).catch(() => {});
