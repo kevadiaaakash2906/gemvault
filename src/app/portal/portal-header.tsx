@@ -52,9 +52,9 @@ export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: bool
   return (
     <>
     <header className={clsx("sticky top-0 z-30 border-b border-noir/10 bg-white/95 backdrop-blur transition-transform duration-300 print:hidden", hidden && "-translate-y-full")}>
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-3 sm:px-6">
+      <div className="mx-auto grid max-w-screen-2xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-2 sm:px-6">
         <span aria-hidden />
-        <Link href="/portal" aria-label="Catalogue"><Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-10 w-auto brightness-0 sm:h-12" /></Link>
+        <Link href="/portal" aria-label="Catalogue"><Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-10 w-auto brightness-0" /></Link>
         <details ref={menu} className="group relative justify-self-end" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) seen(); }}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-rose-deep sm:text-[0.7rem] sm:uppercase sm:tracking-[0.18em] [&::-webkit-details-marker]:hidden">
             <User className="size-5 max-sm:hidden" aria-hidden />
@@ -89,7 +89,7 @@ export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: bool
     </header>
     {hint && (
       <div role="status" className="border-b border-gold-soft bg-parchment text-sm text-noir print:hidden">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2 sm:px-6">
+        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3 px-5 py-2 sm:px-6">
           <p>Your requests, invoices and payments are under <strong className="font-medium">My account</strong>.</p>
           <button type="button" onClick={seen} className="min-h-11 shrink-0 px-2 font-medium text-gold-deep underline underline-offset-4">Got it</button>
         </div>

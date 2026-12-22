@@ -32,15 +32,11 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
 
   return (
     <div className={`${LUX} min-h-dvh bg-white text-noir`}>
-      <header className="border-b border-noir/10 px-5 py-3 print:hidden">
-        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="mx-auto h-10 w-auto brightness-0 sm:h-12" />
+      <header className="border-b border-noir/10 px-5 py-2 print:hidden">
+        <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="mx-auto h-10 w-auto brightness-0" />
       </header>
-      <main className="mx-auto max-w-7xl space-y-6 px-5 py-10 sm:px-6 sm:py-14">
-        <div className="pb-4 print:hidden">
-          <h1 className="font-display text-5xl font-light leading-tight text-forest sm:text-6xl">The catalogue</h1>
-          <p className="mt-4 max-w-xl font-light text-ink-soft sm:text-lg">{items.filter((i) => i.count > 0).length} designs in stock. All diamonds are lab-grown. Stock changes daily, so please confirm availability with us before ordering.</p>
-        </div>
-        <InventoryBrowser items={items} />
+      <main className="mx-auto max-w-screen-2xl space-y-5 px-5 py-5 sm:px-6">
+        <InventoryBrowser items={items} title="The catalogue" note="Stock changes daily. Please confirm with us before ordering." />
       </main>
     </div>
   );
