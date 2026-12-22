@@ -103,7 +103,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
 
   return (
     <>
-      <InventoryBrowser items={items} list={control} />
+      <InventoryBrowser items={items} list={control} title="The catalogue" />
 
       {full && <p role="alert" className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 shadow">Your list is full ({MAX_LIST} designs). Send it, or remove a design first.</p>}
 
@@ -111,8 +111,8 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
         <>
           {/* Room under the last cards, so the bar never covers them. */}
           <div className="h-24 print:hidden" aria-hidden />
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold-soft bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-18px_rgba(0,0,0,0.35)] backdrop-blur print:hidden">
-            <button type="button" onClick={() => setOpen(true)} className="pop-in mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3 text-left">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold-soft bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_30px_-18px_rgba(0,0,0,0.35)] print:hidden sm:inset-x-auto sm:bottom-5 sm:right-6 sm:w-80 sm:border sm:pb-0 sm:shadow-xl">
+            <button type="button" onClick={() => setOpen(true)} className="pop-in flex w-full items-center gap-3 px-4 py-2 text-left">
               <span className="flex -space-x-3" aria-hidden>
                 {list.slice(0, 3).map((i) => <Thumb key={i.key} url={pic.get(i.key)} className="size-10 border-2 border-white" />)}
               </span>

@@ -8,6 +8,7 @@ import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeOptions
 import { fmtDate, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
+import { tileTransition } from "@/lib/tile-transition";
 import { usePathname } from "next/navigation";
 import { Token } from "@astryxdesign/core/Token";
 
@@ -88,7 +89,7 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
   const [touchX, setTouchX] = useState<number | null>(null);
   const arrow = "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-forest shadow-sm backdrop-blur transition hover:bg-white focus-visible:bg-white";
   return (
-    <div className="flex flex-col bg-parchment">
+    <div className="piece-photo flex flex-col bg-black">
       <div className="relative aspect-square w-full md:aspect-auto md:min-h-[28rem] md:flex-1"
         onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -126,7 +127,8 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
   );
 }
 
-export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem[]; list?: ListControl }) {
+/** `title` puts the page heading on the same line as the search, so the designs start higher up. */
+export function InventoryBrowser({ items, list: myList, title, note }: { items: CatalogueItem[]; list?: ListControl; title?: string; note?: string }) {
   // Filters, search, sort and scroll are remembered for this tab and page, so coming back puts the buyer where they were.
   const pathname = usePathname();
   const [view, setView] = useStoredView(`catalogue-view:${pathname}`, VIEW_DEFAULTS);
@@ -145,7 +147,9 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   const [panel, setPanel] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [mediaIdx, setMediaIdx] = useState(0);
-  const show = (key: string | null) => { setOpen(key); setMediaIdx(0); };
+  const show = (key: string) => { setOpen(key); setMediaIdx(0); };
+  const openPiece = (key: string) => tileTransition("open", key, () => show(key));
+  const closePiece = useCallback(() => { if (open) tileTransition("close", open, () => setOpen(null)); }, [open]);
 
   const types = useMemo(() => typesInOrder(items), [items]);
   // Only the shapes that exist for the chosen jewellery type.
@@ -184,7 +188,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setOpen(null); return; }
+      if (e.key === "Escape") { closePiece(); return; }
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (!d || filtered.length === 0) return;
       const i = filtered.findIndex((x) => x.key === open);
@@ -192,7 +196,7 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, filtered]);
+  }, [open, filtered, closePiece]);
 
   const listButton = (i: CatalogueItem, big = false) => {
     if (!myList) return null;
@@ -213,33 +217,47 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
   return (
     <>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-3 print:hidden">
-        <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1">
-            <label htmlFor="q" className="sr-only">Search</label>
-            <span id="q-hint" className="sr-only">By style number, jewellery type or diamond shape</span>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
-            <input id="q" type="search" value={q} autoComplete="off" aria-describedby="q-hint" placeholder="Search designs" onChange={(e) => setQ(e.target.value)}
-              className="block min-h-11 w-full border border-gold-soft bg-white pl-10 pr-4" />
+        <div className={clsx("flex flex-col gap-3", title && "md:flex-row md:items-center md:justify-between md:gap-10")}>
+          {title && (
+            <div className="shrink-0">
+              <h1 className="font-display text-4xl font-light leading-tight text-forest sm:text-5xl">{title}</h1>
+              {note && <p className="text-sm font-light text-ink-soft">{note}</p>}
+            </div>
+          )}
+          <div className={clsx("flex gap-2", title && "md:w-full md:max-w-xl")}>
+            <div className="relative min-w-0 flex-1">
+              <label htmlFor="q" className="sr-only">Search</label>
+              <span id="q-hint" className="sr-only">By style number, jewellery type or diamond shape</span>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
+              <input id="q" type="search" value={q} autoComplete="off" aria-describedby="q-hint" placeholder="Search designs" onChange={(e) => setQ(e.target.value)}
+                className="block min-h-11 w-full border border-gold-soft bg-white pl-10 pr-4" />
+            </div>
+            <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel} aria-controls="more-filters"
+              className={clsx("relative inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-sm font-medium transition-colors",
+                panel ? "border-forest bg-forest text-ivory" : "border-forest bg-white text-forest hover:bg-parchment")}>
+              <SlidersHorizontal className="size-4" aria-hidden />Filters
+              {extraCount > 0 && <span className={clsx("grid size-5 place-items-center rounded-full text-xs", panel ? "bg-ivory text-forest" : "bg-forest text-ivory")}>{extraCount}<span className="sr-only"> on</span></span>}
+            </button>
           </div>
-          <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel} aria-controls="more-filters"
-            className={clsx("relative inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 text-sm font-medium transition-colors",
-              panel ? "border-forest bg-forest text-ivory" : "border-forest bg-white text-forest hover:bg-parchment")}>
-            <SlidersHorizontal className="size-4" aria-hidden />Filters
-            {extraCount > 0 && <span className={clsx("grid size-5 place-items-center rounded-full text-xs", panel ? "bg-ivory text-forest" : "bg-forest text-ivory")}>{extraCount}<span className="sr-only"> on</span></span>}
-          </button>
         </div>
 
-        {types.length > 1 && (
-          <div role="group" aria-label="Jewelry type" className="rail flex justify-between gap-x-4 overflow-x-auto border-b border-noir/10 sm:justify-start sm:gap-x-8">
-            {["", ...types].map((t) => (
-              <button key={t || "all"} type="button" aria-pressed={type === t} onClick={() => pickType(t)}
-                className={clsx("-mb-px min-h-11 shrink-0 border-b-2 text-[0.7rem] font-medium uppercase tracking-[0.06em] transition-colors sm:tracking-[0.18em]",
-                  type === t ? "border-forest text-forest" : "border-transparent text-ink-soft hover:text-forest")}>
-                {t ? `${t}s` : "All"}
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 border-b border-noir/10">
+          {types.length > 1 && (
+            <div role="group" aria-label="Jewelry type" className="rail flex justify-between gap-x-4 overflow-x-auto max-sm:w-full sm:gap-x-8">
+              {["", ...types].map((t) => (
+                <button key={t || "all"} type="button" aria-pressed={type === t} onClick={() => pickType(t)}
+                  className={clsx("-mb-px min-h-11 shrink-0 border-b-2 text-[0.7rem] font-medium uppercase tracking-[0.06em] transition-colors sm:tracking-[0.18em]",
+                    type === t ? "border-forest text-forest" : "border-transparent text-ink-soft hover:text-forest")}>
+                  {t ? `${t}s` : "All"}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={clsx("flex items-center gap-4 text-sm", !(filtering || showSoldOut) && "max-sm:sr-only")}>
+            <p role="status" aria-live="polite" className="text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
+            {(filtering || showSoldOut) && <button type="button" onClick={() => setView({ ...VIEW_DEFAULTS, sort })} className="min-h-11 font-medium text-forest underline underline-offset-4">Clear all</button>}
           </div>
-        )}
+        </div>
 
         {panel && (
           <div id="more-filters" className="fade-in space-y-4 border border-gold-soft bg-white p-4 sm:p-5">
@@ -293,23 +311,18 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
         )}
       </form>
 
-      <div className="flex min-h-6 flex-wrap items-center justify-between gap-2 print:hidden">
-        <p role="status" aria-live="polite" className="text-sm text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
-        {(filtering || showSoldOut) && <button type="button" onClick={() => setView({ ...VIEW_DEFAULTS, sort })} className="text-sm font-medium text-forest underline-offset-4 hover:underline">Clear all</button>}
-      </div>
-
       {groups.map((g) => (
-        <section key={g.title} aria-label={g.title || "Designs"} className="pt-6 first-of-type:pt-0">
-          {g.title && <h2 className="mb-6 font-display text-4xl font-light text-forest sm:text-5xl">{g.title}</h2>}
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 print:grid-cols-3">
+        <section key={g.title} aria-label={g.title || "Designs"} className="pt-4 first-of-type:pt-0">
+          {g.title && <h2 className="mb-4 font-display text-3xl font-light text-forest sm:text-4xl">{g.title} <span className="font-sans text-sm text-ink-soft">{g.items.length}</span></h2>}
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 print:grid-cols-3">
             {g.items.map((i) => {
               const videos = i.media?.some((m) => m.kind === "video");
               const extra = (i.media?.length ?? 0) > 1;
               return (
                 <li key={i.key} className="flex break-inside-avoid flex-col">
-                  <button type="button" onClick={() => show(i.key)} className="group flex w-full flex-1 flex-col text-left">
-                    <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
-                      <Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <button type="button" onClick={() => openPiece(i.key)} className="group flex w-full flex-1 flex-col text-left">
+                    <div data-tile={i.key} className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
+                      <div data-tile-photo className="size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
                       {isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
                       {(videos || extra) && (
                         <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
@@ -318,15 +331,15 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
                         </span>
                       )}
                     </div>
-                    <span className="mt-4 block text-xs text-gold-deep">{[i.kind === "Order" && "Lab-grown", i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")].filter(Boolean).join(" · ")}</span>
+                    <span className="mt-3 block text-xs text-gold-deep">{[i.kind === "Order" && "Lab-grown", i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")].filter(Boolean).join(" · ")}</span>
                     <span className="mt-1 block w-full break-words font-display text-xl font-medium leading-snug text-forest">{i.title}</span>
-                    <span className="mt-1 block text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
-                    <span className="mt-auto flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3">
+                    <span className="mt-1 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                      <span className="text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
                       <StockTag count={i.count} />
-                      {i.price != null && <span className="font-medium text-forest">{usd.format(i.price)}</span>}
                     </span>
+                    {i.price != null && <span className="mt-1 font-medium text-forest">{usd.format(i.price)}</span>}
                   </button>
-                  {myList && <div className="pt-4 print:hidden">{listButton(i)}</div>}
+                  {myList && <div className="pt-3 print:hidden">{listButton(i)}</div>}
                 </li>
               );
             })}
@@ -341,9 +354,9 @@ export function InventoryBrowser({ items, list: myList }: { items: CatalogueItem
       )}
 
       {cur && (
-        <div className="fade-in fixed inset-0 z-50 m-0 grid place-items-center bg-black/60 p-4 print:hidden" onClick={() => setOpen(null)}>
-          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto bg-white shadow-2xl md:grid-cols-2">
-            <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 shadow hover:bg-parchment"><X className="size-5" aria-hidden /></button>
+        <div className="fade-in piece-overlay fixed inset-0 z-50 m-0 grid place-items-center bg-black/60 p-4 print:hidden" onClick={closePiece}>
+          <div role="dialog" aria-modal="true" aria-label={cur.title} onClick={(e) => e.stopPropagation()} className="pop-in piece-panel relative grid max-h-[92dvh] w-full max-w-4xl overflow-auto bg-white shadow-2xl md:grid-cols-2">
+            <button type="button" onClick={closePiece} aria-label="Close" className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 shadow hover:bg-parchment"><X className="size-5" aria-hidden /></button>
             <Gallery item={cur} index={mediaIdx} onIndex={setMediaIdx} />
             <div className="flex flex-col gap-5 p-6 sm:p-8">
               <div className="space-y-2 pr-10">

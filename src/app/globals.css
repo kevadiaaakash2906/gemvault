@@ -363,3 +363,11 @@ html:has(.auth-panel[open]) { overflow: hidden; padding-right: var(--scrollbar, 
 .locked-fade { mask-image: linear-gradient(to bottom, #000 12%, rgb(0 0 0 / 0.7) 38%, rgb(0 0 0 / 0.2) 68%, transparent); }
 .locked-blur { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(3px); mask-image: linear-gradient(to bottom, transparent 15%, #000 50%); }
 .locked-blur-more { backdrop-filter: blur(12px); mask-image: linear-gradient(to bottom, transparent 40%, #000 80%); }
+
+/* A piece in the buyers' catalogue opens out of its tile and shrinks back into it (see src/lib/tile-transition.ts):
+   the white panel grows from the tile while the photo travels to its place in it. */
+.piece-panel { view-transition-name: piece-panel; }
+.piece-photo { view-transition-name: piece-photo; }
+@supports (view-transition-name: none) { .piece-overlay, .piece-panel { animation: none; } }
+::view-transition-group(piece-panel), ::view-transition-group(piece-photo) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); overflow: clip; }
+::view-transition-old(piece-panel), ::view-transition-new(piece-panel), ::view-transition-old(piece-photo), ::view-transition-new(piece-photo) { width: 100%; height: 100%; object-fit: cover; object-position: center top; animation-duration: 240ms; }
