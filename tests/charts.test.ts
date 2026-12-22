@@ -14,8 +14,8 @@ describe("charts", () => {
     }));
     expect(html).toContain("Aug ’26");
     expect(html.match(/<rect/g)).toHaveLength(8);   // two bars per month, drawn once for phones and once for wider screens
-    expect(html).toContain("fill-danger");
-    expect(html).toContain("fill-forest");
+    expect(html).toContain("fill-ax-error");
+    expect(html).toContain("fill-ax-text");
   });
   it("says so when there is nothing to draw", () => {
     expect(renderToStaticMarkup(createElement(SalesProfitChart, { label: "x", data: [] }))).toContain("No sales yet.");

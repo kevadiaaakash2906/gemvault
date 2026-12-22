@@ -1,4 +1,4 @@
-const label = "text-[11px] font-semibold uppercase tracking-widest text-ink-soft";
+const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
 const KEEP = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
 const split = (s: string) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 
@@ -8,7 +8,7 @@ function Line({ text }: { text: string }) {
   if (!m) return <p>{text}</p>;
   return (
     <p className="grid gap-x-3 sm:grid-cols-[11rem_1fr]">
-      <span className="text-ink-soft">{m[1]}</span>
+      <span className="text-mauve">{m[1]}</span>
       <span className="font-medium text-black [overflow-wrap:anywhere]">{m[2]}</span>
     </p>
   );
@@ -28,9 +28,9 @@ export function InvoiceFooter({ notes, terms }: { notes: string; terms: string }
         </div>
       )}
       {t.length > 0 && (
-        <div className={`rounded-lg bg-ivory p-4 print:border print:border-gray-200 print:bg-transparent ${KEEP}`}>
+        <div className={`rounded-lg bg-pearl p-4 print:border print:border-gray-200 print:bg-transparent ${KEEP}`}>
           <p className={label}>Terms</p>
-          <div className="mt-2 space-y-1.5 text-ink-soft">{t.map((l, i) => <p key={i}>{l}</p>)}</div>
+          <div className="mt-2 space-y-1.5 text-mauve">{t.map((l, i) => <p key={i}>{l}</p>)}</div>
         </div>
       )}
     </section>

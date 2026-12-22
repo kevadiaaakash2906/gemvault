@@ -3,7 +3,6 @@ import { requireSession } from "@/lib/auth";
 import { can, ROLE_LABEL } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { AppFrame, type NavItem } from "@/components/app-frame";
-import { LUX } from "@/lib/lux-theme";
 import { ToastProvider } from "@/components/toast";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -54,9 +53,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         name={session.fullName || session.email}
         roleLabel={session.role ? ROLE_LABEL[session.role] : "No role yet"}
       >
-        {/* LUX maps the older pages' colour names (forest, gold, ivory) to the website's near-black and rose gold
-            until each section is rebuilt with Astryx components. */}
-        <section id="main" className={`${LUX} min-h-full min-w-0 bg-app-ground px-5 py-8 lg:px-10 print:p-0`}>{children}</section>
+        <section id="main" className="font-ax lining-nums text-ax-text min-h-full min-w-0 bg-app-ground px-5 py-8 lg:px-10 print:p-0">{children}</section>
       </AppFrame>
     </ToastProvider>
   );

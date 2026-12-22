@@ -42,7 +42,7 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   :where(hr) { border-top-color: currentColor; }
 }
 
-:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-rose); outline-offset: 2px; }
 
 /* Slim scrollbar in the side menu, in the menu's own colours (no white track, no arrows). */
 .sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgb(228 211 163 / 0.3) transparent; }
@@ -117,6 +117,9 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
   --color-ax-sold: var(--color-icon-green);
   --color-ax-out: var(--color-icon-orange);
   --color-ax-stock: var(--color-icon-blue);
+  /* The theme's two fonts, for native controls and the printed invoice. */
+  --font-ax: var(--font-jost), system-ui, sans-serif;
+  --font-ax-heading: var(--font-cormorant), Georgia, serif;
   --radius-ax-element: var(--radius-element);
   --radius-ax-container: var(--radius-container);
 }

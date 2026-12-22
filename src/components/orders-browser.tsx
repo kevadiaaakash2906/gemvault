@@ -40,7 +40,7 @@ const CELL_FIRST = "sticky left-0 z-10 border-r border-ax-border bg-ax-card grou
  */
 export const badge = (s: string) => {
   const state = pieceState(s, s === "Out");
-  if (state !== "sold") return <PieceStateTag state={state} />;
+  if (state !== "sold") return <HStack as="span"><PieceStateTag state={state} /></HStack>;   // the row keeps the tag its own width
   return (
     <HStack gap={2} vAlign="center" as="span">
       <PieceStateTag state="sold" />

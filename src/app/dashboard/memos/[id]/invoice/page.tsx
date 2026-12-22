@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SlidersHorizontal } from "lucide-react";
+import { Link } from "@astryxdesign/core/Link";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { BackLink } from "@/components/back-link";
+import { Fold } from "@/components/fold";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -45,24 +48,20 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   ];
   const t = invoiceTotals(lines.map((l) => l.amount), taxRate, num(m.total_paid));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const label = "text-[11px] font-semibold uppercase tracking-widest text-ink-soft";
+  const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
 
   return (
     <div className="max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/dashboard/memos/${id}`} className="text-sm text-gold-deep underline underline-offset-4">← Back to memo</Link>
-        <div className="flex flex-wrap items-center gap-4">
-          {can(session.role, "settings.edit") && <Link href="/dashboard/settings/invoice" className="text-sm text-gold-deep underline underline-offset-4">Edit invoice settings</Link>}
+      <HStack gap={3} justify="between" vAlign="center" wrap="wrap" className="print:hidden">
+        <BackLink href={`/dashboard/memos/${id}`} label="Back to memo" />
+        <HStack gap={4} vAlign="center" wrap="wrap">
+          {can(session.role, "settings.edit") && <Link href="/dashboard/settings/invoice" type="supporting">Edit invoice settings</Link>}
           <PrintButton label="Print / Save as PDF" />
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
-      <details open={customised} className="group rounded-xl border border-gold-soft bg-white shadow-sm print:hidden">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-forest [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal className="size-4" aria-hidden /> Customize this invoice
-          <span className="ml-auto text-xs font-normal text-ink-soft group-open:hidden">buyer name, date, due date, tax, notes</span>
-        </summary>
-        <form method="get" className="grid gap-3 border-t border-gold-soft p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Fold title="Customize this invoice" hint="buyer name, date, due date, tax, notes" isOpen={customised} className="print:hidden">
+        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-4">
             <Field id="inv-buyer" name="buyer" label="Billed to (this invoice only)" defaultValue={billedTo} maxLength={120}
               hint={`Memo buyer: ${m.buyer}. Changing the name here does not change the buyer in the ledger.`} />
@@ -75,28 +74,28 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
             <Button type="submit">Update invoice</Button>
-            <Link href={`/dashboard/memos/${id}/invoice`} className="text-sm text-gold-deep underline underline-offset-4">Reset to saved settings</Link>
-            <span className="text-xs text-ink-soft">If you change the invoice date, check the due date too. Nothing here is saved.</span>
+            <Link href={`/dashboard/memos/${id}/invoice`} type="supporting">Reset to saved settings</Link>
+            <Text type="supporting" color="secondary">If you change the invoice date, check the due date too. Nothing here is saved.</Text>
           </div>
         </form>
-      </details>
+      </Fold>
 
-      <article className="overflow-hidden rounded-xl border border-gold-soft bg-white text-charcoal shadow-sm print:rounded-none print:border-0 print:shadow-none">
-        <div className={`h-2 bg-forest ${KEEP}`} aria-hidden />
-        <div className="p-8 sm:p-12 print:p-0 print:pt-6">
+      <article className="overflow-hidden rounded-ax-container border border-ax-border bg-white text-noir shadow-sm print:rounded-none print:border-0 print:shadow-none">
+        <div className={`h-2 bg-noir ${KEEP}`} aria-hidden />
+        <div className="p-5 sm:p-12 print:p-0 print:pt-6">
           <header className="flex flex-wrap items-start justify-between gap-6">
             <div>
               <p className={label}>Invoice</p>
-              <h1 className="mt-1 font-display text-4xl text-forest">INV-{m.memo_no}</h1>
+              <h1 className="mt-1 font-ax-heading text-4xl text-noir">INV-{m.memo_no}</h1>
             </div>
-            <div className="text-right text-sm text-ink-soft">
-              <p className="font-display text-xl text-forest">{settings.sellerName}</p>
+            <div className="text-right text-sm text-mauve">
+              <p className="font-ax-heading text-xl text-noir">{settings.sellerName}</p>
               {addressLines.map((l, i) => <p key={i}>{l}</p>)}
               {settings.email && <p>{settings.email}</p>}
             </div>
           </header>
 
-          <section className="mt-10 grid gap-6 rounded-lg bg-ivory p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
+          <section className="mt-10 grid gap-6 rounded-lg bg-pearl p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
             <div>
               <p className={label}>Billed to</p>
               <p className="mt-1 font-semibold text-black">{billedTo}</p>
@@ -113,7 +112,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
 
           <table className="mt-10 w-full text-sm">
             <thead>
-              <tr className="border-b-2 border-forest text-left">
+              <tr className="border-b-2 border-noir text-left">
                 <th scope="col" className={`${label} pb-2`}>Description</th>
                 <th scope="col" className={`${label} pb-2 text-right`}>Qty</th>
                 <th scope="col" className={`${label} pb-2 text-right`}>Price</th>
@@ -125,26 +124,26 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
                 <tr key={l.key} className="break-inside-avoid">
                   <td className="py-3.5 pr-3">
                     <p className="font-medium text-black">{l.title}</p>
-                    {l.sub && <p className="text-xs text-ink-soft">{l.sub}</p>}
+                    {l.sub && <p className="text-xs text-mauve">{l.sub}</p>}
                   </td>
-                  <td className="py-3.5 text-right tabular-nums">1</td>
-                  <td className="py-3.5 text-right tabular-nums">{usd.format(l.amount)}</td>
-                  <td className="py-3.5 text-right font-semibold tabular-nums text-black">{usd.format(l.amount)}</td>
+                  <td className="py-3.5 max-sm:pl-3 text-right tabular-nums">1</td>
+                  <td className="py-3.5 max-sm:pl-3 text-right tabular-nums">{usd.format(l.amount)}</td>
+                  <td className="py-3.5 max-sm:pl-3 text-right font-semibold tabular-nums text-black">{usd.format(l.amount)}</td>
                 </tr>
               ))}
-              {lines.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-ink-soft">No pieces on this memo.</td></tr>}
+              {lines.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-mauve">No pieces on this memo.</td></tr>}
             </tbody>
           </table>
 
           <div className="mt-6 flex justify-end break-inside-avoid">
             <dl className="w-full max-w-xs space-y-1.5 text-sm">
-              <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd className="tabular-nums">{usd.format(t.subtotal)}</dd></div>
-              {taxRate > 0 && <div className="flex justify-between"><dt className="text-ink-soft">Tax ({taxRate}%)</dt><dd className="tabular-nums">{usd.format(t.tax)}</dd></div>}
-              <div className={`mt-2 flex items-center justify-between rounded-lg bg-forest px-4 py-3 text-ivory ${KEEP}`}>
-                <dt className="text-xs font-semibold uppercase tracking-widest text-gold-soft">Total</dt>
-                <dd className="font-display text-2xl tabular-nums">{usd.format(t.total)}</dd>
+              <div className="flex justify-between"><dt className="text-mauve">Subtotal</dt><dd className="tabular-nums">{usd.format(t.subtotal)}</dd></div>
+              {taxRate > 0 && <div className="flex justify-between"><dt className="text-mauve">Tax ({taxRate}%)</dt><dd className="tabular-nums">{usd.format(t.tax)}</dd></div>}
+              <div className={`mt-2 flex items-center justify-between rounded-lg bg-noir px-4 py-3 text-pearl ${KEEP}`}>
+                <dt className="text-xs font-semibold uppercase tracking-widest text-rose-soft">Total</dt>
+                <dd className="font-ax-heading text-2xl tabular-nums">{usd.format(t.total)}</dd>
               </div>
-              {t.paid > 0 && <div className="flex justify-between pt-2"><dt className="text-ink-soft">Paid</dt><dd className="tabular-nums">−{usd.format(t.paid)}</dd></div>}
+              {t.paid > 0 && <div className="flex justify-between pt-2"><dt className="text-mauve">Paid</dt><dd className="tabular-nums">−{usd.format(t.paid)}</dd></div>}
               {t.paid > 0 && <div className="flex justify-between border-t border-gray-200 pt-2 font-semibold text-black"><dt>Balance due</dt><dd className="tabular-nums">{usd.format(t.balance)}</dd></div>}
             </dl>
           </div>
