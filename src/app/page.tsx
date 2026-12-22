@@ -9,7 +9,7 @@ import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { SITE, whatsappLink } from "@/lib/site";
-import { BANNERS, CATEGORIES, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -151,11 +151,11 @@ export default function Home() {
         <section id="collections" className="scroll-mt-24 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Looking for something more…" />
-            <ul className="mt-10 grid grid-cols-2 gap-4 max-md:[&>li:first-child]:col-span-2 sm:gap-5 md:grid-cols-3">
+            <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
                   <Link href={SHOP} className="group block">
-                    <VisualBox v={c} className={i === 0 ? "aspect-square md:aspect-[4/5]" : "aspect-[4/5]"} />
+                    <VisualBox v={c} className="aspect-[4/5]" />
                     <div className="mt-4 flex items-center justify-between gap-2">
                       <span className="font-display text-2xl font-medium">{c.name}</span>
                       <span className="hidden text-[0.65rem] uppercase tracking-[0.22em] text-mauve transition-colors group-hover:text-noir sm:inline">Shop now</span>
@@ -261,6 +261,26 @@ export default function Home() {
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
             <Banner v={BANNERS.baguette} title="Emerald-cut lines" text="Long, clean stones set end to end." cta="Shop emerald cuts" />
             <Banner v={BANNERS.emerald} title="Mixed cuts" text="Emerald and round diamonds, one after the other." cta="Shop mixed cuts" delay={120} />
+          </div>
+        </section>
+
+        {/* Pieces from the printed catalogue */}
+        <section className="pt-16 sm:pt-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6">
+            <Heading title="More from the collection" text="Rings, earrings, pendants and bracelets in 14K gold, set with lab-grown diamonds." />
+            <div className="mt-10">
+              <Rail label="More from the collection">
+                {COLLECTION.map((p) => (
+                  <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
+                    <Link href={SHOP} className="group block">
+                      <VisualBox v={p} className="aspect-square" />
+                      <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
+                      <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
+                    </Link>
+                  </li>
+                ))}
+              </Rail>
+            </div>
           </div>
         </section>
 
