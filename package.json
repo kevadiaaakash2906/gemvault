@@ -21,6 +21,7 @@
     "exceljs": "^4.4.0",
     "lucide-react": "^0.540.0",
     "next": "^16.5.3",
+    "playwright": "^1.66.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.90.0",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.31",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

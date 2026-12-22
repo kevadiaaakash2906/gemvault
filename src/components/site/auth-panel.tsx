@@ -15,7 +15,7 @@ const CLOSE_MS = 180; // same as the closing transition of .auth-panel in global
 const link = "font-medium text-gold-deep underline underline-offset-4";
 
 /**
- * Sign in, request access and forgot password, in a panel that drops down from the home page header.
+ * Sign in, request access and forgot password, in a panel that drops down from the header of the home page and the catalogue preview.
  * It catches clicks on links to those addresses, so the links stay ordinary links. The addresses themselves
  * send people to "/?open=login" and so on, which opens the panel here.
  */
@@ -81,7 +81,7 @@ export function AuthPanel() {
       if (next !== "forgot" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie)) {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         location.assign("/login");
-      } else show(next, next === "register" ? new URLSearchParams(a!.search).get("for") : undefined);
+      } else show(next, new URLSearchParams(a!.search).get("for"));
     };
     document.addEventListener("click", onClick, true);
     const onBack = () => {
@@ -137,6 +137,7 @@ export function AuthPanel() {
           <div key={view} className="fade-in p-6">
             {view === "login" && (
               <>
+                {about && <p className="mb-5 border-l-2 border-rose-deep bg-blush px-4 py-3 text-sm">Sign in to see the price of <strong className="font-medium">{about}</strong>. New here? Choose Request access.</p>}
                 <LoginForm />
                 <p className="mt-5 text-sm"><a href="/forgot-password" className={link}>Forgot your password?</a></p>
               </>

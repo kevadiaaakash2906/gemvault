@@ -35,6 +35,7 @@ export async function updateSession(request: NextRequest) {
     if (needsSignIn(path)) return redirectTo("/login");
     return NextResponse.rewrite(new URL("/page-not-found", request.url)); // no such page, so src/app/not-found.tsx is shown
   }
-  if (user && path === "/login") return redirectTo("/dashboard");
+  // Signed in, the sign-in page and the visitors' catalogue preview lead to the dashboard, which sends buyers on to their full catalogue.
+  if (user && (path === "/login" || path === "/collection")) return redirectTo("/dashboard");
   return response;
 }

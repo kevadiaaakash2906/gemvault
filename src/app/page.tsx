@@ -21,7 +21,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-/** Every "shop" link goes to the access request: the catalogue itself is for approved buyers. */
+/** Shop links open the catalogue preview, at the right type of jewellery. Signed-in people go on to their own catalogue. */
+const CATALOGUE = "/collection";
+const shop = (type: string) => `${CATALOGUE}#${type.toLowerCase()}`;
+/** The access request. */
 const SHOP = "/register";
 /** The same, remembering what was tapped: the request form names it and the owner sees it with the request. */
 const ask = (piece: string) => `${SHOP}?for=${encodeURIComponent(piece)}`;
@@ -34,6 +37,7 @@ const MENU = [
 ];
 
 const NAV = [
+  { href: CATALOGUE, label: "Catalogue" },
   { href: "#bespoke", label: "Bespoke" },
   { href: "#story", label: "Our story" },
   { href: "#faq", label: "FAQ" },
@@ -84,10 +88,10 @@ export default function Home() {
               </summary>
               <div className="absolute left-0 mt-3 max-h-[75vh] w-72 overflow-y-auto border border-noir/10 bg-white p-2 shadow-xl">
                 {MENU.map((m) => (
-                  <Link key={m.title} href={ask(m.title)} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{m.title}</Link>
+                  <Link key={m.title} href={shop(m.title)} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{m.title}</Link>
                 ))}
                 {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{n.label}</a>
+                  <Link key={n.href} href={n.href} className="block px-4 py-3 text-sm uppercase tracking-[0.18em] hover:bg-blush">{n.label}</Link>
                 ))}
                 <Link href="/login" className="block px-4 py-3 text-sm uppercase tracking-[0.18em] text-rose-deep hover:bg-blush">Sign in</Link>
               </div>
@@ -100,14 +104,14 @@ export default function Home() {
                 <div className="mx-auto grid max-w-7xl grid-cols-[repeat(4,1fr)_1.3fr] gap-8 px-6 py-10">
                   {MENU.map((m) => (
                     <div key={m.title}>
-                      <Link href={ask(m.title)} className="font-display text-xl font-medium hover:text-rose-deep">{m.title}</Link>
+                      <Link href={shop(m.title)} className="font-display text-xl font-medium hover:text-rose-deep">{m.title}</Link>
                       <ul className="mt-3 space-y-2 text-sm font-light text-mauve">
-                        {m.items.map((it) => <li key={it}><Link href={ask(`${m.title}: ${it}`)} className="hover:text-noir">{it}</Link></li>)}
-                        <li><Link href={ask(m.title)} className="text-noir underline underline-offset-4">Shop all</Link></li>
+                        {m.items.map((it) => <li key={it}><Link href={shop(m.title)} className="hover:text-noir">{it}</Link></li>)}
+                        <li><Link href={shop(m.title)} className="text-noir underline underline-offset-4">Shop all</Link></li>
                       </ul>
                     </div>
                   ))}
-                  <Link href={ask("Tennis bracelets")} className="group relative block self-start overflow-hidden">
+                  <Link href={shop("Bracelets")} className="group relative block self-start overflow-hidden">
                     <VisualBox v={MENU_VISUAL} className="aspect-[4/3]" />
                     <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 font-display text-2xl text-white">Tennis bracelets</span>
                   </Link>
@@ -116,7 +120,7 @@ export default function Home() {
             </div>
             <div className="hidden lg:flex">
               {NAV.map((n) => (
-                <a key={n.href} href={n.href} className="flex min-h-11 items-center px-3 text-[0.7rem] font-medium uppercase tracking-[0.2em] hover:text-rose-deep">{n.label}</a>
+                <Link key={n.href} href={n.href} className="flex min-h-11 items-center px-3 text-[0.7rem] font-medium uppercase tracking-[0.2em] hover:text-rose-deep">{n.label}</Link>
               ))}
             </div>
           </nav>
@@ -146,7 +150,7 @@ export default function Home() {
               </p>
               <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link href={SHOP} className={btnDark}>Request trade access <ArrowRight className="size-4" aria-hidden /></Link>
-                <Link href="/login" className="inline-flex min-h-12 items-center justify-center border border-noir px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors hover:bg-noir hover:text-white">Sign in</Link>
+                <Link href={CATALOGUE} className="inline-flex min-h-12 items-center justify-center border border-noir px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors hover:bg-noir hover:text-white">See the catalogue</Link>
               </div>
             </div>
             <div data-reveal="zoom" className="order-1 lg:order-2">
@@ -162,7 +166,7 @@ export default function Home() {
             <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
               {CATEGORIES.map((c, i) => (
                 <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
-                  <Link href={ask(c.name)} className="group block">
+                  <Link href={shop(c.name)} className="group block">
                     <VisualBox v={c} className="aspect-[4/5]" />
                     <div className="mt-4 flex items-center justify-between gap-2">
                       <span className="font-display text-2xl font-medium">{c.name}</span>
@@ -205,7 +209,7 @@ export default function Home() {
         {/* Two editorial banners */}
         <section className="px-5 sm:px-6">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
-            <Banner v={BANNERS.fancy} title="Fancy-shape bracelets" text="Emerald, pear, marquise and oval cuts, side by side." cta="Shop bracelets" />
+            <Banner v={BANNERS.fancy} title="Fancy-shape bracelets" text="Emerald, pear, marquise and oval cuts, side by side." cta="Shop bracelets" href={shop("Bracelets")} />
             <Banner v={BANNERS.cushion} title="Bezel settings" text="Clean metal edges around every diamond." cta="Shop bezel designs" delay={120} />
           </div>
         </section>
@@ -215,7 +219,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <Heading title="Featured designs" />
-              <Link href={SHOP} className={textLink}>View all <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
+              <Link href={CATALOGUE} className={textLink}>View all <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
             </div>
             <div className="mt-10">
               <Rail label="Featured designs">
@@ -237,7 +241,7 @@ export default function Home() {
         </section>
 
         {/* Full-width banner */}
-        <WideBanner v={BANNERS.necklace} title="Necklaces that define elegance" text="Lab-grown diamonds, from delicate tennis styles to statement pieces." cta="Explore necklaces" />
+        <WideBanner href={shop("Necklaces")} v={BANNERS.necklace} title="Necklaces that define elegance" text="Lab-grown diamonds, from delicate tennis styles to statement pieces." cta="Explore necklaces" />
 
         {/* Bespoke spotlight */}
         <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
@@ -366,7 +370,7 @@ export default function Home() {
             <p className="mt-5 max-w-xs text-sm font-light">{SITE.tagline}.</p>
             {SITE.address && <p className="mt-3 max-w-xs text-sm font-light">{SITE.address}</p>}
           </div>
-          <FooterCol title="Shop" links={MENU.map((m) => ({ href: ask(m.title), label: m.title }))} />
+          <FooterCol title="Shop" links={MENU.map((m) => ({ href: shop(m.title), label: m.title }))} />
           <FooterCol title="About" links={[{ href: "#story", label: "Our story" }, { href: "#bespoke", label: "Bespoke" }, { href: "#faq", label: "FAQ" }]} />
           <FooterCol title="Trade" links={[{ href: SHOP, label: "Request access" }, { href: "/login", label: "Sign in" }, { href: "#contact", label: "Contact us" }]} />
         </div>
@@ -397,9 +401,9 @@ function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; 
   );
 }
 
-function Banner({ v, title, text, cta, delay = 0 }: { v: Visual; title: string; text: string; cta: string; delay?: number }) {
+function Banner({ v, title, text, cta, delay = 0, href = CATALOGUE }: { v: Visual; title: string; text: string; cta: string; delay?: number; href?: string }) {
   return (
-    <Link href={ask(title)} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
+    <Link href={href} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
       {/* The words sit on black under the piece, never over the diamonds; the picture fades into them. */}
       <div className="relative">
         <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" />
@@ -414,7 +418,7 @@ function Banner({ v, title, text, cta, delay = 0 }: { v: Visual; title: string; 
   );
 }
 
-function WideBanner({ v, title, text, cta }: { v: Visual; title: string; text: string; cta: string }) {
+function WideBanner({ v, title, text, cta, href = CATALOGUE }: { v: Visual; title: string; text: string; cta: string; href?: string }) {
   return (
     <section className="group relative overflow-hidden bg-black">
       <VisualBox v={v} className="w-full max-md:aspect-square md:h-[70vh] md:min-h-[26rem]" position="max-md:object-[100%_50%]" />
@@ -422,7 +426,7 @@ function WideBanner({ v, title, text, cta }: { v: Visual; title: string; text: s
         <div data-reveal="left" className="mx-auto w-full max-w-7xl px-5 text-white sm:px-6">
           <h2 className="max-w-md font-display text-4xl font-light leading-tight sm:text-6xl">{title}</h2>
           <p className="mt-4 max-w-sm font-light text-white/85 sm:text-lg">{text}</p>
-          <Link href={ask(title)} className={`${btnLight} mt-8`}>{cta}</Link>
+          <Link href={href} className={`${btnLight} mt-8`}>{cta}</Link>
         </div>
       </div>
     </section>
