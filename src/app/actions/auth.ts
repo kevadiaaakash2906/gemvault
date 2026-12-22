@@ -22,7 +22,7 @@ export async function login(values: unknown): Promise<ActionResult> {
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }
 
 export async function requestPasswordReset(values: unknown): Promise<ActionResult> {

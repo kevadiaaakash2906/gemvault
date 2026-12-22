@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, ShieldCheck, Truck, User } from "lucide-react";
+import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
 import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
@@ -60,6 +61,7 @@ export default function Home() {
   return (
     <div className={`${LUX} overflow-x-clip bg-white text-noir`}>
       <SiteMotion />
+      <AuthPanel />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-white focus:px-5 focus:py-2">Skip to content</a>
 
       {/* Announcement bar */}

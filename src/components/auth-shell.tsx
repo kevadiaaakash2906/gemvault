@@ -5,7 +5,7 @@ import { Sparkles } from "@/components/site/sparkles";
 import { LUX } from "@/lib/lux-theme";
 import { SIGN_IN_VISUAL } from "@/lib/site-media";
 
-/** Sign-in, request-access and password pages, in the same jewellery look as the home page. */
+/** The "choose a new password" page, opened from the reset email, in the same jewellery look as the home page. */
 export function AuthShell({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
   return (
     <main className={`${LUX} grid min-h-dvh bg-pearl lg:grid-cols-[1.05fr_1fr]`}>
