@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, ShieldCheck, Truck, User } from "lucide-react";
+import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
@@ -397,7 +398,7 @@ function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; 
     <div className={`relative overflow-hidden bg-black ${className}`}>
       {v.video
         ? <LoopVideo src={v.video} poster={v.image} className={fit} />
-        : <Image src={v.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className={fit} />}
+        : <LoadingImage src={v.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className={fit} />}
     </div>
   );
 }

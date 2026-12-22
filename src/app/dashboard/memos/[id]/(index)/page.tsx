@@ -16,7 +16,7 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
-import { AddPayment, VoidPayment } from "./payment-panel";
+import { AddPayment, VoidPayment } from "../payment-panel";
 import { DeletePermanently } from "@/components/delete-permanently";
 import { PrintButton } from "@/components/print-button";
 import { InvoiceLink } from "@/components/invoice-link";

@@ -5,7 +5,7 @@ import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { getRates } from "@/lib/rates";
-import { RatesForm } from "./rates-form";
+import { RatesForm } from "../rates-form";
 
 export const metadata: Metadata = { title: "Rates" };
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, LockKeyhole, MessageCircle, User } from "lucide-react";
 import { AuthPanel } from "@/components/site/auth-panel";
+import { LoadingImage } from "@/components/loading-photo";
 import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { lockedPhotos, photoOf, PREVIEW, type PreviewPiece } from "@/lib/preview-catalogue";
@@ -75,7 +76,7 @@ function Piece({ p, delay }: { p: PreviewPiece; delay: number }) {
   return (
     <li data-reveal="fade" style={{ "--d": `${delay}ms` } as CSSProperties} className="flex flex-col">
       <div className="overflow-hidden bg-black">
-        <Image src={photoOf(p)} alt={`${p.name}, ${p.metal}`} width={800} height={800} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" />
+        <LoadingImage src={photoOf(p)} alt={`${p.name}, ${p.metal}`} width={800} height={800} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" />
       </div>
       <p className="mt-4 text-xs text-rose-deep">Lab-grown · {p.style}</p>
       <h3 className="mt-1 font-display text-xl font-medium leading-snug">{p.name}</h3>
