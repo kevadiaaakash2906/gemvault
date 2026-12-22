@@ -7,6 +7,7 @@ import type { Range } from "@/lib/inventory";
 export type RawCatalogueItem = {
   title: string; kind: "Order" | "Trading"; type: string | null; shapes: string[]; ct_min: number | null; ct_max: number | null;
   in_stock: number; price: number | null; photo: string | null; added?: string | null;
+  made_to_order?: boolean; metal?: string | null;
   specs?: { gross: Range; net: Range; dia: Range; colour: Range };
 };
 export type CataloguePayload = { label: string; show_prices: boolean; items: RawCatalogueItem[] } | null;
@@ -54,7 +55,7 @@ export async function buildCatalogueItems(sb: SupabaseClient, raw: RawCatalogueI
       }
       return {
         key: `${i.kind}:${i.title.toUpperCase()}`, kind: i.kind, title: i.title, type: i.type, shapes: i.shapes ?? [],
-        ctMin: i.ct_min, ctMax: i.ct_max, count: i.in_stock, styleKey: null, added: i.added ?? null,
+        ctMin: i.ct_min, ctMax: i.ct_max, count: i.in_stock, styleKey: null, added: i.added ?? null, madeToOrder: !!i.made_to_order, metal: i.metal ?? null,
         specs: i.specs ?? { gross: [null, null], net: [null, null], dia: [null, null], colour: [null, null] },
         imageUrl: imageUrl ?? media.find((m) => m.kind === "photo")?.url ?? null, price: i.price, media,
       } satisfies CatalogueItem;

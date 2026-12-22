@@ -4,7 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
-import { buildInventory, totalPieces, type StockOrder, type StockTrade } from "@/lib/inventory";
+import { buildInventory, totalPieces, withMadeToOrder, type MadeToOrder, type StockOrder, type StockTrade } from "@/lib/inventory";
 import { loadGallery, withGallery } from "@/lib/catalogue-load";
 import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-browser";
 import { SharePanel, type ShareLink } from "@/components/share-panel";
@@ -33,7 +33,7 @@ export default async function InventoryPage() {
   const canShare = can(session.role, "share.manage");
   const supabase = await createClient();
 
-  const [orders, trades, heldRes, styles, priceRes, linkRes] = await Promise.all([
+  const [orders, trades, heldRes, styles, priceRes, linkRes, mtoRes] = await Promise.all([
     unsold<StockOrder>(supabase, "orders", "id,style_no,jewelry_type,diamond_shape,in_ct,gross_wt,net_wt,dia_qty,colour_stone,created_at"),
     can(session.role, "trades.view") ? unsold<StockTrade>(supabase, "trades", "id,item,created_at") : Promise.resolve([] as StockTrade[]),
     supabase.from("held_pieces").select("piece_id").limit(5000),
@@ -42,9 +42,11 @@ export default async function InventoryPage() {
     canShare
       ? Promise.resolve(supabase.from("share_links").select("id,token,label,show_prices,expires_at,revoked_at,created_at").order("created_at", { ascending: false }).limit(50))
       : Promise.resolve({ data: null }),
+    Promise.resolve(supabase.from("made_to_order").select("ct_min,ct_max,metal,styles(style_no,style_key,jewelry_type,diamond_shape,photo_path)").limit(5000)),   // empty if the database update has not been run
   ]);
   const held = new Set((heldRes.data ?? []).map((h) => String(h.piece_id)));
-  const items = buildInventory(orders, trades, held);
+  const items = withMadeToOrder(buildInventory(orders, trades, held), (mtoRes.data ?? []) as unknown as MadeToOrder[]);
+  const inStock = items.filter((i) => i.count > 0).length;
 
   const priceById = new Map((priceRes.data ?? []).map((p) => [String(p.style_id), Number(p.list_price)]));
   const photoOf = new Map(styles.rows.map((s) => [String(s.style_key), (s.photo_path ?? s.thumb_path) as string | null]));
@@ -66,7 +68,7 @@ export default async function InventoryPage() {
     <VStack gap={5}>
       <VStack gap={1} className="print:hidden">
         <Heading level={1} type="display-2">Inventory</Heading>
-        <Text color="secondary">{catalogue.length} designs · {totalPieces(items)} pieces in stock. Pieces out with a customer are not counted. Set each style&apos;s price on the Styles page.</Text>
+        <Text color="secondary">{inStock} designs · {totalPieces(items)} pieces in stock{items.length > inStock && `, and ${items.length - inStock} designs made to order`}. Pieces out with a customer are not counted. Set each style&apos;s price on the Styles page.</Text>
       </VStack>
       {canShare && <SharePanel links={(linkRes.data ?? []) as ShareLink[]} site={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       {/* The design grid is shared with the buyer catalogue and share links, so it keeps the website's own look. */}

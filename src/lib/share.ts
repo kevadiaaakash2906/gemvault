@@ -13,6 +13,10 @@ export const stylePriceSchema = z.object({
   price: z.string().trim().refine((v) => v === "" || (/^\d{1,12}(\.\d{1,2})?$/.test(v) && Number(v) > 0), "Price: a number above zero like 1200 or 1200.50, or leave empty to remove it."),
 });
 
+const carats = z.string().trim().refine((v) => v === "" || (/^\d{1,4}(\.\d{1,3})?$/.test(v) && Number(v) > 0), "Carats: a number above zero like 4.25, or leave empty.");
+export const madeToOrderSchema = z.object({ style_id: z.uuid(), on: z.boolean(), ct_min: carats, ct_max: carats, metal: z.string().trim().max(60, "Gold: 60 characters at most.") });
+export type MadeToOrderValues = z.infer<typeof madeToOrderSchema>;
+
 export type LinkStatus = "active" | "expired" | "revoked";
 export function linkStatus(l: { revoked_at: string | null; expires_at: string | null }, now: Date = new Date()): LinkStatus {
   if (l.revoked_at) return "revoked";

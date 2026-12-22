@@ -11,6 +11,9 @@ export type InventoryItem = {
   key: string; kind: "Order" | "Trading"; title: string; type: string | null; shapes: string[];
   ctMin: number | null; ctMax: number | null; count: number; styleKey: string | null;
   specs: Specs; added: string | null;
+  /** Buyers can ask for it although none is in stock. */
+  madeToOrder?: boolean;
+  metal?: string | null;
 };
 
 const pos = (v: Num): number | null => {
@@ -60,6 +63,20 @@ export function buildInventory(orders: StockOrder[], trades: StockTrade[], held:
     map.set(key, it);
   }
   return [...map.values()].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
+}
+
+export type MadeToOrder = { ct_min: Num; ct_max: Num; metal: string | null; styles: { style_no: string; style_key: string; jewelry_type: string | null; diamond_shape: string | null; photo_path: string | null } | null };
+
+/** Adds the made-to-order designs to the stock list, as buyers see them: only with a photo, and marked on designs in stock too. */
+export function withMadeToOrder(items: InventoryItem[], mto: MadeToOrder[]): InventoryItem[] {
+  const byKey = new Map(mto.flatMap((m) => (m.styles ? [[m.styles.style_key, m] as const] : [])));
+  const inStock = new Set(items.map((i) => i.styleKey));
+  const marked = items.map((i) => { const m = i.styleKey ? byKey.get(i.styleKey) : undefined; return m ? { ...i, madeToOrder: true, metal: m.metal } : i; });
+  const extra = [...byKey].flatMap(([key, m]): InventoryItem[] => (inStock.has(key) || !m.styles?.photo_path ? [] : [{
+    key: `o:${key}`, kind: "Order", title: m.styles.style_no.trim(), type: m.styles.jewelry_type, shapes: m.styles.diamond_shape ? [m.styles.diamond_shape] : [],
+    ctMin: pos(m.ct_min), ctMax: pos(m.ct_max), count: 0, styleKey: key, specs: emptySpecs(), added: null, madeToOrder: true, metal: m.metal,
+  }]));
+  return [...marked, ...extra].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
 }
 
 export const totalPieces = (items: InventoryItem[]) => items.reduce((n, i) => n + i.count, 0);
