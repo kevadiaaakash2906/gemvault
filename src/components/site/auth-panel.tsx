@@ -1,0 +1,144 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { X } from "lucide-react";
+import { ForgotForm } from "@/app/forgot-password/forgot-form";
+import { LoginForm } from "@/app/login/login-form";
+import { RegisterForm } from "@/app/register/register-form";
+import { Notice } from "@/components/ui";
+
+type View = "login" | "register" | "forgot";
+const VIEW_OF: Record<string, View> = { "/login": "login", "/register": "register", "/forgot-password": "forgot" };
+const TABS = [["login", "Sign in"], ["register", "Request access"]] as const;
+const CLOSE_MS = 180; // same as the closing transition of .auth-panel in globals.css
+const link = "font-medium text-gold-deep underline underline-offset-4";
+
+/**
+ * Sign in, request access and forgot password, in a panel that drops down from the home page header.
+ * It catches clicks on links to those addresses, so the links stay ordinary links. The addresses themselves
+ * send people to "/?open=login" and so on, which opens the panel here.
+ */
+export function AuthPanel() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [view, setView] = useState<View | null>(null);
+  const [expired, setExpired] = useState(false);
+
+  function show(next: View) {
+    const d = dialog.current!;
+    const box = panel.current!;
+    clearTimeout(closing.current);
+    const from = d.open ? box.offsetHeight : 0;
+    flushSync(() => setView(next));
+    if (d.open) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce && from !== box.offsetHeight) box.animate({ height: [`${from}px`, `${box.offsetHeight}px`] }, { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+    } else {
+      // Menus that were used to get here would stay open behind the panel.
+      document.querySelectorAll("header details[open]").forEach((m) => m.removeAttribute("open"));
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.closest(".mega")) active.blur();
+      d.style.setProperty("--top", `${Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0)}px`);
+      const root = document.documentElement;
+      root.style.setProperty("--scrollbar", `${window.innerWidth - root.clientWidth}px`);
+      d.showModal();
+      void d.offsetWidth; // paint the closed state first, so opening is animated
+    }
+    d.dataset.open = "";
+    // On a phone this would throw up the keyboard at once, so there the person taps the field.
+    if (window.matchMedia("(pointer: fine)").matches) box.querySelector("input")?.focus();
+    else box.focus();
+  }
+
+  function hide() {
+    delete dialog.current?.dataset.open;
+    clearTimeout(closing.current);
+    closing.current = setTimeout(() => dialog.current?.close(), CLOSE_MS);
+  }
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      const next = a && a.origin === location.origin ? VIEW_OF[a.pathname] : undefined;
+      if (!next) return;
+      e.preventDefault();
+      // Already signed in: /login goes straight to the dashboard. A full page load, so that an expired sign-in comes back here and opens the panel.
+      if (next === "login" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie)) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        location.assign("/login");
+      } else show(next);
+    };
+    document.addEventListener("click", onClick, true);
+
+    const params = new URLSearchParams(location.search);
+    const asked = VIEW_OF[`/${params.get("open")}`];
+    const frame = requestAnimationFrame(() => {
+      if (!asked) return;
+      window.history.replaceState(null, "", "/");
+      setExpired(params.has("expired"));
+      show(asked);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(closing.current);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={view === "register" ? "Request access" : view === "forgot" ? "Reset your password" : "Sign in"}
+      className="auth-panel"
+      onCancel={(e) => { e.preventDefault(); hide(); }}
+      onClose={() => { delete dialog.current?.dataset.open; setView(null); setExpired(false); }}
+      onPointerDown={(e) => { if (!panel.current?.contains(e.target as Node)) hide(); }}
+    >
+      <div className="mx-auto flex max-w-7xl justify-end px-3 sm:px-6">
+        <div ref={panel} tabIndex={-1} className="auth-panel-box w-full max-w-md overflow-y-auto border border-noir/10 bg-white text-noir shadow-2xl outline-none">
+          <div className="flex items-stretch border-b border-noir/10 pl-3">
+            {TABS.map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => view !== v && show(v)}
+                className="min-h-14 border-b-2 border-transparent px-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-mauve transition-colors hover:text-noir aria-pressed:border-noir aria-pressed:text-noir"
+              >
+                {label}
+              </button>
+            ))}
+            <button type="button" onClick={hide} aria-label="Close" className="ml-auto flex w-14 items-center justify-center hover:text-rose-deep">
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div key={view} className="fade-in p-6">
+            {view === "login" && (
+              <>
+                <LoginForm />
+                <p className="mt-5 text-sm"><a href="/forgot-password" className={link}>Forgot your password?</a></p>
+              </>
+            )}
+            {view === "register" && (
+              <>
+                <p className="mb-5 text-sm text-mauve">Create an account to see our available designs. We review every request before access is given.</p>
+                <RegisterForm />
+              </>
+            )}
+            {view === "forgot" && (
+              <>
+                {expired && <div className="mb-5"><Notice tone="error">That link has expired or was already used. Request a new one below.</Notice></div>}
+                <h2 className="font-display text-2xl font-medium">Reset your password</h2>
+                <p className="mb-5 mt-1 text-sm text-mauve">Enter your email and we will send you a link to choose a new password.</p>
+                <ForgotForm />
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
