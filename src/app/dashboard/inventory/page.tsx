@@ -10,6 +10,7 @@ import { InventoryBrowser, type CatalogueItem } from "@/components/inventory-bro
 import { SharePanel, type ShareLink } from "@/components/share-panel";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { LUX } from "@/lib/lux-theme";
 
 export const metadata: Metadata = { title: "Inventory" };
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -69,7 +70,7 @@ export default async function InventoryPage() {
       </VStack>
       {canShare && <SharePanel links={(linkRes.data ?? []) as ShareLink[]} site={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       {/* The design grid is shared with the buyer catalogue and share links, so it keeps the website's own look. */}
-      <InventoryBrowser items={catalogue} />
+      <VStack gap={5} className={LUX}><InventoryBrowser items={catalogue} /></VStack>
     </VStack>
   );
 }

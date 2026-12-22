@@ -36,8 +36,8 @@ function ChartSvg({ data, label, d, short, className }: { data: MonthPoint[]; la
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={className}>
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-ink-soft/60" : "stroke-gold-soft"} strokeWidth={1} />
-          <text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-ink-soft text-xs">{Math.abs(t) < 0.5 ? "$0" : compact.format(t)}</text>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-ax-text-secondary/60" : "stroke-ax-border"} strokeWidth={1} />
+          <text x={L - 6} y={y(t) + 3} textAnchor="end" className="fill-ax-text-secondary text-xs">{Math.abs(t) < 0.5 ? "$0" : compact.format(t)}</text>
         </g>
       ))}
       {data.map((p, i) => {
@@ -49,9 +49,9 @@ function ChartSvg({ data, label, d, short, className }: { data: MonthPoint[]; la
         );
         return (
           <g key={`${p.label}-${i}`}>
-            {bar(p.sales, cx - barW - 1, "fill-gold", "sales")}
-            {bar(p.profit, cx + 1, p.profit < 0 ? "fill-danger" : "fill-forest", "net profit")}
-            <text x={cx} y={H - 8} textAnchor="middle" className="fill-ink-soft text-xs">{short ? p.label.slice(0, 3) : p.label}</text>
+            {bar(p.sales, cx - barW - 1, "fill-rose", "sales")}
+            {bar(p.profit, cx + 1, p.profit < 0 ? "fill-ax-error" : "fill-ax-text", "net profit")}
+            <text x={cx} y={H - 8} textAnchor="middle" className="fill-ax-text-secondary text-xs">{short ? p.label.slice(0, 3) : p.label}</text>
           </g>
         );
       })}
@@ -59,15 +59,15 @@ function ChartSvg({ data, label, d, short, className }: { data: MonthPoint[]; la
   );
 }
 
-/** Two bars per month: sales (gold) and net profit (green, red when it is a loss). Plain SVG, so it needs no chart library.
+/** Two bars per month: sales (rose gold) and net profit (near-black, red when it is a loss). Plain SVG, so it needs no chart library.
  *  A narrow version with 3-letter month names is drawn on phones, so the whole chart fits without sideways scrolling. */
 export function SalesProfitChart({ data, label }: { data: MonthPoint[]; label: string }) {
-  if (data.length === 0) return <p className="py-8 text-center text-ink-soft">No sales yet.</p>;
+  if (data.length === 0) return <p className="py-8 text-center text-ax-text-secondary">No sales yet.</p>;
   return (
     <div className="mt-3 min-w-0">
       <ul className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-hidden>
-        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-gold" /> Sales</li>
-        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-forest" /> Net profit <span className="text-ink-soft">(red when a loss)</span></li>
+        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-rose" /> Sales</li>
+        <li className="flex items-center gap-1.5"><span className="size-3 rounded-sm bg-ax-text" /> Net profit <span className="text-ax-text-secondary">(red when a loss)</span></li>
       </ul>
       <ChartSvg data={data} label={label} d={{ W: 360, H: 220, L: 44, R: 6, T: 10, B: 26 }} short className="h-auto w-full sm:hidden" />
       <ChartSvg data={data} label={label} d={{ W: 720, H: 240, L: 52, R: 8, T: 12, B: 28 }} className="hidden h-auto w-full sm:block" />

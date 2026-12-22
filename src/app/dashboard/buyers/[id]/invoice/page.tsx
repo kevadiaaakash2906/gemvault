@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SlidersHorizontal } from "lucide-react";
+import { Link } from "@astryxdesign/core/Link";
+import { HStack } from "@astryxdesign/core/Stack";
+import { Text } from "@astryxdesign/core/Text";
+import { BackLink } from "@/components/back-link";
+import { Fold } from "@/components/fold";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -62,42 +65,38 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
   });
   const t = invoiceTotals(sections.flatMap((s) => s.lines.map((l) => l.amount)), taxRate, chosen.reduce((n, m) => n + num(m.total_paid), 0));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const label = "text-[11px] font-semibold uppercase tracking-widest text-ink-soft";
+  const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
   const back = `/dashboard/buyers/${id}`;
 
   return (
     <div className="max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={back} className="text-sm text-gold-deep underline underline-offset-4">← Back to buyer</Link>
-        <div className="flex flex-wrap items-center gap-4">
-          {can(session.role, "settings.edit") && <Link href="/dashboard/settings/invoice" className="text-sm text-gold-deep underline underline-offset-4">Edit invoice settings</Link>}
+      <HStack gap={3} justify="between" vAlign="center" wrap="wrap" className="print:hidden">
+        <BackLink href={back} label="Back to buyer" />
+        <HStack gap={4} vAlign="center" wrap="wrap">
+          {can(session.role, "settings.edit") && <Link href="/dashboard/settings/invoice" type="supporting">Edit invoice settings</Link>}
           <PrintButton label="Print / Save as PDF" />
-        </div>
-      </div>
+        </HStack>
+      </HStack>
 
-      <details open className="group rounded-xl border border-gold-soft bg-white shadow-sm print:hidden">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-forest [&::-webkit-details-marker]:hidden">
-          <SlidersHorizontal className="size-4" aria-hidden /> Customize this invoice
-          <span className="ml-auto text-xs font-normal text-ink-soft group-open:hidden">memos, buyer name, date, due date, tax, notes</span>
-        </summary>
-        <form method="get" className="grid gap-3 border-t border-gold-soft p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Fold title="Customize this invoice" hint="memos, buyer name, date, due date, tax, notes" isOpen={true} className="print:hidden">
+        <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <input type="hidden" name="sel" value="1" />
           <fieldset className="sm:col-span-2 lg:col-span-4">
             <legend className="text-sm font-medium">Memos on this invoice ({chosen.length} of {memos.length} ticked)</legend>
-            <ul className="mt-2 grid max-h-64 gap-1 overflow-y-auto rounded-md border border-gold-soft p-2 text-sm sm:grid-cols-2">
+            <ul className="mt-2 grid max-h-64 gap-1 overflow-y-auto rounded-ax-element border border-ax-border p-2 text-sm sm:grid-cols-2">
               {memos.map((m) => (
                 <li key={String(m.id)}>
-                  <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded px-2 hover:bg-ivory">
-                    <input type="checkbox" name="memos" value={String(m.id)} defaultChecked={picked.has(String(m.id))} className="size-5" />
-                    <span className="min-w-0">Memo {m.memo_no} · {fmtDate(String(m.created_at).slice(0, 10))} · {usd.format(num(m.total_bill))} <span className="text-ink-soft">({m.payment_status})</span></span>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded px-2 hover:bg-ax-muted">
+                    <input type="checkbox" name="memos" value={String(m.id)} defaultChecked={picked.has(String(m.id))} className="size-5 accent-ax-accent" />
+                    <span className="min-w-0">Memo {m.memo_no} · {fmtDate(String(m.created_at).slice(0, 10))} · {usd.format(num(m.total_bill))} <span className="text-ax-text-secondary">({m.payment_status})</span></span>
                   </label>
                 </li>
               ))}
-              {memos.length === 0 && <li className="p-2 text-ink-soft">This buyer has no billed memos.</li>}
+              {memos.length === 0 && <li className="p-2 text-ax-text-secondary">This buyer has no billed memos.</li>}
             </ul>
             <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
-              <Link href={`/dashboard/buyers/${id}/invoice`} className="text-gold-deep underline underline-offset-4">Select all</Link>
-              {owingIds.length > 0 && <Link href={`/dashboard/buyers/${id}/invoice?sel=1&memos=${owingIds.join(",")}`} className="text-gold-deep underline underline-offset-4">Only memos with a balance due</Link>}
+              <Link href={`/dashboard/buyers/${id}/invoice`} type="supporting">Select all</Link>
+              {owingIds.length > 0 && <Link href={`/dashboard/buyers/${id}/invoice?sel=1&memos=${owingIds.join(",")}`} type="supporting">Only memos with a balance due</Link>}
             </p>
           </fieldset>
           <div className="sm:col-span-2 lg:col-span-4">
@@ -112,39 +111,39 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-4">
             <Button type="submit">Update invoice</Button>
-            <span className="text-xs text-ink-soft">If you change the invoice date, check the due date too. Nothing here is saved.</span>
+            <Text type="supporting" color="secondary">If you change the invoice date, check the due date too. Nothing here is saved.</Text>
           </div>
         </form>
-      </details>
+      </Fold>
 
-      <article className="overflow-hidden rounded-xl border border-gold-soft bg-white text-charcoal shadow-sm print:rounded-none print:border-0 print:shadow-none">
-        <div className={`h-2 bg-forest ${KEEP}`} aria-hidden />
-        <div className="p-8 sm:p-12 print:p-0 print:pt-6">
+      <article className="overflow-hidden rounded-ax-container border border-ax-border bg-white text-noir shadow-sm print:rounded-none print:border-0 print:shadow-none">
+        <div className={`h-2 bg-noir ${KEEP}`} aria-hidden />
+        <div className="p-5 sm:p-12 print:p-0 print:pt-6">
           <header className="flex flex-wrap items-start justify-between gap-6">
             <div className="min-w-0">
               <p className={label}>Combined invoice</p>
-              <h1 className="mt-1 font-display text-3xl text-forest">{chosen.length} {chosen.length === 1 ? "memo" : "memos"}</h1>
-              <p className="mt-1 max-w-sm text-xs text-ink-soft">Memos: {chosen.map((m) => m.memo_no).join(", ") || "none"}</p>
+              <h1 className="mt-1 font-ax-heading text-3xl text-noir">{chosen.length} {chosen.length === 1 ? "memo" : "memos"}</h1>
+              <p className="mt-1 max-w-sm text-xs text-mauve">Memos: {chosen.map((m) => m.memo_no).join(", ") || "none"}</p>
             </div>
-            <div className="text-right text-sm text-ink-soft">
-              <p className="font-display text-xl text-forest">{settings.sellerName}</p>
+            <div className="text-right text-sm text-mauve">
+              <p className="font-ax-heading text-xl text-noir">{settings.sellerName}</p>
               {addressLines.map((l, i) => <p key={i}>{l}</p>)}
               {settings.email && <p>{settings.email}</p>}
             </div>
           </header>
 
-          <section className="mt-10 grid gap-6 rounded-lg bg-ivory p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
+          <section className="mt-10 grid gap-6 rounded-lg bg-pearl p-5 text-sm sm:grid-cols-3 print:bg-transparent print:p-0 print:border-y print:border-gray-200 print:py-4">
             <div><p className={label}>Billed to</p><p className="mt-1 font-semibold text-black">{billedTo}</p></div>
             <div><p className={label}>Invoice date</p><p className="mt-1 font-medium tabular-nums">{fmtDate(date)}</p></div>
             <div><p className={label}>Due date</p><p className="mt-1 font-medium tabular-nums">{fmtDate(due)}</p></div>
           </section>
 
           {sections.length === 0 ? (
-            <p className="mt-10 py-8 text-center text-ink-soft">No memos are ticked. Tick at least one memo above and click Update invoice.</p>
+            <p className="mt-10 py-8 text-center text-mauve">No memos are ticked. Tick at least one memo above and click Update invoice.</p>
           ) : (
             <table className="mt-10 w-full text-sm">
               <thead>
-                <tr className="border-b-2 border-forest text-left">
+                <tr className="border-b-2 border-noir text-left">
                   <th scope="col" className={`${label} pb-2`}>Description</th>
                   <th scope="col" className={`${label} pb-2 text-right`}>Qty</th>
                   <th scope="col" className={`${label} pb-2 text-right`}>Price</th>
@@ -153,19 +152,19 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
               </thead>
               {sections.map(({ m, lines }) => (
                 <tbody key={String(m.id)} className="break-inside-avoid divide-y divide-gray-200">
-                  <tr className={`bg-parchment ${KEEP}`}>
+                  <tr className={`bg-blush ${KEEP}`}>
                     <th colSpan={4} scope="colgroup" className="px-2 py-2 text-left text-xs font-semibold">Memo {m.memo_no} · {fmtDate(String(m.created_at).slice(0, 10))}</th>
                   </tr>
                   {lines.map((l) => (
                     <tr key={l.key} className="break-inside-avoid">
-                      <td className="py-3 pr-3"><p className="font-medium text-black">{l.title}</p>{l.sub && <p className="text-xs text-ink-soft">{l.sub}</p>}</td>
-                      <td className="py-3 text-right tabular-nums">1</td>
-                      <td className="py-3 text-right tabular-nums">{usd.format(l.amount)}</td>
-                      <td className="py-3 text-right font-semibold tabular-nums text-black">{usd.format(l.amount)}</td>
+                      <td className="py-3 pr-3"><p className="font-medium text-black">{l.title}</p>{l.sub && <p className="text-xs text-mauve">{l.sub}</p>}</td>
+                      <td className="py-3 max-sm:pl-3 text-right tabular-nums">1</td>
+                      <td className="py-3 max-sm:pl-3 text-right tabular-nums">{usd.format(l.amount)}</td>
+                      <td className="py-3 max-sm:pl-3 text-right font-semibold tabular-nums text-black">{usd.format(l.amount)}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td colSpan={4} className="py-2 text-right text-xs text-ink-soft">
+                    <td colSpan={4} className="py-2 text-right text-xs text-mauve">
                       Memo {m.memo_no}: billed {usd.format(num(m.total_bill))} · paid {usd.format(num(m.total_paid))} · balance {usd.format(num(m.balance))}
                     </td>
                   </tr>
@@ -176,13 +175,13 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
 
           <div className="mt-6 flex justify-end break-inside-avoid">
             <dl className="w-full max-w-xs space-y-1.5 text-sm">
-              <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd className="tabular-nums">{usd.format(t.subtotal)}</dd></div>
-              {taxRate > 0 && <div className="flex justify-between"><dt className="text-ink-soft">Tax ({taxRate}%)</dt><dd className="tabular-nums">{usd.format(t.tax)}</dd></div>}
-              <div className={`mt-2 flex items-center justify-between rounded-lg bg-forest px-4 py-3 text-ivory ${KEEP}`}>
-                <dt className="text-xs font-semibold uppercase tracking-widest text-gold-soft">Total</dt>
-                <dd className="font-display text-2xl tabular-nums">{usd.format(t.total)}</dd>
+              <div className="flex justify-between"><dt className="text-mauve">Subtotal</dt><dd className="tabular-nums">{usd.format(t.subtotal)}</dd></div>
+              {taxRate > 0 && <div className="flex justify-between"><dt className="text-mauve">Tax ({taxRate}%)</dt><dd className="tabular-nums">{usd.format(t.tax)}</dd></div>}
+              <div className={`mt-2 flex items-center justify-between rounded-lg bg-noir px-4 py-3 text-pearl ${KEEP}`}>
+                <dt className="text-xs font-semibold uppercase tracking-widest text-rose-soft">Total</dt>
+                <dd className="font-ax-heading text-2xl tabular-nums">{usd.format(t.total)}</dd>
               </div>
-              {t.paid > 0 && <div className="flex justify-between pt-2"><dt className="text-ink-soft">Paid</dt><dd className="tabular-nums">−{usd.format(t.paid)}</dd></div>}
+              {t.paid > 0 && <div className="flex justify-between pt-2"><dt className="text-mauve">Paid</dt><dd className="tabular-nums">−{usd.format(t.paid)}</dd></div>}
               {t.paid > 0 && <div className="flex justify-between border-t border-gray-200 pt-2 font-semibold text-black"><dt>Balance due</dt><dd className="tabular-nums">{usd.format(t.balance)}</dd></div>}
             </dl>
           </div>
