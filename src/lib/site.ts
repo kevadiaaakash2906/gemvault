@@ -4,7 +4,7 @@
  */
 export const SITE: Record<"name" | "tagline" | "email" | "phone" | "whatsapp" | "address" | "hours", string> = {
   name: "Vinere Jewellery",
-  tagline: "Fine diamond jewellery for the trade",
+  tagline: "Lab-grown diamond jewellery for the trade",
   email: "vinerejewelsnyc@gmail.com",
   phone: "",            // e.g. "+1 212 555 0123"
   whatsapp: "",         // digits only with country code, e.g. "12125550123"

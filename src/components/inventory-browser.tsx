@@ -48,7 +48,7 @@ function detailRows(i: CatalogueItem): [string, string][] {
   add("Jewelry type", i.type ?? "");
   add(i.shapes.length > 1 ? "Diamond shapes" : "Diamond shape", i.shapes.join(", "));
   add("Carat weight", caratLabel(i));
-  add("Diamonds", rangeLabel(i.specs.dia, "pcs", 0));
+  if (i.kind === "Order") add("Diamonds", ["Lab-grown", rangeLabel(i.specs.dia, "pcs", 0)].filter(Boolean).join(", "));
   add("Colour stone", rangeLabel(i.specs.colour, "ct"));
   add("Gross weight", rangeLabel(i.specs.gross, "g", 3));
   add("Net weight", rangeLabel(i.specs.net, "g", 3));
