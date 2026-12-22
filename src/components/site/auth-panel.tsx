@@ -23,6 +23,7 @@ export function AuthPanel() {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const inHistory = useRef(false); // the open panel is a step in the browser history, so the back button closes it
   const [view, setView] = useState<View | null>(null);
   const [expired, setExpired] = useState(false);
 
@@ -44,6 +45,8 @@ export function AuthPanel() {
       const root = document.documentElement;
       root.style.setProperty("--scrollbar", `${window.innerWidth - root.clientWidth}px`);
       d.showModal();
+      window.history.pushState(null, "", location.href);
+      inHistory.current = true;
       void d.offsetWidth; // paint the closed state first, so opening is animated
     }
     d.dataset.open = "";
@@ -53,6 +56,10 @@ export function AuthPanel() {
   }
 
   function hide() {
+    if (inHistory.current) {
+      inHistory.current = false;
+      window.history.back(); // take our step out again
+    }
     delete dialog.current?.dataset.open;
     clearTimeout(closing.current);
     closing.current = setTimeout(() => dialog.current?.close(), CLOSE_MS);
@@ -72,6 +79,12 @@ export function AuthPanel() {
       } else show(next);
     };
     document.addEventListener("click", onClick, true);
+    const onBack = () => {
+      if (!inHistory.current) return;
+      inHistory.current = false;
+      hide();
+    };
+    window.addEventListener("popstate", onBack);
 
     const params = new URLSearchParams(location.search);
     const asked = VIEW_OF[`/${params.get("open")}`];
@@ -85,6 +98,7 @@ export function AuthPanel() {
       cancelAnimationFrame(frame);
       clearTimeout(closing.current);
       document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onBack);
     };
   }, []);
 
