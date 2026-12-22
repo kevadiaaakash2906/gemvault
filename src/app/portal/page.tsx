@@ -31,7 +31,7 @@ export default async function PortalPage() {
     <PortalShell active="/portal" name={buyerName(session.fullName, session.email)}>
       <div className="print:hidden">
         <h1 className="font-display text-3xl font-light text-forest sm:text-4xl">Welcome, <em className="rose-text-dark">{buyerName(session.fullName, session.email)}</em></h1>
-        <p className="mt-1 text-sm text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock today. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add one to your list.</p>
+        <p className="mt-1 text-sm text-ink-soft">{items.filter((i) => i.count > 0).length} designs in stock today. All diamonds are lab-grown. Tap <span aria-hidden>+</span><span className="sr-only">the plus button</span> to add one to your list.</p>
       </div>
       <BuyerCatalogue items={items} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
     </PortalShell>

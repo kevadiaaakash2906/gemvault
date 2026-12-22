@@ -19,7 +19,7 @@ export function AuthShell({ title, intro, children }: { title: string; intro?: s
           <LoopVideo src={SIGN_IN_VISUAL.video!} poster={SIGN_IN_VISUAL.image} className="relative aspect-square w-full rounded-full object-cover shadow-[0_30px_60px_rgba(0,0,0,0.5)] ring-1 ring-rose-soft/40" />
         </div>
         <p className="relative mt-10 font-display text-3xl font-light">
-          Fine diamond jewellery, <em className="rose-text">made for the trade.</em>
+          Lab-grown diamond jewellery, <em className="rose-text">made for the trade.</em>
         </p>
       </section>
       <div className="flex flex-col">

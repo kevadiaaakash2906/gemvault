@@ -13,7 +13,7 @@ import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visu
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
-  description: "Diamond jewellery for retailers and wholesale buyers. Request trade access to browse our live stock, with shapes, carat weights and prices.",
+  description: "Lab-grown diamond jewellery for retailers and wholesale buyers. Request trade access to browse our live stock, with shapes, carat weights and prices.",
   robots: { index: true, follow: true },
 };
 
@@ -42,6 +42,7 @@ const SERVICES = [
 ];
 
 const FAQ = [
+  { q: "Are your diamonds lab-grown?", a: "Yes. Every diamond we sell is lab-grown. It is a real diamond, grown in a laboratory instead of mined." },
   { q: "Who can buy from Vinere?", a: "We sell to jewellery retailers, wholesalers and trade buyers. Request access with your company name and we will review it." },
   { q: "Why do I need to be approved to see prices?", a: "Our catalogue shows trade prices and live stock, so we share it only with verified buyers." },
   { q: "Can you make a design in a different size or metal?", a: "Yes. Send us the design and the changes you need, and we will give you a price and a delivery time." },
@@ -129,12 +130,12 @@ export default function Home() {
         <section className="bg-champagne">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
             <div data-reveal="fade" className="order-2 text-center lg:order-1 lg:text-left">
-              <p className={`${eyebrow} text-rose-deep`}>Fine diamond jewellery · Trade only</p>
+              <p className={`${eyebrow} text-balance text-rose-deep`}>Lab-grown diamond jewellery · Trade only</p>
               <h1 className="mt-5 font-display text-5xl font-light leading-[1.05] sm:text-6xl xl:text-7xl">
                 Diamonds made for <em className="font-normal text-rose-deep">your counter</em>
               </h1>
               <p className="mx-auto mt-6 max-w-md font-light text-mauve sm:text-lg lg:mx-0">
-                Rings, earrings, necklaces and bracelets, made by us and ready to sell. Browse live stock with every shape, carat weight and price.
+                Rings, earrings, necklaces and bracelets set with lab-grown diamonds, made by us and ready to sell. Browse live stock with every shape, carat weight and price.
               </p>
               <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link href={SHOP} className={btnDark}>Request trade access <ArrowRight className="size-4" aria-hidden /></Link>
@@ -229,7 +230,7 @@ export default function Home() {
         </section>
 
         {/* Full-width banner */}
-        <WideBanner v={BANNERS.necklace} title="Necklaces that define elegance" text="From delicate tennis styles to statement diamond pieces." cta="Explore necklaces" />
+        <WideBanner v={BANNERS.necklace} title="Necklaces that define elegance" text="Lab-grown diamonds, from delicate tennis styles to statement pieces." cta="Explore necklaces" />
 
         {/* Bespoke spotlight */}
         <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
@@ -241,7 +242,7 @@ export default function Home() {
               <p className={`${eyebrow} text-rose-soft`}>Your design, our workshop</p>
               <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, <em className="text-rose-soft">made for your client</em></h2>
               <p className="mt-6 font-light text-white/75 sm:text-lg">
-                Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched diamonds and inspected before it leaves our workshop.
+                Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched lab-grown diamonds and inspected before it leaves our workshop.
               </p>
               <ul className="mt-8 space-y-3 font-light">
                 {["Any shape, carat weight and metal", "Gross, net and diamond weights recorded for every piece", "Certificates on request for eligible stones"].map((t) => (
@@ -307,7 +308,7 @@ export default function Home() {
               <p className={`${eyebrow} text-rose-deep`}>Our story</p>
               <h2 className="mt-4 font-display text-4xl font-light leading-tight sm:text-5xl">A workshop that sells to the trade</h2>
               <p className="mt-6 font-light text-mauve sm:text-lg">
-                {SITE.name} makes fine diamond jewellery for retailers and wholesalers. We keep our stock online so you can see what is ready to ship today, with the details you need to sell it, before you ever pick up the phone.
+                {SITE.name} makes lab-grown diamond jewellery for retailers and wholesalers. We keep our stock online so you can see what is ready to ship today, with the details you need to sell it, before you ever pick up the phone.
               </p>
               <ShieldCheck className="mt-8 size-8 text-rose-deep" strokeWidth={1.3} aria-hidden />
             </div>
