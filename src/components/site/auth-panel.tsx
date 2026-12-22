@@ -25,14 +25,19 @@ export function AuthPanel() {
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inHistory = useRef(false); // the open panel is a step in the browser history, so the back button closes it
   const [view, setView] = useState<View | null>(null);
+  const [about, setAbout] = useState<string | null>(null); // the piece they tapped, for the request form
   const [expired, setExpired] = useState(false);
 
-  function show(next: View) {
+  /** `piece` is left out when switching tabs, so the form keeps the piece it was opened with. */
+  function show(next: View, piece?: string | null) {
     const d = dialog.current!;
     const box = panel.current!;
     clearTimeout(closing.current);
     const from = d.open ? box.offsetHeight : 0;
-    flushSync(() => setView(next));
+    flushSync(() => {
+      setView(next);
+      if (piece !== undefined) setAbout(piece?.trim().slice(0, 80) || null);
+    });
     if (d.open) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce && from !== box.offsetHeight) box.animate({ height: [`${from}px`, `${box.offsetHeight}px`] }, { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
@@ -72,11 +77,11 @@ export function AuthPanel() {
       const next = a && a.origin === location.origin ? VIEW_OF[a.pathname] : undefined;
       if (!next) return;
       e.preventDefault();
-      // Already signed in: /login goes straight to the dashboard. A full page load, so that an expired sign-in comes back here and opens the panel.
-      if (next === "login" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie)) {
+      // Already signed in: /login goes straight to the dashboard, or a buyer's catalogue. A full page load, so that an expired sign-in comes back here and opens the panel.
+      if (next !== "forgot" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie)) {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         location.assign("/login");
-      } else show(next);
+      } else show(next, next === "register" ? new URLSearchParams(a!.search).get("for") : undefined);
     };
     document.addEventListener("click", onClick, true);
     const onBack = () => {
@@ -92,7 +97,7 @@ export function AuthPanel() {
       if (!asked) return;
       window.history.replaceState(null, "", "/");
       setExpired(params.has("expired"));
-      show(asked);
+      show(asked, params.get("for"));
     });
     return () => {
       cancelAnimationFrame(frame);
@@ -108,7 +113,7 @@ export function AuthPanel() {
       aria-label={view === "register" ? "Request access" : view === "forgot" ? "Reset your password" : "Sign in"}
       className="auth-panel"
       onCancel={(e) => { e.preventDefault(); hide(); }}
-      onClose={() => { delete dialog.current?.dataset.open; setView(null); setExpired(false); }}
+      onClose={() => { delete dialog.current?.dataset.open; setView(null); setAbout(null); setExpired(false); }}
       onPointerDown={(e) => { if (!panel.current?.contains(e.target as Node)) hide(); }}
     >
       <div className="mx-auto flex max-w-7xl justify-end px-3 sm:px-6">
@@ -139,7 +144,8 @@ export function AuthPanel() {
             {view === "register" && (
               <>
                 <p className="mb-5 text-sm text-mauve">Create an account to see our available designs. We review every request before access is given.</p>
-                <RegisterForm />
+                {about && <p className="mb-5 border-l-2 border-rose-deep bg-blush px-4 py-3 text-sm">You asked about <strong className="font-medium">{about}</strong>. We will see this with your request.</p>}
+                <RegisterForm interest={about} />
               </>
             )}
             {view === "forgot" && (

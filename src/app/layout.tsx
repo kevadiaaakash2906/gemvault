@@ -5,6 +5,8 @@ import { themes, defaultThemeSlug } from "@/astryx-themes";
 import { FONT_VARS } from "@/lib/lux-theme";
 
 export const metadata: Metadata = {
+  // Turns the share picture into a full address. Left out, Next.js uses the address Vercel gives the site.
+  metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title: { default: "Vinere", template: "%s | Vinere" },
   description: "Jewellery inventory, sales and seller management.",
   robots: { index: false, follow: false },

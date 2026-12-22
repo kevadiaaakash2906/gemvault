@@ -62,7 +62,7 @@ export async function registerBuyer(values: unknown): Promise<ActionResult> {
     email: parsed.data.email,
     password: parsed.data.password,
     // "Buyer: " keeps the name from clashing with the names the owner gives to staff.
-    options: { data: { full_name: `Buyer: ${parsed.data.company}` }, emailRedirectTo: `${await siteUrl()}/auth/callback?next=/portal` },
+    options: { data: { full_name: `Buyer: ${parsed.data.company}`, ...(parsed.data.interest ? { interest: parsed.data.interest } : {}) }, emailRedirectTo: `${await siteUrl()}/auth/callback?next=/portal` },
   });
   if (error) {
     const m = error.message.toLowerCase();
