@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import clsx from "clsx";
+import { ChevronDown } from "lucide-react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button as AxButton } from "@astryxdesign/core/Button";
 
@@ -54,7 +55,7 @@ export function Button({
 
 /** Native fields (they submit plain form data and work with react-hook-form), drawn with the Astryx theme's control tokens. */
 const control =
-  "block w-full rounded-ax-element border border-ax-border-control bg-ax-surface px-3 text-base text-ax-text placeholder:text-ax-text-secondary/70 " +
+  "block w-full min-w-0 appearance-none rounded-ax-element border border-ax-border-control bg-ax-surface px-3 text-base text-ax-text placeholder:text-ax-text-secondary/70 " +
   "focus-visible:border-ax-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ax-accent " +
   "aria-[invalid=true]:border-ax-error disabled:cursor-not-allowed disabled:opacity-60";
 /** Read-only look for text fields only: browsers count every <select> as read-only, so dropdowns never get it. */
@@ -76,14 +77,14 @@ export function Field({
   ...props
 }: ComponentProps<"input"> & { label: string; error?: string; hint?: string; id: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...props}
-        className={clsx(control, readOnly, "min-h-11 md:min-h-10")}
+        className={clsx(control, readOnly, "h-11 md:h-10")}
       />
       {hint && !error && <p id={`${id}-hint`} className="text-sm text-ax-text-secondary">{hint}</p>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
@@ -104,17 +105,21 @@ export function SelectField({
   ...props
 }: ComponentProps<"select"> & { label: string; error?: string; id: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <select
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        {...props}
-        className={clsx(control, "min-h-11 md:min-h-10")}
-      >
-        {children}
-      </select>
+      {/* The browser's own arrow goes with its own height, so both are replaced: every box is then the same size. */}
+      <span className="relative block">
+        <select
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...props}
+          className={clsx(control, "h-11 pr-9 md:h-10")}
+        >
+          {children}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ax-text-secondary" aria-hidden />
+      </span>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
@@ -127,7 +132,7 @@ export function TextAreaField({
   ...props
 }: ComponentProps<"textarea"> & { label: string; error?: string; id: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <textarea
         id={id}

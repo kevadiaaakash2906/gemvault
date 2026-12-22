@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { returnPiece } from "@/app/actions/ledger";
+import { Fold } from "@/components/fold";
 import { Button, Field, Notice } from "@/components/ui";
 import { usd } from "@/lib/ledger";
 import { refundDue } from "@/lib/reports";
@@ -31,9 +32,8 @@ export function ReturnPiece({ kind, id, label, buyer, salePrice, memoPaid, memoB
   }
 
   return (
-    <details className="rounded-ax-container border border-ax-border bg-ax-card">
-      <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold text-ax-text">Return this piece</summary>
-      <form onSubmit={submit} className="fade-in space-y-4 border-t border-ax-border p-4" autoComplete="off">
+    <Fold title="Return this piece">
+      <form onSubmit={submit} className="space-y-4" autoComplete="off">
         <ul className="list-disc space-y-1 pl-5 text-sm text-ax-text">
           <li>The sale ({usd.format(salePrice)} to {buyer}) is taken out of sales and profit.</li>
           <li>{label} goes back into stock.</li>
@@ -51,6 +51,6 @@ export function ReturnPiece({ kind, id, label, buyer, salePrice, memoPaid, memoB
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" variant="danger" loading={pending}>Confirm return</Button>
       </form>
-    </details>
+    </Fold>
   );
 }

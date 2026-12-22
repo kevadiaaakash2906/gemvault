@@ -11,6 +11,7 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button, Field, Notice } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { fmtDate } from "@/lib/ledger";
+import { Fold } from "@/components/fold";
 import { PieceStateTag } from "@/components/piece-state";
 
 export type Hold = { held_by: string; held_since: string; note: string | null; memo_no?: string | null };
@@ -95,10 +96,9 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
     );
   }
   return (
-    <Card padding={6}>
+    <Fold title="Out with a customer (not sold)">
     <form onSubmit={(e) => { e.preventDefault(); put(); }} className="space-y-4">
       <VStack gap={1}>
-        <Heading level={2}>Out with a customer (not sold)</Heading>
         <Text type="supporting" color="secondary">Use this when a customer has the piece to look at or sell. It goes on a memo for that customer, but it is not a sale, so it stays out of revenue, profit and the amounts owed until the customer keeps it.</Text>
       </VStack>
       <Grid columns={{ minWidth: 240, repeat: "fit" }} gap={4}>
@@ -112,7 +112,7 @@ function HoldPanel({ kind, id, hold, buyers }: { kind: "order" | "trade"; id: st
       {error && <Notice tone="error">{error}</Notice>}
       <Button type="submit" loading={pending}>Mark as out</Button>
     </form>
-    </Card>
+    </Fold>
   );
 }
 

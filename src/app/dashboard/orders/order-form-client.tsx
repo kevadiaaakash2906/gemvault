@@ -85,9 +85,11 @@ export function OrderForm({
     start(async () => {
       setServerError(undefined);
       const save = company === "pvinere" ? savePOrder : saveOrder;
-      const r = await save(isOwner ? values : { ...values, cost: undefined });
+      // The Sr. No. of a saved order is only shown, never sent: it cannot change.
+      const r = await save({ ...values, sr_no: initial.id ? undefined : values.sr_no, cost: isOwner ? values.cost : undefined });
       if (r.error) return setServerError(r.error);
-      router.push(backTo);
+      if (initial.id) router.replace(`${backTo}/${initial.id}`);   // back to the piece just edited
+      else router.push(backTo);
       router.refresh();
     });
 
@@ -165,7 +167,7 @@ export function OrderForm({
         </FormSection>
       )}
 
-      <FormSection title="Sale">
+      <FormSection id="sale" title="Sale">
         <Text type="supporting" color="secondary">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer and date are filled in. Pieces with the same memo number share one bill and one set of payments, even across Orders, Trading, P-Vinere and ADORNET.</Text>
         <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />

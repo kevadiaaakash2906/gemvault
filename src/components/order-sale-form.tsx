@@ -20,8 +20,8 @@ import type { MemoPreview } from "@/lib/memo-preview";
 type Found = Extract<MemoPreview, { found: true }>;
 
 /** The only part of an order a seller can change. Type the memo number first: an existing memo fills in its buyer and shows what is on it. */
-export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }: {
-  id: string; initial: { sold_to: string; memo_no: string; sale_price: string; date_sold: string }; initialMemo: Found | null; buyers: string[]; alreadySold: boolean;
+export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold, backTo }: {
+  id: string; initial: { sold_to: string; memo_no: string; sale_price: string; date_sold: string }; initialMemo: Found | null; buyers: string[]; alreadySold: boolean; backTo: string;
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -58,7 +58,7 @@ export function OrderSaleForm({ id, initial, initialMemo, buyers, alreadySold }:
     start(async () => {
       const r = await saveOrderSale({ id, ...v });
       if (r.error) setError(r.error);
-      else { toast.success("Sale saved."); router.refresh(); }
+      else { toast.success("Sale saved."); router.replace(backTo); router.refresh(); }
     });
   }
 

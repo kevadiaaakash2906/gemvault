@@ -14,8 +14,8 @@ export type Kpi = { label: string; value: string; sub: string; tone?: "good" | "
 export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
   const n = cards.length;
   // Up to six figures share one row on wide screens; seven or eight sit in two rows of four, with a rule between.
-  const cols = n <= 3 ? "lg:grid-cols-3" : n === 4 || n > 6 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
-  const perRow = n <= 3 ? 3 : n === 4 || n > 6 ? 4 : n;
+  const cols = n === 2 ? "lg:grid-cols-2" : n <= 3 ? "lg:grid-cols-3" : n === 4 || n > 6 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
+  const perRow = n <= 3 ? n : n === 4 || n > 6 ? 4 : n;
   return (
     <Card padding={0}>
       <dl aria-label={label} className={clsx("grid grid-cols-2", cols)}>
