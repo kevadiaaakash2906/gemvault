@@ -7,7 +7,7 @@ export const SITE: Record<"name" | "tagline" | "email" | "phone" | "whatsapp" | 
   tagline: "Lab-grown diamond jewellery for the trade",
   email: "vinerejewelsnyc@gmail.com",
   phone: "",            // e.g. "+1 212 555 0123"
-  whatsapp: "",         // digits only with country code, e.g. "12125550123"
+  whatsapp: "12014563015", // digits only, with the country code
   address: "1185 6th Ave, Suite 208, New York, NY 10036",
   hours: "",            // e.g. "Monday to Friday, 10:00 to 18:00 ET"
 };
