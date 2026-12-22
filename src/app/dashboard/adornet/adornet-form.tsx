@@ -50,7 +50,8 @@ export function AdornetForm({ initial, buyers }: { initial: AdornetValues; buyer
       setServerError(undefined);
       const r = await saveAdornet(values);
       if (r.error) return setServerError(r.error);
-      router.push("/dashboard/adornet");
+      if (initial.id) router.replace(`/dashboard/adornet/${initial.id}`);   // back to the piece just edited
+      else router.push("/dashboard/adornet");
       router.refresh();
     });
 
@@ -70,7 +71,7 @@ export function AdornetForm({ initial, buyers }: { initial: AdornetValues; buyer
         </Grid>
       </FormSection>
 
-      <FormSection title="Sale">
+      <FormSection id="sale" title="Sale">
         <Text type="supporting" color="secondary">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer is filled in. Pieces with the same memo number share one bill and one set of payments, even across the other tabs.</Text>
         <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />

@@ -87,7 +87,8 @@ export function OrderForm({
       const save = company === "pvinere" ? savePOrder : saveOrder;
       const r = await save(isOwner ? values : { ...values, cost: undefined });
       if (r.error) return setServerError(r.error);
-      router.push(backTo);
+      if (initial.id) router.replace(`${backTo}/${initial.id}`);   // back to the piece just edited
+      else router.push(backTo);
       router.refresh();
     });
 
@@ -99,9 +100,10 @@ export function OrderForm({
       <FormSection title="Piece">
         <Grid columns={{ minWidth: 200, repeat: "fit" }} gap={4}>
           <Field id="style_no" label="Style No." error={errors.style_no?.message} {...register("style_no", { onBlur: (e) => lookup(e.target.value, true) })} />
-          <Field id="sr_no" label="Sr. No." inputMode="numeric" error={errors.sr_no?.message} readOnly={!!initial.id}
-            hint={initial.id ? "The Sr. No. cannot be changed." : `Suggested: ${initial.sr_no}. Type another free number to use it, or clear the box to take the next number automatically.`}
-            {...register("sr_no")} />
+          {/* Only for a new order: a saved one shows its number in the page title, and it cannot change. */}
+          {!initial.id && <Field id="sr_no" label="Sr. No." inputMode="numeric" error={errors.sr_no?.message}
+            hint={`Suggested: ${initial.sr_no}. Type another free number to use it, or clear the box to take the next number automatically.`}
+            {...register("sr_no")} />}
           <Field id="customer" label="CUSTOMER" error={errors.customer?.message} {...register("customer")} />
           <Field id="order_date" label="Date" type="date" error={errors.order_date?.message} {...register("order_date")} />
           <JewelryTypeSelect current={initial.jewelry_type} error={errors.jewelry_type?.message} {...register("jewelry_type")} />
@@ -165,7 +167,7 @@ export function OrderForm({
         </FormSection>
       )}
 
-      <FormSection title="Sale">
+      <FormSection id="sale" title="Sale">
         <Text type="supporting" color="secondary">Leave all four empty while the piece is not sold. Enter the memo first: if it already exists, its buyer and date are filled in. Pieces with the same memo number share one bill and one set of payments, even across Orders, Trading, P-Vinere and ADORNET.</Text>
         <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />

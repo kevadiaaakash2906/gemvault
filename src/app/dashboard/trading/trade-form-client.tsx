@@ -46,7 +46,8 @@ export function TradeForm({ initial, isOwner, buyers }: { initial: TradeValues; 
       setServerError(undefined);
       const r = await saveTrade(isOwner ? values : { ...values, cost: undefined });
       if (r.error) return setServerError(r.error);
-      router.push("/dashboard/trading");
+      if (initial.id) router.replace(`/dashboard/trading/${initial.id}`);   // back to the piece just edited
+      else router.push("/dashboard/trading");
       router.refresh();
     });
   return (
@@ -68,7 +69,7 @@ export function TradeForm({ initial, isOwner, buyers }: { initial: TradeValues; 
           </Grid>
         </FormSection>
       )}
-      <FormSection title="Sale">
+      <FormSection id="sale" title="Sale">
         <Text type="supporting" color="secondary">Leave all four empty while it is not sold. Enter the memo first: if it already exists, its buyer and date are filled in. Use the same memo number as the other pieces going to the same buyer.</Text>
         <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
           <Field id="memo_no" label="Memo" autoComplete="off" error={errors.memo_no?.message} {...memoField} onChange={(e) => { void memoField.onChange(e); onMemoChange(String(e.target.value)); }} />

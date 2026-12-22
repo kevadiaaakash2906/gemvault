@@ -351,3 +351,6 @@ html[data-motion="on"] [data-reveal]:not(.is-visible) .step-line { transform: sc
 .mega:hover .mega-panel, .mega:focus-within .mega-panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .rail { scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
+
+/* iPhone centres the date inside a date box and lets an empty one shrink; keep both like the other boxes. */
+input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
