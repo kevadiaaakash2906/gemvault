@@ -86,3 +86,11 @@ export function filterCatalogue<T extends Filterable>(items: T[], f: CatalogueFi
     return true;
   });
 }
+
+/**
+ * Designs that pass every other filter but have no shape recorded, so picking a shape doesn't hide them unseen.
+ * Empty when no shape is picked.
+ */
+export function shapeNotListed<T extends Filterable>(items: T[], f: CatalogueFilter, today: Date = new Date()): T[] {
+  return f.shape ? filterCatalogue(items.filter((i) => !i.shapes.some((s) => s.trim())), { ...f, shape: "" }, today) : [];
+}
