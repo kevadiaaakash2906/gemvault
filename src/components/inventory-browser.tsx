@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
 import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, typesInOrder } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { LoadingPhoto } from "@/components/loading-photo";
+import { TileMedia } from "@/components/tile-media";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
 import { tileTransition } from "@/lib/tile-transition";
@@ -150,8 +151,14 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
   const [panel, setPanel] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [mediaIdx, setMediaIdx] = useState(0);
-  const show = (key: string) => { setOpen(key); setMediaIdx(0); };
-  const openPiece = (key: string) => tileTransition("open", key, () => show(key));
+  // Which picture a tile was last showing: a piece opens on the one the buyer was looking at.
+  const onTile = useRef({ key: "", index: 0 });
+  const show = (key: string, index = 0) => { setOpen(key); setMediaIdx(index); };
+  const openPiece = (key: string) => {
+    // Read now: once the piece starts to open, the mouse counts as gone from the tile, which goes back to its first picture.
+    const index = onTile.current.key === key ? onTile.current.index : 0;
+    tileTransition("open", key, () => show(key, index));
+  };
   const closePiece = useCallback(() => { if (open) tileTransition("close", open, () => setOpen(null)); }, [open]);
 
   const types = useMemo(() => typesInOrder(items), [items]);
@@ -329,11 +336,15 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                 <li key={i.key} className="flex break-inside-avoid flex-col">
                   <button type="button" onClick={() => openPiece(i.key)} className="group flex w-full flex-1 flex-col text-left">
                     <div data-tile={i.key} className="relative aspect-square w-full shrink-0 overflow-hidden bg-black">
-                      <div data-tile-photo className="size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></div>
+                      <div data-tile-photo className="size-full overflow-hidden">
+                        <TileMedia media={i.media ?? []} still={i.imageUrl} onShow={(index) => { onTile.current = { key: i.key, index }; }}>
+                          <Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                        </TileMedia>
+                      </div>
                       {markNew && isNew(i.added) && <span className="absolute left-0 top-0 bg-gold-deep px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-white">New</span>}
                       <FloatingStock item={i} className="right-2 top-2" />
                       {(videos || extra) && (
-                        <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden">
+                        <span className={clsx("absolute bottom-2 left-2 inline-flex items-center gap-1 bg-black/55 px-2 py-0.5 text-xs text-white print:hidden", extra && "pointer-coarse:hidden" /* the dots say it there */)}>
                           {videos && <Play className="size-3 fill-white" aria-hidden />}
                           {videos ? "Video" : `${i.media!.length} photos`}
                         </span>
