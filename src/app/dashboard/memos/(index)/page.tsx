@@ -36,7 +36,7 @@ export default async function MemosPage({ searchParams }: { searchParams: Promis
     <VStack gap={5}>
       <VStack gap={1}>
         <Heading level={1} type="display-2">Memos</Heading>
-        <Text color="secondary">Each memo is one buyer&apos;s bill. A memo with pieces out is billed only for the pieces the buyer has kept.</Text>
+        <Text color="secondary">Each memo is one buyer&apos;s bill. Pieces that are only out are not billed.</Text>
       </VStack>
       {failed && <Banner status="error" collapsible={false} title="Could not load all memos." description="If you have not run the database update 20261209000022_memo_list.sql yet, run it first, then refresh." />}
       <MemoList rows={rows} canPay={can(session.role, "payments.record")}
