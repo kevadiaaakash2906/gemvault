@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { BuyerCatalogue } from "@/components/buyer-catalogue";
 import { buildCatalogueItems, loadGallery, type CataloguePayload } from "@/lib/catalogue-load";
+import { dayNumber } from "@/lib/daily";
 import { PortalShell, buyerName } from "../portal-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Catalogue" };
@@ -29,7 +30,7 @@ export default async function PortalPage() {
   const items = await buildCatalogueItems(supabase, cat.items, await loadGallery(supabase), 3600);
   return (
     <PortalShell active="/portal" name={buyerName(session.fullName, session.email)}>
-      <BuyerCatalogue items={items} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
+      <BuyerCatalogue items={items} today={dayNumber(new Date())} from={session.fullName ? `${session.fullName} (${session.email})` : session.email} />
     </PortalShell>
   );
 }

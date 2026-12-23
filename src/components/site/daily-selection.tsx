@@ -2,18 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { LoopVideo } from "@/components/site/loop-video";
-import { dayNumber, PER_DAY, piecesFor } from "@/lib/daily";
+import { useEffect, useRef, useState } from "react";
+import { Melt } from "@/components/site/melt";
+import { PER_DAY, piecesFor } from "@/lib/daily";
+import { useDay } from "@/lib/use-day";
 
 const HOLD_MS = 2000;
-
-/** Looks at the date again each minute and when the visitor comes back to the tab, so a page left open changes too. */
-function watchDay(changed: () => void) {
-  const t = setInterval(changed, 60_000);
-  document.addEventListener("visibilitychange", changed);
-  return () => { clearInterval(t); document.removeEventListener("visibilitychange", changed); };
-}
 
 /**
  * Ten pieces that change every day: one large photo, and all ten to choose from (small photos on phones, names beside
@@ -22,7 +16,7 @@ function watchDay(changed: () => void) {
  * visitor's browser; the section is far down the page and keeps its size while that happens.
  */
 export function DailySelection({ askHref }: { askHref: string }) {
-  const day = useSyncExternalStore(watchDay, () => dayNumber(new Date()), () => -1);
+  const day = useDay(-1);
   return <Selection key={day} day={day} askHref={askHref} />;
 }
 
@@ -63,17 +57,7 @@ function Selection({ day, askHref }: { day: number; askHref: string }) {
       <div className={`mt-8 grid gap-3 transition-opacity duration-500 lg:mt-10 lg:grid-cols-2 lg:gap-14 ${day < 0 ? "opacity-0" : ""}`}>
         <Link href={`${askHref}${encodeURIComponent(piece.name)}`} aria-label={`${piece.name}. ${piece.detail}. Request access`}
           className="relative block aspect-square overflow-hidden bg-black">
-          {day >= 0 && pieces.map((p, i) => {
-            const isOn = i === current;
-            // The next piece is fetched while this one shows, so it is ready to melt in.
-            const isNear = isOn || i === (current + 1) % PER_DAY || i === (current + PER_DAY - 1) % PER_DAY;
-            return (
-              <span key={p.name} className="daily-photo absolute inset-0" data-on={isOn || undefined}>
-                {isNear && <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 38rem, 100vw" className="object-cover" />}
-                {isOn && p.video && <LoopVideo src={p.video} poster={p.image} className="absolute inset-0 size-full object-cover" />}
-              </span>
-            );
-          })}
+          {day >= 0 && <Melt photos={pieces} current={current} sizes="(min-width: 1024px) 38rem, 100vw" />}
           <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5 pt-16 text-white sm:p-7 sm:pt-20" aria-live={isPlaying ? "off" : "polite"}>
             <span key={current} className="rise block [animation-duration:600ms]">
               <span className="block font-display text-2xl font-medium leading-snug sm:text-3xl">{piece.name}</span>
