@@ -186,15 +186,16 @@ export default function Home() {
         <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Shop by shape" center />
-            <ul className="rail -mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:gap-6 [&>li:first-child]:ms-auto [&>li:last-child]:me-auto">
+            {/* Every shape at once, in two centred rows (one from lg), so nobody has to scroll sideways to find theirs. */}
+            <ul className="mt-10 flex flex-wrap justify-center gap-y-6 sm:gap-y-8 lg:flex-nowrap">
               {SHAPE_NAMES.map((s) => (
-                <li key={s} className="shrink-0 snap-start">
-                  <Link href={ask(`${s} cut`)} className="group flex w-24 flex-col items-center gap-3 sm:w-28">
-                    <span className="flex size-24 items-center justify-center rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush sm:size-28">
+                <li key={s} className="w-1/5 lg:w-auto lg:flex-1">
+                  <Link href={ask(`${s} cut`)} className="group flex flex-col items-center gap-2 sm:gap-3">
+                    <span className="relative aspect-square w-[88%] max-w-28 rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush">
                       {/* Square stones fill their box, so they sit a little smaller to look the same size as the others. */}
-                      <Image src={`/media/shapes/${s.toLowerCase()}.webp`} alt="" width={160} height={160} className={`${s === "Princess" || s === "Cushion" ? "size-14 sm:size-16" : "size-16 sm:size-[4.5rem]"} object-contain transition-transform duration-500 group-hover:scale-110`} />
+                      <Image src={`/media/shapes/${s.toLowerCase()}.webp`} alt="" width={160} height={160} className={`${s === "Princess" || s === "Cushion" ? "size-[57%]" : "size-[65%]"} absolute inset-0 m-auto object-contain transition-transform duration-500 group-hover:scale-110`} />
                     </span>
-                    <span className="text-xs uppercase tracking-[0.14em]">{s}</span>
+                    <span className="text-[0.625rem] uppercase tracking-[0.04em] sm:text-xs sm:tracking-[0.14em]">{s}</span>
                   </Link>
                 </li>
               ))}
