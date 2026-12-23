@@ -14,13 +14,13 @@ import { LoadingPhoto } from "@/components/loading-photo";
 import { buildQuery } from "@/lib/ledger";
 import { matchText } from "@/lib/order-search";
 
-export type StyleRow = { id: string; style_no: string; jewelry_type: string | null; diamond_shape: string | null; thumb_path: string | null; orders_count: number };
+export type StyleRow = { id: string; style_no: string; jewelry_type: string | null; diamond_shape: string | null; thumb_path: string | null; buyer_no?: string | null; orders_count: number };
 const PER_PAGE = 24;
 
 export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls: Record<string, string>; initial: { q: string; page: number } }) {
   const [q, setQ] = useState(initial.q);
   const [page, setPage] = useState(initial.page);
-  const filtered = useMemo(() => rows.filter((r) => matchText([r.style_no, r.jewelry_type, r.diamond_shape], q))
+  const filtered = useMemo(() => rows.filter((r) => matchText([r.style_no, r.buyer_no, r.jewelry_type, r.diamond_shape], q))
     .sort((a, b) => a.style_no.toUpperCase().localeCompare(b.style_no.toUpperCase())), [rows, q]);
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
@@ -35,7 +35,7 @@ export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls:
     <>
       <Card padding={4}>
         <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 sm:grid-cols-4 sm:items-end">
-          <VStack className="sm:col-span-3"><TextInput type="search" label="Search" placeholder="Style number, type or shape" value={q} hasClear onChange={(v) => { setQ(v); setPage(1); }} /></VStack>
+          <VStack className="sm:col-span-3"><TextInput type="search" label="Search" placeholder="Style number, buyer number, type or shape" value={q} hasClear onChange={(v) => { setQ(v); setPage(1); }} /></VStack>
           <Button label="Clear filters" variant="ghost" isDisabled={!q.trim()} onClick={() => { setQ(""); setPage(1); }} />
         </form>
       </Card>
@@ -60,6 +60,7 @@ export function StylesBrowser({ rows, urls, initial }: { rows: StyleRow[]; urls:
                     </AspectRatio>
                     <VStack gap={0.5} padding={3}>
                       <Text type="label" className="truncate">{r.style_no}</Text>
+                      {r.buyer_no && <Text type="supporting" color="secondary" className="truncate">Buyers see {r.buyer_no}</Text>}
                       <Text type="supporting" color="secondary" className="truncate">{[r.jewelry_type, r.diamond_shape].filter(Boolean).join(" · ") || "—"}</Text>
                       <Text type="supporting" color="secondary" hasTabularNumbers>{r.orders_count} {r.orders_count === 1 ? "order" : "orders"}</Text>
                     </VStack>

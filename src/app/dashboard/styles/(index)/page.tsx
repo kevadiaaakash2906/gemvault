@@ -67,7 +67,7 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
     return (
       <VStack gap={5}>
         <BackLink href="/dashboard/styles" label="All styles" />
-        <PageHeader title={`Style ${st.style_no}`} />
+        <PageHeader title={`Style ${st.style_no}`} description={st.buyer_no ? `Buyers see ${st.buyer_no} instead, so they cannot look up the supplier.` : undefined} />
         <StyleEditor initial={{ id: st.id, style_no: st.style_no, jewelry_type: s(st.jewelry_type), diamond_shape: s(st.diamond_shape) }}
           isNew={false} photoUrl={photoUrl} orderCount={st.orders_count} canDelete={can(session.role, "styles.delete")} media={media} />
         {canEdit && !mtoErr && <MadeToOrderPanel hasPhoto={!!st.photo_path} initial={{ style_id: st.id, on: !!mto, ct_min: s(mto?.ct_min), ct_max: s(mto?.ct_max), metal: s(mto?.metal) }} />}

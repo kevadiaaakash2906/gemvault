@@ -13,6 +13,7 @@ import { addDays, invoiceTotals, isIsoDate, parseTax } from "@/lib/invoice";
 import { getInvoiceSettings } from "@/lib/invoice-settings";
 import { Button, Field, TextAreaField } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
+import { buyerNumbers } from "@/lib/buyer-number";
 import { InvoiceFooter } from "@/components/invoice-footer";
 
 export const metadata: Metadata = { title: "Combined invoice" };
@@ -55,10 +56,11 @@ export default async function CombinedInvoicePage({ params, searchParams }: { pa
   const notes = sp.notes !== undefined ? sp.notes.trim().slice(0, 500) : settings.notes;
   const billedTo = (sp.buyer ?? "").trim().slice(0, 120) || buyer.name;
 
+  const buyerNo = await buyerNumbers(supabase, (orders ?? []).map((o) => o.style_no));
   const sections = chosen.map((m) => {
     const mid = String(m.id);
     const lines = [
-      ...(orders ?? []).filter((o) => String(o.memo_id) === mid).map((o) => ({ key: `o${o.sr_no}`, title: String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
+      ...(orders ?? []).filter((o) => String(o.memo_id) === mid).map((o) => ({ key: `o${o.sr_no}`, title: buyerNo(o.style_no) ?? String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
       ...(trades ?? []).filter((t) => String(t.memo_id) === mid).map((t) => ({ key: `t${t.sr_no}`, title: String(t.item), sub: "", amount: num(t.sale_price) })),
     ];
     return { m, lines };

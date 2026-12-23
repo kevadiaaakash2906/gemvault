@@ -5,7 +5,7 @@ truncate public.order_holds, public.trade_holds, public.returns, public.payments
   public.expenses, public.memos, public.buyers, public.buyer_accounts, public.style_media, public.share_links;
 
 do $$
-declare
+declare no3 text;
   owner_id uuid := '00000000-0000-0000-0000-000000000001';
   staff_id uuid := '00000000-0000-0000-0000-000000000002';
   buyer    uuid := '00000000-0000-0000-0000-000000000005';
@@ -19,6 +19,7 @@ begin
   ad := public.save_adornet_order('{"style_no":"PR3","jewelry_type":"Necklace"}'::jsonb);  -- ADORNET, public
   tr := public.save_trade('{"item":"PR-TRADE"}'::jsonb);                                    -- trading, private
   select id into sid from public.styles where style_key = 'PR2';
+  select buyer_no into no3 from public.styles where style_key = 'PR3';   -- a supplier's piece: buyers see our number
   perform public.add_style_media(sid, 'video', sid::text || '/v.mp4');
   tok := public.create_share_link('Private test', false, null);
 
@@ -35,14 +36,14 @@ begin
   perform t.as_user(buyer);
   cat := public.buyer_catalogue() -> 'items';
   select array_agg(e ->> 'title' order by e ->> 'title') into titles from jsonb_array_elements(cat) e;
-  perform t.ok('only PR1 and PR3 are listed', titles = array['PR1', 'PR3']);
+  perform t.ok('only PR1 and PR3 are listed', titles = array['PR1', no3]);
   perform t.ok('PR1 counts and describes only its public piece',
     (select (e ->> 'in_stock')::integer = 1 and (e ->> 'ct_max')::numeric = 1 from jsonb_array_elements(cat) e where e ->> 'title' = 'PR1'));
   perform t.ok('the buyer gallery leaves out the private design', not (public.style_gallery() ? 'PR2'));
 
   perform t.as_anon();
   perform t.ok('a share link leaves out the private pieces too',
-    (select array_agg(e ->> 'title' order by e ->> 'title') from jsonb_array_elements(public.public_catalogue(tok) -> 'items') e) = array['PR1', 'PR3']);
+    (select array_agg(e ->> 'title' order by e ->> 'title') from jsonb_array_elements(public.public_catalogue(tok) -> 'items') e) = array['PR1', no3]);
   perform t.ok('the share-link gallery leaves out the private design', not (public.style_gallery(tok) ? 'PR2'));
   perform t.denied('anonymous cannot make pieces private', format($q$select public.set_catalogue_hidden('order', array[%L]::uuid[], true)$q$, v1), 'permission denied');
 

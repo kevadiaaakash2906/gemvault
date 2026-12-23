@@ -14,6 +14,8 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { PrintButton } from "@/components/print-button";
+import { buyerNumbers } from "@/lib/buyer-number";
+import { PieceNumber } from "@/components/piece-number";
 import { PaidBar } from "@/components/paid-bar";
 import { RenameBuyer } from "@/components/buyer-tools";
 import { BuyerPaymentPanel, type OpenMemo } from "@/components/buyer-payment-panel";
@@ -52,6 +54,8 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
         supabase.from("held_pieces").select("memo_no").in("memo_no", nos),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
+
+  const buyerNo = await buyerNumbers(supabase, (orders ?? []).map((o) => o.style_no));
 
   // Pieces still out on each memo. A memo with only pieces out shows "Out" instead of "Not Sold".
   const out = new Map<string, number>();
@@ -93,7 +97,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
               <PaidBar paid={num(m.total_paid)} billed={num(m.total_bill)} label={`Memo ${m.memo_no} paid`} />
               <VStack gap={0}>
                 {mo.map((o) => (
-                  <StatementRow key={`o${o.sr_no}`} label={`Order ${o.sr_no} · ${o.style_no}${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}${o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}`} value={usd.format(num(o.sale_price))} />
+                  <StatementRow key={`o${o.sr_no}`} label={<>Order {o.sr_no} · <PieceNumber styleNo={String(o.style_no)} buyerNo={buyerNo(o.style_no)} />{`${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}${o.date_sold ? ` · ${fmtDate(o.date_sold)}` : ""}`}</>} value={usd.format(num(o.sale_price))} />
                 ))}
                 {mt.map((t) => (
                   <StatementRow key={`t${t.sr_no}`} label={`Trading ${t.sr_no} · ${t.item}${t.date_sold ? ` · ${fmtDate(t.date_sold)}` : ""}`} value={usd.format(num(t.sale_price))} />
@@ -192,7 +196,7 @@ export default async function BuyerStatementPage({ params }: { params: Promise<{
 }
 
 /** One ruled line of a memo on the statement: what it is on the left, the amount on the right. */
-function StatementRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
+function StatementRow({ label, value, muted }: { label: React.ReactNode; value: string; muted?: boolean }) {
   return (
     <HStack gap={3} justify="between" paddingBlock={1.5} className="border-t border-ax-border first:border-t-0">
       <Text color={muted ? "secondary" : "primary"}>{label}</Text>

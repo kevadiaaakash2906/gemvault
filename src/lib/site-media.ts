@@ -74,20 +74,20 @@ export const FEATURED: { name: string; detail: string; image: string }[] = [
   { name: "Oval Tennis Bracelet", detail: "Oval", image: "/media/oval-bracelet.jpg" },
 ];
 
-/** "More from the collection": pieces from the printed catalogue, with its weights and metals. The file name is the style number. */
+/** "More from the collection": pieces from the printed catalogue, with its weights and metals. Never use a supplier's style number in a file name. */
 export const COLLECTION: ({ name: string; detail: string } & Visual)[] = [
-  { name: "Emerald and Flower Open Ring", detail: "3.58 ct · 14K white gold", ...loop("c-rg02093") },
-  { name: "Fan Earrings", detail: "6.06 ct · 14K yellow gold", ...loop("c-er00716y") },
-  { name: "Cross Pendant", detail: "2.72 ct · 14K white gold", ...loop("c-pd00181w") },
-  { name: "Flower Ring", detail: "4.24 ct · 14K yellow gold", ...loop("c-rg01741y") },
-  { name: "Starburst Earrings", detail: "4.82 ct · 14K white gold", ...loop("c-er00720w") },
-  { name: "Floral Bracelet", detail: "17.17 ct · 14K yellow gold", ...loop("c-br00259y") },
-  { name: "Emerald-Cut Bypass Ring", detail: "3.25 ct · 14K white gold", ...loop("c-rg02193w") },
-  { name: "Triangle Pendant", detail: "3.76 ct · 14K yellow gold", ...loop("c-nk00342y") },
-  { name: "Double-Band Pear Ring", detail: "4.71 ct · 14K yellow gold", ...loop("c-rg01748y") },
-  { name: "Flower Earrings", detail: "4.63 ct · 14K yellow gold", ...loop("c-er00727y") },
-  { name: "Station Necklace with Drop", detail: "2.59 ct · 14K yellow gold", ...loop("c-nk00283y") },
-  { name: "Six-Petal Flower Ring", detail: "2.77 ct · 14K white gold", ...loop("c-rg00415") },
+  { name: "Emerald and Flower Open Ring", detail: "3.58 ct · 14K white gold", ...loop("c-emerald-and-flower-open-ring") },
+  { name: "Fan Earrings", detail: "6.06 ct · 14K yellow gold", ...loop("c-fan-earrings") },
+  { name: "Cross Pendant", detail: "2.72 ct · 14K white gold", ...loop("c-cross-pendant") },
+  { name: "Flower Ring", detail: "4.24 ct · 14K yellow gold", ...loop("c-flower-ring") },
+  { name: "Starburst Earrings", detail: "4.82 ct · 14K white gold", ...loop("c-starburst-earrings") },
+  { name: "Floral Bracelet", detail: "17.17 ct · 14K yellow gold", ...loop("c-floral-bracelet") },
+  { name: "Emerald-Cut Bypass Ring", detail: "3.25 ct · 14K white gold", ...loop("c-emerald-cut-bypass-ring") },
+  { name: "Triangle Pendant", detail: "3.76 ct · 14K yellow gold", ...loop("c-triangle-pendant") },
+  { name: "Double-Band Pear Ring", detail: "4.71 ct · 14K yellow gold", ...loop("c-double-band-pear-ring") },
+  { name: "Flower Earrings", detail: "4.63 ct · 14K yellow gold", ...loop("c-flower-earrings") },
+  { name: "Station Necklace with Drop", detail: "2.59 ct · 14K yellow gold", ...loop("c-station-necklace-with-drop") },
+  { name: "Six-Petal Flower Ring", detail: "2.77 ct · 14K white gold", ...loop("c-six-petal-flower-ring") },
 ];
 
 /** Beside the sign-in, register and password forms on computers. */

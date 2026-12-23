@@ -8,12 +8,12 @@ test("a visitor sees a few pieces, no prices, and is asked to sign in", async ({
 
   const quote = page.getByRole("link", { name: "Quote this design" });
   await expect(quote).toHaveCount(16);
-  await expect(quote.first()).toHaveAttribute("href", /^https:\/\/wa\.me\/12014563015\?text=.*RG02012/);
+  await expect(quote.first()).toHaveAttribute("href", /^https:\/\/wa\.me\/12014563015\?text=.*Double%20Flower/);
 
   await page.getByRole("link", { name: "Sign in for price" }).first().click();
   const panel = page.getByRole("dialog");
   await expect(panel.getByLabel("Password")).toBeVisible();
-  await expect(panel).toContainText("Double Flower Open Ring (RG02012)");
+  await expect(panel).toContainText("Double Flower Open Ring");
   await panel.getByRole("button", { name: "Request access" }).click();
   await expect(panel.getByLabel("Company name")).toBeVisible();
   await panel.getByRole("button", { name: "Close" }).click();
@@ -28,6 +28,6 @@ test("the home page leads to the catalogue preview", async ({ page }) => {
 });
 
 test("a tap before the page has finished loading still remembers the piece", async ({ page }) => {
-  await page.goto("/login?for=Double%20Flower%20Open%20Ring%20(RG02012)");
-  await expect(page.getByRole("dialog")).toContainText("Double Flower Open Ring (RG02012)");
+  await page.goto("/login?for=Double%20Flower%20Open%20Ring");
+  await expect(page.getByRole("dialog")).toContainText("Double Flower Open Ring");
 });

@@ -19,6 +19,8 @@ import { ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
 import { AddPayment, VoidPayment } from "../payment-panel";
 import { DeletePermanently } from "@/components/delete-permanently";
 import { PrintButton } from "@/components/print-button";
+import { buyerNumbers } from "@/lib/buyer-number";
+import { PieceNumber } from "@/components/piece-number";
 import { InvoiceLink } from "@/components/invoice-link";
 import { PaidBar } from "@/components/paid-bar";
 import { PaymentTag } from "@/components/piece-state";
@@ -56,9 +58,10 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   const statusText = onlyOut ? "Out" : m.payment_status === "Not Sold" ? "Empty" : `${m.payment_status}${held.length > 0 ? ` · ${held.length} out` : ""}`;
   const waiting = isOpen ? daysWaiting(m.billed_on) : null;
 
+  const buyerNo = await buyerNumbers(supabase, [...(orders ?? []).map((o) => o.style_no), ...held.filter((h) => h.kind === "Order").map((h) => h.label)]);
   const pieces = [
-    ...(orders ?? []).map((o) => ({ key: `o${o.id}`, kind: pieceName("Order", o.company), href: pieceLink("Order", o.company, o.id), no: o.sr_no, label: `${o.style_no}${o.jewelry_type ? ` · ${o.jewelry_type}` : ""}`, date: o.date_sold, price: num(o.sale_price) })),
-    ...(trades ?? []).map((t) => ({ key: `t${t.id}`, kind: "Trading", href: `/dashboard/trading/${t.id}`, no: t.sr_no, label: String(t.item), date: t.date_sold, price: num(t.sale_price) })),
+    ...(orders ?? []).map((o) => ({ key: `o${o.id}`, kind: pieceName("Order", o.company), href: pieceLink("Order", o.company, o.id), no: o.sr_no, label: <><PieceNumber styleNo={o.style_no} buyerNo={buyerNo(o.style_no)} />{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}</>, date: o.date_sold, price: num(o.sale_price) })),
+    ...(trades ?? []).map((t) => ({ key: `t${t.id}`, kind: "Trading", href: `/dashboard/trading/${t.id}`, no: t.sr_no, label: <>{t.item}</>, date: t.date_sold, price: num(t.sale_price) })),
   ];
 
   // Payment timeline: each received payment shows what was still owed after it.
@@ -145,7 +148,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
                 <ListItem
                   key={p.key}
                   href={p.href}
-                  label={`#${p.no} · ${p.label}`}
+                  label={<>#{p.no} · {p.label}</>}
                   description={`${p.kind}${p.date ? ` · sold ${fmtDate(p.date)}` : ""}`}
                   endContent={<Text type="label" hasTabularNumbers>{usd.format(p.price)}</Text>}
                 />
@@ -162,7 +165,7 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
               <ListItem
                 key={`${r.kind}-${r.piece_id}`}
                 href={pieceLink(r.kind, r.company, r.piece_id)}
-                label={`#${r.sr_no} · ${r.label}`}
+                label={<>#{r.sr_no} · <PieceNumber styleNo={r.label} buyerNo={r.kind === "Order" ? buyerNo(r.label) : null} /></>}
                 description={pieceName(r.kind, r.company)}
                 endContent={<Text type="supporting" color="secondary">Since {fmtDate(r.held_since)}</Text>}
               />
