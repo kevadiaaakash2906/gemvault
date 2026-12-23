@@ -377,3 +377,12 @@ html:has(.auth-panel[open]) { overflow: hidden; padding-right: var(--scrollbar, 
 /* A photo that is still downloading (see loading-photo.tsx): a soft light moves across its dark tile. */
 .photo-wait { background: linear-gradient(100deg, transparent 30%, rgb(226 166 144 / 0.16) 50%, transparent 70%) #140e12; background-size: 200% 100%; animation: photo-wait 1.6s linear infinite; }
 @keyframes photo-wait { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/* Printing a staff page (invoices, statements): only the page itself, on white, without the menu around it.
+   On screen the frame is as tall as the window and the page scrolls inside it; on paper that would cut off
+   everything after the first sheet, so there every box around the page grows with it. */
+@media print {
+  .astryx-app-shell-sidenav, .astryx-app-shell-header { display: none !important; }
+  .astryx-app-shell, .astryx-app-shell :has(#main) { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; }
+  html, body, #main { background: #fff !important; }
+}
