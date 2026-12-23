@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button as AxButton } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
@@ -22,7 +22,7 @@ import { videoPoster } from "@/lib/video-poster";
 
 export type BulkStyle = { id: string; key: string; styleNo: string; hasPhoto: boolean; media: number };
 const MAX_MEDIA = 12;
-const MAX_FILES = 200;
+const MAX_FILES = 1000;
 
 type State = "ready" | "uploading" | "done" | "failed";
 type Row = { n: number; file: File; kind: "photo" | "video" | null; matched: string | null; typed: string; state: State; note?: string };
@@ -41,6 +41,14 @@ export function BulkUpload({ styles }: { styles: BulkStyle[] }) {
   const [over, setOver] = useState(false);
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string }>();
   const counter = useRef(0);
+
+  // Leaving stops the upload part way, so the browser asks first.
+  useEffect(() => {
+    if (!busy) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [busy]);
 
   const add = (files: File[]) => {
     setMsg(undefined);
@@ -161,7 +169,7 @@ export function BulkUpload({ styles }: { styles: BulkStyle[] }) {
           <HStack gap={3} justify="between" vAlign="center" wrap="wrap">
             <Text type="supporting" color="secondary">
               {rows.length} {rows.length === 1 ? "file" : "files"} · <Text type="supporting" weight="medium">{todo.length} ready</Text>
-              {done > 0 && <> · {done} uploaded</>}{unmatched > 0 && <> · {unmatched} need a style</>}
+              {done > 0 && <> · {done} uploaded</>}{busy && <> · keep this page open</>}{unmatched > 0 && <> · {unmatched} need a style</>}
             </Text>
             <HStack gap={2}>
               <Button type="button" variant="ghost" disabled={busy} onClick={() => { setRows([]); setMsg(undefined); }}>Clear</Button>
