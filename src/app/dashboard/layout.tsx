@@ -1,8 +1,10 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { can, ROLE_LABEL } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { AppFrame, type NavItem } from "@/components/app-frame";
+import { MENU_COOKIE, readMenuState } from "@/lib/menu-state";
 import { ToastProvider } from "@/components/toast";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -32,7 +34,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (can(session.role, "styles.view")) items.push({ href: "/dashboard/styles", label: "Styles", icon: "styles" });
     if (can(session.role, "trades.view")) items.push({ href: "/dashboard/trading", label: "Trading", icon: "trading" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/pvinere", label: "P-Vinere", icon: "pvinere" });
-    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/adornet", label: "ADORNET Jewels", icon: "pvinere", group: "Sales" });
+    if (can(session.role, "orders.view")) items.push({ href: "/dashboard/adornet", label: "ADORNET Jewels", icon: "supplier", under: "/dashboard/orders" });
     if (can(session.role, "memos.view")) items.push({ href: "/dashboard/memos", label: "Memos", icon: "memos" });
     if (can(session.role, "buyers.view")) items.push({ href: "/dashboard/buyers", label: "Buyers", icon: "buyers" });
     if (can(session.role, "orders.view")) items.push({ href: "/dashboard/out", label: "Out with customers", icon: "out" });
@@ -41,15 +43,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (can(session.role, "returns.view")) items.push({ href: "/dashboard/returns", label: "Returns", icon: "returns" });
     if (can(session.role, "expenses.view")) items.push({ href: "/dashboard/expenses", label: "Expenses", icon: "expenses" });
     if (can(session.role, "reports.profit")) items.push({ href: "/dashboard/profit", label: "Profit", icon: "profit" });
-    if (can(session.role, "settings.edit")) items.push({ href: "/dashboard/settings", label: "Rates", icon: "settings" });
+    if (can(session.role, "settings.edit")) items.push({ href: "/dashboard/settings", label: "Rates", icon: "rates" });
     if (can(session.role, "team.manage")) items.push({ href: "/dashboard/team", label: "Team", icon: "team" });
-    if (can(session.role, "team.manage")) items.push({ href: "/dashboard/buyer-access", label: "Buyer access", icon: "buyers" });
+    if (can(session.role, "team.manage")) items.push({ href: "/dashboard/buyer-access", label: "Buyer access", icon: "access" });
   }
+
+  const menu = readMenuState((await cookies()).get(MENU_COOKIE)?.value);
 
   return (
     <ToastProvider>
       <AppFrame
         items={items}
+        menu={menu}
         name={session.fullName || session.email}
         roleLabel={session.role ? ROLE_LABEL[session.role] : "No role yet"}
       >

@@ -44,13 +44,8 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
 
 :focus-visible { outline: 3px solid var(--color-rose); outline-offset: 2px; }
 
-/* Slim scrollbar in the side menu, in the menu's own colours (no white track, no arrows). */
-.sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgb(228 211 163 / 0.3) transparent; }
-.sidebar-scroll::-webkit-scrollbar { width: 6px; }
-.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
-.sidebar-scroll::-webkit-scrollbar-thumb { background: rgb(228 211 163 / 0.3); border-radius: 9999px; }
-.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgb(228 211 163 / 0.55); }
-.sidebar-scroll::-webkit-scrollbar-button { display: none; }
+/* Staff menu: the arrow that opens a row's sub-pages is as tall as the row, so it is easy to hit. */
+.astryx-side-nav-item > button[aria-controls]:not(:first-child) { min-width: 2.5rem; min-height: 2.5rem; justify-content: center; }
 
 /* Small, quick motion helpers. Each one is switched off for people who ask their device for reduced motion (rule at the end). */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
