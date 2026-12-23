@@ -59,10 +59,13 @@ export default async function InventoryPage() {
     const { data: signed } = await supabase.storage.from("style-photos").createSignedUrls(paths.slice(i, i + 200), 3600);
     (signed ?? []).forEach((x) => { if (x.path && x.signedUrl) urls[x.path] = x.signedUrl; });
   }
-  const catalogue: CatalogueItem[] = await withGallery(supabase, items.map((i) => {
+  const numberOf = new Map(styles.rows.map((s) => [String(s.style_key), s.buyer_no as string | null | undefined]));
+  const withPhotos: CatalogueItem[] = await withGallery(supabase, items.map((i) => {
     const p = i.styleKey ? photoOf.get(i.styleKey) : null;
     return { ...i, imageUrl: p ? urls[p] ?? null : null, price: i.styleKey ? priceOf.get(i.styleKey) ?? null : null };
   }), await loadGallery(supabase), 3600);
+  // Buyers know a supplier's design by our number, so staff see that first and can find it by either.
+  const catalogue = withPhotos.map((i) => { const no = i.styleKey && numberOf.get(i.styleKey); return no ? { ...i, title: no, styleNo: i.title } : i; });
 
   return (
     <VStack gap={5}>

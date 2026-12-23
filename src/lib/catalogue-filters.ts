@@ -4,7 +4,7 @@ import { shapeGroup } from "@/lib/diamond-shapes";
 import { JEWELRY_TYPES } from "@/lib/jewelry-types";
 
 export type Filterable = {
-  title: string; type: string | null; shapes: string[]; count: number;
+  title: string; styleNo?: string; type: string | null; shapes: string[]; count: number;
   ctMin: number | null; ctMax: number | null; added: string | null; price?: number | null;
 };
 
@@ -65,7 +65,7 @@ export function filterCatalogue<T extends Filterable>(items: T[], f: CatalogueFi
   return items.filter((i) => {
     if (f.type && i.type !== f.type) return false;
     if (f.shape && !i.shapes.some((s) => s === f.shape || shapeGroup(s) === f.shape)) return false;
-    if (f.q && !matchText([i.title, i.type, ...i.shapes], f.q)) return false;
+    if (f.q && !matchText([i.title, i.styleNo, i.type, ...i.shapes], f.q)) return false;
     // A design's carat weight is a range: it matches when the range overlaps the one asked for.
     if (ctMin !== null || ctMax !== null) {
       const lo = i.ctMin ?? i.ctMax;

@@ -14,6 +14,8 @@ export type InventoryItem = {
   /** Buyers can ask for it although none is in stock. */
   madeToOrder?: boolean;
   metal?: string | null;
+  /** Staff only, when `title` is our own number: the style number behind it. Never set for buyers. */
+  styleNo?: string;
 };
 
 const pos = (v: Num): number | null => {
