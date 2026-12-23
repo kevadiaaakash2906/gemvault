@@ -75,7 +75,7 @@ export default async function InventoryPage() {
       </VStack>
       {canShare && <SharePanel links={(linkRes.data ?? []) as ShareLink[]} site={process.env.NEXT_PUBLIC_SITE_URL ?? ""} />}
       {/* The design grid is shared with the buyer catalogue and share links, so it keeps the website's own look. */}
-      <VStack gap={5} className={LUX}><InventoryBrowser items={catalogue} /></VStack>
+      <VStack gap={5} className={LUX}><InventoryBrowser items={catalogue} canSetShape={can(session.role, "styles.edit")} /></VStack>
     </VStack>
   );
 }

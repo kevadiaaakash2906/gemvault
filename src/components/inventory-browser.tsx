@@ -14,6 +14,7 @@ import { tileTransition } from "@/lib/tile-transition";
 import { picksFor } from "@/lib/daily";
 import { useDay } from "@/lib/use-day";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { Token } from "@astryxdesign/core/Token";
 
 export type MediaItem = { kind: "photo" | "video"; url: string; thumb?: string | null };
@@ -163,7 +164,7 @@ function DailyPicks({ items, today, onOpen }: { items: CatalogueItem[]; today: n
 }
 
 /** `title` puts the page heading on the same line as the search, so the designs start higher up. `today` (the server's day number) adds Today's picks. */
-export function InventoryBrowser({ items, list: myList, title, note, today }: { items: CatalogueItem[]; list?: ListControl; title?: string; note?: string; today?: number }) {
+export function InventoryBrowser({ items, list: myList, title, note, today, canSetShape }: { items: CatalogueItem[]; list?: ListControl; title?: string; note?: string; today?: number; canSetShape?: boolean }) {
   // Filters, search, sort and scroll are remembered for this tab and page, so coming back puts the buyer where they were.
   const pathname = usePathname();
   const [view, setView] = useStoredView(`catalogue-view:${pathname}`, VIEW_DEFAULTS);
@@ -434,6 +435,10 @@ export function InventoryBrowser({ items, list: myList, title, note, today }: { 
               <dl className="grid grid-cols-3 gap-x-3 gap-y-3 border-t border-gold-soft pt-4 md:gap-y-5 md:pt-6">
                 {detailRows(cur).map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-ink-soft">{k}</dt><dd className="break-words text-sm font-medium leading-snug">{v}</dd></div>)}
               </dl>
+              {/* A piece in stock takes its shape from its order, so only designs without one are set here. */}
+              {canSetShape && cur.madeToOrder && cur.count === 0 && (
+                <Link href={`/dashboard/styles/shapes?show=all&q=${encodeURIComponent(cur.title)}`} className="self-start text-sm font-medium text-forest underline underline-offset-4">{cur.shapes.length ? "Change shape" : "Set shape"}</Link>
+              )}
               {cur.count === 0 && <p className="text-sm text-ink-soft">{cur.madeToOrder ? "We make this piece to order." : "Sold out right now."} {myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
               {(cur.specs.gross[0] !== cur.specs.gross[1] || cur.specs.dia[0] !== cur.specs.dia[1] || cur.shapes.length > 1) && (
                 <p className="text-xs text-ink-soft">Weights and counts vary slightly from piece to piece.</p>

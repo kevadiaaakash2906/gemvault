@@ -93,6 +93,7 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
         actions={canEdit && <>
           <Button href="/dashboard/styles/bulk" label="Bulk upload" variant="secondary" icon={<Upload className="size-4" aria-hidden />} />
           <Button href="/dashboard/styles/prices" label="Set prices" variant="secondary" />
+          <Button href="/dashboard/styles/shapes" label="Set shapes" variant="secondary" />
           <Button href="/dashboard/styles?new=1" label="Add style" variant="primary" icon={<Plus className="size-4" aria-hidden />} />
         </>}
       />

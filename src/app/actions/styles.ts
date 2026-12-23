@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { IMAGE_EXT, IMAGE_MIME, MAX_MAIN_BYTES, MAX_THUMB_BYTES, MAX_VIDEO_BYTES, VIDEO_EXT, bucketFor, detectImageType } from "@/lib/files";
 import { styleSchema } from "@/lib/validation";
+import { PLAIN_SHAPES } from "@/lib/diamond-shapes";
 import type { ActionResult } from "@/app/actions/auth";
 
 export type StyleSaveResult = ActionResult & { id?: string };
@@ -105,6 +106,27 @@ async function removeFiles(supabase: Sb, paths: (string | null)[]) {
   }
 }
 const isId = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+
+/** Gives several designs the same diamond shape at once (an empty shape clears it). `done` lists the ones that saved. */
+export async function setStyleShapes(ids: string[], shape: string): Promise<ActionResult & { done?: string[] }> {
+  await requirePermission("styles.edit");
+  if (!Array.isArray(ids) || !ids.length || ids.length > 200 || !ids.every(isId)) return { error: "Choose between 1 and 200 designs." };
+  if (shape !== "" && !PLAIN_SHAPES.includes(shape)) return { error: "Choose a shape from the list." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("styles").select("id,style_no,jewelry_type").in("id", ids);
+  if (error) return { error: friendly(error) };
+  const done: string[] = [];
+  let failed: string | undefined = (data ?? []).length < new Set(ids).size ? "Some designs no longer exist. Refresh the page." : undefined;
+  for (let i = 0; i < data.length; i += 10) {
+    await Promise.all(data.slice(i, i + 10).map(async (s) => {
+      // save_style writes the type too, so it is sent back unchanged.
+      const r = await supabase.rpc("save_style", { p: { id: s.id, style_no: s.style_no, jewelry_type: s.jewelry_type ?? "", diamond_shape: shape } });
+      if (r.error) failed = friendly(r.error); else done.push(s.id);
+    }));
+  }
+  revalidatePath("/dashboard", "layout");
+  return failed ? { error: `${done.length} of ${ids.length} saved. ${failed}`, done } : { success: `${done.length} ${done.length === 1 ? "design" : "designs"} ${shape ? `set to ${shape}` : "cleared"}.`, done };
+}
 
 /** Adds one more photo to a style's gallery (the main photo stays as it is). */
 export async function addStylePhoto(formData: FormData): Promise<ActionResult> {
