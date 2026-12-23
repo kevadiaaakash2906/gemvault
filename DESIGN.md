@@ -298,6 +298,7 @@ On the buyer statement, each memo still owing money (or with pieces out) is a fu
 *Registers of people.* `List` with `edge="flush"` and `density="compact"`, dividers on for registers (Waiting longest, Latest payments). Each `ListItem` has the buyer as label, a supporting description, and the amount as tabular Label in `endContent`. Dense data always goes in rows, never in a grid of cards.
 - **Waiting longest** rows lead with the age itself: the days figure (tabular semibold Label) stacked over "days" (Supporting) in a fixed 44px column, then the buyer, with a `StatusDot` and "Since <date>" below.
 - **Latest payments** rows read buyer, "Memo <no> · <date>", and the amount with a leading plus.
+- **Profit** (`src/app/dashboard/profit/page.tsx`) says each figure once. One `Card` answers first: net profit as the lead figure with sales and margin under it, and beside it what made it up (each company, then expenses as a grey bar with a minus). The tabs By month, By buyer and By piece hold the detail; the first two share `breakdown.tsx`, a `Table` from `xl` and a `List` below, where the bar under each profit replaces a separate chart (red for a loss). No total rows, since the card already has the totals. Empty amounts are a dash.
 - **Top buyers** rows put the amount on the name line (name left, amount right), so the share bar below runs the row's full width and every bar has the same length to compare; the profit sits under the bar as Supporting.
 
 ### Register Tables
