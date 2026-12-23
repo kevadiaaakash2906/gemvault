@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, X } from "lucide-react";
-import { Banner } from "@astryxdesign/core/Banner";
-import { Button } from "@astryxdesign/core/Button";
+import { ArrowLeft } from "lucide-react";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Link as TextLink } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { StatementLine } from "@/components/statement";
 import { requirePermission } from "@/lib/auth";
@@ -16,23 +13,22 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDate, num, usd } from "@/lib/ledger";
 import { ageTone, daysWaiting, waitingLabel } from "@/lib/reports";
-import { AddPayment, VoidPayment } from "../payment-panel";
-import { DeletePermanently } from "@/components/delete-permanently";
+import { MemoMenu } from "../memo-menu";
+import { AddPayment, PaymentMenu } from "../payment-panel";
 import { PrintButton } from "@/components/print-button";
 import { buyerNumbers } from "@/lib/buyer-number";
 import { PieceNumber } from "@/components/piece-number";
 import { InvoiceLink } from "@/components/invoice-link";
-import { PaidBar } from "@/components/paid-bar";
 import { PaymentTag } from "@/components/piece-state";
 
 export const metadata: Metadata = { title: "Memo" };
 type HeldRow = { kind: string; piece_id: string; sr_no: number; label: string; held_by: string; held_since: string; company?: string };
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Where a piece lives and what to call it: Order, Trading or P-Vinere. */
 const pieceLink = (kind: string, company: string | undefined, id: string) =>
   kind === "Trade" ? `/dashboard/trading/${id}` : company === "pvinere" ? `/dashboard/pvinere/${id}` : `/dashboard/orders/${id}`;
-const pieceName = (kind: string, company: string | undefined) => (kind === "Trade" ? "Trading" : company === "pvinere" ? "P-Vinere" : "Order");
+/** Which book a piece is in, said only when it is not the usual one (Orders). */
+const pieceBook = (kind: string, company: string | undefined) => (kind === "Trade" ? "Trading " : company === "pvinere" ? "P-Vinere " : "");
 
 export default async function MemoPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requirePermission("memos.view");
@@ -51,171 +47,111 @@ export default async function MemoPage({ params }: { params: Promise<{ id: strin
   const held = (heldData ?? []) as HeldRow[];
 
   const bill = num(m.total_bill);
-  const paid = num(m.total_paid);
   const balance = num(m.balance);
   const isOpen = balance > 0.004;
   const onlyOut = m.payment_status === "Not Sold" && held.length > 0;
-  const statusText = onlyOut ? "Out" : m.payment_status === "Not Sold" ? "Empty" : `${m.payment_status}${held.length > 0 ? ` · ${held.length} out` : ""}`;
+  const statusText = onlyOut ? "Out" : m.payment_status === "Not Sold" ? "Empty" : String(m.payment_status);
   const waiting = isOpen ? daysWaiting(m.billed_on) : null;
 
   const buyerNo = await buyerNumbers(supabase, [...(orders ?? []).map((o) => o.style_no), ...held.filter((h) => h.kind === "Order").map((h) => h.label)]);
   const pieces = [
-    ...(orders ?? []).map((o) => ({ key: `o${o.id}`, kind: pieceName("Order", o.company), href: pieceLink("Order", o.company, o.id), no: o.sr_no, label: <><PieceNumber styleNo={o.style_no} buyerNo={buyerNo(o.style_no)} />{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}</>, date: o.date_sold, price: num(o.sale_price) })),
-    ...(trades ?? []).map((t) => ({ key: `t${t.id}`, kind: "Trading", href: `/dashboard/trading/${t.id}`, no: t.sr_no, label: <>{t.item}</>, date: t.date_sold, price: num(t.sale_price) })),
+    ...(orders ?? []).map((o) => ({ key: `o${o.id}`, book: pieceBook("Order", o.company), href: pieceLink("Order", o.company, o.id), no: o.sr_no, label: <><PieceNumber styleNo={o.style_no} buyerNo={buyerNo(o.style_no)} />{o.jewelry_type ? ` · ${o.jewelry_type}` : ""}</>, date: o.date_sold, price: num(o.sale_price) })),
+    ...(trades ?? []).map((t) => ({ key: `t${t.id}`, book: pieceBook("Trade", undefined), href: `/dashboard/trading/${t.id}`, no: t.sr_no, label: <>{t.item}</>, date: t.date_sold, price: num(t.sale_price) })),
   ];
-
-  // Payment timeline: each received payment shows what was still owed after it.
-  const timeline = (pays ?? []).reduce<{ p: NonNullable<typeof pays>[number]; after: number }[]>((acc, p) => {
-    const before = acc.length ? acc[acc.length - 1].after : bill;
-    acc.push({ p, after: p.voided_at ? before : round2(before - num(p.amount)) });
-    return acc;
-  }, []);
-  const received = timeline.filter((x) => !x.p.voided_at).length;
-
+  const payments = pays ?? [];
+  const canCancel = can(session.role, "payments.void");
   const tone = ageTone(waiting);
+  const money = (n: number) => <Text type="large" weight="medium" hasTabularNumbers>{usd.format(n)}</Text>;
+  const count = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
   return (
-    <VStack gap={6} maxWidth={896}>
+    <VStack gap={6} maxWidth={768}>
       <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
         <VStack gap={1}>
           {!limited && <TextLink href="/dashboard/memos" type="supporting" className="print:hidden"><HStack gap={1} vAlign="center" as="span"><ArrowLeft className="size-4" aria-hidden />All memos</HStack></TextLink>}
           <Heading level={1} type="display-2">Memo {String(m.memo_no)}</Heading>
           <HStack gap={3} vAlign="center" wrap="wrap">
-            <HStack gap={1.5} vAlign="center">
-              <PaymentTag status={statusText} />
-            </HStack>
-            <Text color="secondary">
-              {onlyOut ? "Out with" : "Sold to"} {limited ? String(m.buyer) : <TextLink href={`/dashboard/buyers/${m.buyer_id}`}>{String(m.buyer)}</TextLink>}
-            </Text>
+            {limited ? <Text>{String(m.buyer)}</Text> : <TextLink href={`/dashboard/buyers/${m.buyer_id}`}>{String(m.buyer)}</TextLink>}
+            <PaymentTag status={statusText} />
           </HStack>
         </VStack>
         <HStack gap={2} wrap="wrap" className="print:hidden">
-          {!limited && isOpen && can(session.role, "payments.record") && <Button href="#record-payment" label="Record payment" variant="primary" />}
           {!limited && <InvoiceLink memoId={id} />}
           <PrintButton />
+          {!limited && can(session.role, "memos.delete") && (
+            <MemoMenu id={id} memoNo={String(m.memo_no)}
+              blocked={held.length > 0 ? `This memo still has ${count(held.length)} out with the customer. Bring ${held.length === 1 ? "it" : "them"} back or record the sale first.`
+                : num(m.pieces) > 0 ? `This memo still has ${count(num(m.pieces))} on it. Return ${num(m.pieces) === 1 ? "it" : "them"} first (open the piece, then Return this piece), and then the empty memo can be deleted.` : undefined} />
+          )}
         </HStack>
       </HStack>
 
-      {limited ? (
+      {/* The bill, read from top to bottom: the pieces, what they come to, each payment taken off, and what is left.
+          A line that would only say the same amount again is left out (one piece needs no total, a paid memo no balance). */}
+      {(pieces.length > 0 || payments.length > 0) && (
+        <Card padding={6}>
+          <VStack gap={0}>
+            <List hasDividers edge="flush" aria-label="Pieces sold">
+              {pieces.map((p) => (
+                <ListItem key={p.key} href={p.href} label={p.label} description={`${p.book}#${p.no}${p.date ? ` · sold ${fmtDate(p.date)}` : ""}`} endContent={money(p.price)} />
+              ))}
+            </List>
+            {pieces.length > 1 && <><Divider variant="strong" /><StatementLine label={limited ? "Your pieces" : "Total"} value={usd.format(bill)} /></>}
+            {payments.length > 0 && (
+              <>
+                <Divider variant={pieces.length > 1 ? "subtle" : "strong"} />
+                <List hasDividers edge="flush" aria-label="Payments">
+                  {payments.map((p) => (
+                    <ListItem
+                      key={String(p.id)}
+                      label={<Text color="secondary">{p.voided_at ? "Cancelled payment" : "Paid"} {fmtDate(p.paid_on as string)}</Text>}
+                      description={p.voided_at ? String(p.void_reason) : undefined}
+                      endContent={
+                        <HStack gap={2} vAlign="center">
+                          {!p.voided_at && canCancel && <section className="print:hidden"><PaymentMenu paymentId={String(p.id)} label={`Change the payment of ${fmtDate(p.paid_on as string)}`} /></section>}
+                          <Text type="large" weight="medium" hasTabularNumbers hasStrikethrough={!!p.voided_at} color={p.voided_at ? "secondary" : "primary"}>{usd.format(-num(p.amount))}</Text>
+                        </HStack>
+                      }
+                    />
+                  ))}
+                </List>
+              </>
+            )}
+            {!limited && Math.abs(balance) > 0.004 && (
+              <>
+                <Divider variant="strong" />
+                <StatementLine label={isOpen ? "Still owed" : "Paid too much"} value={usd.format(Math.abs(balance))} isTotal
+                  note={waiting === null ? undefined : waiting === 0 ? "Billed today" : `${tone === "red" ? "Long overdue, waiting" : tone === "amber" ? "Overdue, waiting" : "Waiting"} ${waitingLabel(waiting)}`} />
+              </>
+            )}
+            {!limited && isOpen && can(session.role, "payments.record") && <section className="mt-4 print:hidden"><AddPayment memoId={id} balance={balance} /></section>}
+          </VStack>
+        </Card>
+      )}
+      {limited && pieces.length > 0 && <Text type="supporting" color="secondary">This memo may also hold pieces of the main company. Only yours are shown.</Text>}
+
+      {held.length > 0 && (
         <Card padding={6}>
           <VStack gap={2}>
             <VStack gap={0}>
-              <StatementLine label="Value of your pieces" value={usd.format(bill)} />
-              <Divider />
-              <StatementLine label="Your pieces sold" value={`${num(m.pieces)}${held.length > 0 ? ` · ${held.length} out` : ""}`} />
+              <Heading level={2}>{count(held.length)} out with the customer</Heading>
+              <Text type="supporting" color="secondary">Not billed. Each joins the bill when it is sold.</Text>
             </VStack>
-            <Text type="supporting" color="secondary">This memo may also hold pieces of the main company. Only your pieces are shown.</Text>
-          </VStack>
-        </Card>
-      ) : (
-        <Card padding={6}>
-          <VStack gap={4}>
-            <VStack gap={0}>
-              <StatementLine label="Billed" value={usd.format(bill)} />
-              <Divider />
-              <StatementLine label="Paid" value={usd.format(paid)} />
-              <Divider variant="strong" />
-              <StatementLine
-                label={isOpen ? "Balance due" : bill > 0 ? "Fully paid" : "Nothing billed yet"}
-                note={waiting !== null ? `${waiting === 0 ? "Billed today" : `Waiting ${waitingLabel(waiting)}`} · since ${fmtDate(m.billed_on)}` : undefined}
-                value={usd.format(balance)}
-                isTotal
-              />
-              <VStack gap={0.5} as="span" aria-hidden>
-                <Divider variant="strong" />
-                <Divider variant="strong" />
-              </VStack>
-            </VStack>
-            {waiting !== null && tone !== "ok" && (
-              <HStack gap={1.5} vAlign="center">
-                <StatusDot variant={tone === "red" ? "error" : "warning"} label={tone === "red" ? "Long overdue" : "Overdue"} />
-                <Text type="supporting">{tone === "red" ? "Long overdue" : "Overdue"}</Text>
-              </HStack>
-            )}
-            <PaidBar paid={paid} billed={bill} label="Share of this memo paid" />
-          </VStack>
-        </Card>
-      )}
-
-      <Card padding={5}>
-        <VStack gap={3}>
-          <Heading level={2}>Pieces on this bill</Heading>
-          {pieces.length === 0 ? (
-            <Text color="secondary">No pieces sold on this memo yet.</Text>
-          ) : (
-            <List hasDividers edge="flush" density="compact" aria-label="Pieces on this bill">
-              {pieces.map((p) => (
+            <List hasDividers edge="flush" aria-label="Pieces out on this memo">
+              {held.map((r) => (
                 <ListItem
-                  key={p.key}
-                  href={p.href}
-                  label={<>#{p.no} · {p.label}</>}
-                  description={`${p.kind}${p.date ? ` · sold ${fmtDate(p.date)}` : ""}`}
-                  endContent={<Text type="label" hasTabularNumbers>{usd.format(p.price)}</Text>}
+                  key={`${r.kind}-${r.piece_id}`}
+                  href={pieceLink(r.kind, r.company, r.piece_id)}
+                  label={<PieceNumber styleNo={r.label} buyerNo={r.kind === "Order" ? buyerNo(r.label) : null} />}
+                  description={`${pieceBook(r.kind, r.company)}#${r.sr_no} · since ${fmtDate(r.held_since)}${r.held_by !== m.buyer ? ` · with ${r.held_by}` : ""}`}
                 />
               ))}
             </List>
-          )}
-        </VStack>
-      </Card>
-
-      {held.length > 0 && (
-        <Banner status="warning" collapsible={false} title="Out on this memo, not billed" description={`These pieces are with ${held[0].held_by} but not sold. Each is added to the bill only when it is sold.`}>
-          <List hasDividers edge="flush" density="compact" aria-label="Pieces out on this memo">
-            {held.map((r) => (
-              <ListItem
-                key={`${r.kind}-${r.piece_id}`}
-                href={pieceLink(r.kind, r.company, r.piece_id)}
-                label={<>#{r.sr_no} · <PieceNumber styleNo={r.label} buyerNo={r.kind === "Order" ? buyerNo(r.label) : null} /></>}
-                description={pieceName(r.kind, r.company)}
-                endContent={<Text type="supporting" color="secondary">Since {fmtDate(r.held_since)}</Text>}
-              />
-            ))}
-          </List>
-        </Banner>
-      )}
-
-      {!limited && (
-        <Card padding={5}>
-          <VStack gap={4}>
-            <HStack gap={2} justify="between" vAlign="center" wrap="wrap">
-              <Heading level={2}>Payments</Heading>
-              <Text type="supporting" color="secondary">{received} received · <Text type="label" hasTabularNumbers>{usd.format(paid)}</Text></Text>
-            </HStack>
-            {can(session.role, "payments.record") && (
-              <section id="record-payment" className="scroll-mt-6 print:hidden"><AddPayment memoId={id} balance={balance} /></section>
-            )}
-            {timeline.length === 0 ? (
-              <Text color="secondary">No payments yet.</Text>
-            ) : (
-              <List hasDividers edge="flush" aria-label="Payments">
-                {timeline.map(({ p, after }) => (
-                  <ListItem
-                    key={String(p.id)}
-                    startContent={p.voided_at ? <X className="size-5 text-ax-text-secondary" aria-label="Cancelled" /> : <Check className="size-5 text-ax-success" aria-label="Received" />}
-                    label={<Text type="label" hasTabularNumbers hasStrikethrough={!!p.voided_at} color={p.voided_at ? "secondary" : "primary"}>{usd.format(num(p.amount))}</Text>}
-                    description={
-                      <Text type="supporting" color="secondary">
-                        {fmtDate(p.paid_on as string)}{p.voided_at ? ` · Cancelled: ${p.void_reason}` : ` · ${after <= 0.004 ? "paid in full" : `${usd.format(after)} still due after this`}`}
-                      </Text>
-                    }
-                    endContent={!p.voided_at && can(session.role, "payments.void") ? <section className="print:hidden"><VoidPayment paymentId={String(p.id)} /></section> : undefined}
-                  />
-                ))}
-              </List>
-            )}
           </VStack>
         </Card>
       )}
 
-      {!limited && can(session.role, "memos.delete") && (
-        <VStack gap={2} className="print:hidden">
-          <Heading level={2}>Danger zone</Heading>
-          <DeletePermanently kind="memo" id={id} title="Delete this memo permanently" redirectTo="/dashboard/memos"
-            blocked={held.length > 0 ? `This memo still has ${held.length} ${held.length === 1 ? "piece" : "pieces"} out with the customer. Bring ${held.length === 1 ? "it" : "them"} back or record the sale first.`
-              : num(m.pieces) > 0 ? `This memo still has ${num(m.pieces)} ${num(m.pieces) === 1 ? "piece" : "pieces"} on it. Return ${num(m.pieces) === 1 ? "it" : "them"} first (open the piece, then Return this piece), and then the empty memo can be deleted.` : undefined}
-            lines={["The memo, its payments and its return records are removed for good.", "Only an empty memo can be deleted, so no sale is lost.", "A full copy is kept in the audit log."]} />
-        </VStack>
-      )}
+      {pieces.length === 0 && payments.length === 0 && held.length === 0 && <Card padding={6}><Text color="secondary">There is nothing on this memo.</Text></Card>}
     </VStack>
   );
 }

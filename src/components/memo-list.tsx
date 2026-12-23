@@ -8,7 +8,6 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Pagination } from "@astryxdesign/core/Pagination";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { HStack, VStack } from "@astryxdesign/core/Stack";
@@ -46,21 +45,16 @@ const CMP: Record<Sort, (a: MemoRow, b: MemoRow) => number> = {
   oldest: (a, b) => waitKey(a).localeCompare(waitKey(b)) || a.created_at.localeCompare(b.created_at),
 };
 
-function statusText(r: MemoRow) {
-  if (r.payment_status === "Not Sold") return r.out_count > 0 ? "Out" : "Empty";
-  return r.out_count > 0 ? `${r.payment_status} · ${r.out_count} out` : r.payment_status;
-}
+/** Pieces out on a memo that also has sales are said once, beside its piece count. */
+const statusText = (r: MemoRow) => (r.payment_status !== "Not Sold" ? r.payment_status : r.out_count > 0 ? "Out" : "Empty");
 
 /** The memo's payment state as a coloured tag. */
 function Status({ r }: { r: MemoRow }) {
-  const text = statusText(r);
   const d = open(r) ? daysWaiting(r.billed_on) : null;
   const tone = ageTone(d);
   return (
     <VStack gap={0.5}>
-      <HStack gap={1.5} vAlign="center">
-        <PaymentTag status={text} />
-      </HStack>
+      <HStack><PaymentTag status={statusText(r)} /></HStack>
       {d !== null && (
         <Text type="supporting" color={tone === "ok" ? "secondary" : "primary"} weight={tone === "ok" ? undefined : "semibold"}>
           {d === 0 ? "Billed today" : `Waiting ${waitingLabel(d)}`}
@@ -71,22 +65,24 @@ function Status({ r }: { r: MemoRow }) {
 }
 
 function piecesText(r: MemoRow) {
+  if (r.pieces === 0 && r.out_count === 0) return "";   // the status already says it is empty
   if (r.pieces === 0 && r.out_count > 0) return `${r.out_count} ${r.out_count === 1 ? "piece" : "pieces"} out, not billed`;
   return `${r.pieces} ${r.pieces === 1 ? "piece" : "pieces"}${r.out_count > 0 ? ` · ${r.out_count} out` : ""}`;
 }
 
-function Paid({ r }: { r: MemoRow }) {
-  if (num(r.total_bill) <= 0) return <Text color="secondary" aria-label="Nothing billed yet">—</Text>;
+/** The bill, and what is left of it only when some is paid: an unpaid memo owes all of it and a paid one nothing, which the status says. */
+function Amount({ r }: { r: MemoRow }) {
+  if (num(r.total_bill) <= 0) return <Text color="secondary" display="block" justify="end" aria-label="Nothing billed yet">–</Text>;
   return (
-    <VStack gap={1}>
-      <ProgressBar label={`Memo ${r.memo_no} paid`} isLabelHidden value={Math.min(100, (num(r.total_paid) / num(r.total_bill)) * 100)} />
-      <Text type="supporting" color="secondary" hasTabularNumbers>{usd.format(num(r.total_paid))} of {usd.format(num(r.total_bill))}</Text>
+    <VStack gap={0} hAlign="end">
+      <Text type="label" hasTabularNumbers>{usd.format(num(r.total_bill))}</Text>
+      {open(r) && num(r.total_paid) > 0 && <Text type="supporting" hasTabularNumbers>{usd.format(num(r.balance))} owed</Text>}
     </VStack>
   );
 }
 
 /** Record a payment without leaving the list. */
-function QuickPay({ memoId, memoNo, balance, onDone }: { memoId: string; memoNo: string; balance: number; onDone: () => void }) {
+function QuickPay({ memoId, balance, onDone }: { memoId: string; balance: number; onDone: () => void }) {
   const router = useRouter();
   const toast = useToast();
   const [amount, setAmount] = useState(balance.toFixed(2));
@@ -110,7 +106,6 @@ function QuickPay({ memoId, memoNo, balance, onDone }: { memoId: string; memoNo:
       className="fade-in space-y-3 bg-ax-muted p-4"
       autoComplete="off"
     >
-      <Text>Payment on memo <strong>{memoNo}</strong>. Balance due <strong>{usd.format(balance)}</strong>.</Text>
       <section className="grid gap-3 sm:grid-cols-4 sm:items-end">
         <Field id={`qp-amount-${memoId}`} label="Amount (US$)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         <Field id={`qp-date-${memoId}`} label="Date paid" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} required />
@@ -143,14 +138,13 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
     const longest = openRows.reduce<number | null>((m, r) => { const d = daysWaiting(r.billed_on); return d === null ? m : Math.max(m ?? 0, d); }, null);
     return {
       owed: openRows.reduce((n, r) => n + num(r.balance), 0), openCount: openRows.length, longest,
-      outPieces: rows.reduce((n, r) => n + r.out_count, 0), outMemos: rows.filter((r) => r.out_count > 0).length,
+      outPieces: rows.reduce((n, r) => n + r.out_count, 0),
     };
   }, [rows]);
   const cards: Kpi[] = [
-    { label: "Still owed", value: usd.format(summary.owed), sub: "across all open memos" },
-    { label: "Open memos", value: String(summary.openCount), sub: "with a balance due" },
+    { label: "Still owed", value: usd.format(summary.owed), sub: `on ${summary.openCount} ${summary.openCount === 1 ? "memo" : "memos"}` },
     { label: "Longest wait", value: waitingLabel(summary.longest), sub: "oldest unpaid bill", tone: summary.longest === null ? undefined : ageTone(summary.longest) === "red" ? "bad" : ageTone(summary.longest) === "amber" ? "warn" : undefined },
-    { label: "Pieces out", value: String(summary.outPieces), sub: `on ${summary.outMemos} ${summary.outMemos === 1 ? "memo" : "memos"}, not billed` },
+    { label: "Pieces out", value: String(summary.outPieces), sub: "not billed" },
   ];
 
   type Unit = { key: string; buyerId: string | null; buyer: string; items: MemoRow[] };
@@ -187,8 +181,7 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
         <TableRow isHeaderRow>
           <TableHeaderCell scope="col">Memo</TableHeaderCell>
           <TableHeaderCell scope="col">{inGroup ? "Pieces" : "Buyer"}</TableHeaderCell>
-          <TableHeaderCell scope="col">Paid</TableHeaderCell>
-          <TableHeaderCell scope="col"><HStack justify="end">Balance</HStack></TableHeaderCell>
+          <TableHeaderCell scope="col"><HStack justify="end">Bill</HStack></TableHeaderCell>
           <TableHeaderCell scope="col">Status</TableHeaderCell>
           <TableHeaderCell scope="col"><span className="sr-only">Actions</span></TableHeaderCell>
         </TableRow>
@@ -209,12 +202,7 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
                   <Text type="supporting" color="secondary">{piecesText(r)}</Text>
                 </VStack>
               </TableCell>
-              <TableCell><Paid r={r} /></TableCell>
-              <TableCell>
-                <HStack justify="end">
-                  <Text type="label" hasTabularNumbers color={open(r) ? "primary" : "secondary"}>{usd.format(num(r.balance))}</Text>
-                </HStack>
-              </TableCell>
+              <TableCell><Amount r={r} /></TableCell>
               <TableCell><Status r={r} /></TableCell>
               <TableCell>
                 <HStack gap={2} justify="end">{payButton(r)}</HStack>
@@ -222,7 +210,7 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
             </TableRow>
             {payingId === r.id && (
               <TableRow>
-                <TableCell colSpan={6}><QuickPay memoId={r.id} memoNo={r.memo_no} balance={num(r.balance)} onDone={() => setPayingId(null)} /></TableCell>
+                <TableCell colSpan={5}><QuickPay memoId={r.id} balance={num(r.balance)} onDone={() => setPayingId(null)} /></TableCell>
               </TableRow>
             )}
           </Fragment>
@@ -239,19 +227,20 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
           <ListItem
             href={`/dashboard/memos/${r.id}`}
             align="start"
+            className={canPay && open(r) ? "border-b-0!" : undefined}
             label={inGroup ? r.memo_no : `${r.memo_no} · ${r.buyer}`}
             description={
               <VStack gap={1.5} as="span">
-                <Text type="supporting" color="secondary">{piecesText(r)} · {fmtDate(String(r.created_at).slice(0, 10))}</Text>
+                <Text type="supporting" color="secondary">{[piecesText(r), fmtDate(String(r.created_at).slice(0, 10))].filter(Boolean).join(" · ")}</Text>
                 <Status r={r} />
               </VStack>
             }
-            endContent={<Text type="label" hasTabularNumbers color={open(r) ? "primary" : "secondary"}>{usd.format(num(r.balance))}</Text>}
+            endContent={<Amount r={r} />}
           />
           {canPay && open(r) && (
-            <li className="list-none space-y-3 px-2 pb-3">
+            <li className="list-none space-y-3 border-b border-ax-border px-2 pb-3 last:border-b-0">
               {payButton(r)}
-              {payingId === r.id && <QuickPay memoId={r.id} memoNo={r.memo_no} balance={num(r.balance)} onDone={() => setPayingId(null)} />}
+              {payingId === r.id && <QuickPay memoId={r.id} balance={num(r.balance)} onDone={() => setPayingId(null)} />}
             </li>
           )}
         </Fragment>
@@ -298,9 +287,8 @@ export function MemoList({ rows, canPay, initial }: { rows: MemoRow[]; canPay: b
         </form>
       </Card>
 
-      <Text type="supporting" color="secondary" role="status" aria-live="polite">
-        {list.length === rows.length ? `${rows.length} ${rows.length === 1 ? "memo" : "memos"}` : `Showing ${list.length} of ${rows.length} memos`}
-      </Text>
+      {/* The counts are on the status buttons; this only tells a screen reader when a search changes the list. */}
+      <p className="sr-only" role="status" aria-live="polite">{list.length} of {rows.length} memos</p>
 
       {visible.length === 0 && (
         <Card padding={8}>
