@@ -4,13 +4,13 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Phone, Search, Truck, User } from "lucide-react";
 import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
+import { DailySelection } from "@/components/site/daily-selection";
 import { LoopVideo } from "@/components/site/loop-video";
-import { Rail } from "@/components/site/rail";
 import { Showcase } from "@/components/site/showcase";
 import { SHAPE_NAMES } from "@/components/site/shape-icon";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
-import { BANNERS, CATEGORIES, CLOSE_UPS, COLLECTION, ETERNITY, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, CLOSE_UPS, ETERNITY, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -301,23 +301,10 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* Pieces from the printed catalogue */}
+        {/* Ten pieces from the printed catalogue, different every day */}
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
-            <Heading title="More from the collection" text="Rings, earrings, pendants and bracelets in 14K gold." />
-            <div className="mt-10">
-              <Rail label="More from the collection">
-                {COLLECTION.map((p) => (
-                  <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
-                    <Link href={ask(p.name)} className="group block">
-                      <VisualBox v={p} className="aspect-square" />
-                      <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
-                      <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
-                    </Link>
-                  </li>
-                ))}
-              </Rail>
-            </div>
+            <DailySelection askHref={ask("")} />
           </div>
         </section>
 

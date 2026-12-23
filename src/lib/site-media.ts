@@ -74,7 +74,7 @@ export const FEATURED: { name: string; detail: string; image: string }[] = [
   { name: "Oval Tennis Bracelet", detail: "Oval", image: "/media/oval-bracelet.jpg" },
 ];
 
-/** "More from the collection": pieces from the printed catalogue, with its weights and metals. Never use a supplier's style number in a file name. */
+/** Half of the daily selection (src/lib/daily.ts): pieces from the printed catalogue, with its weights and metals. Never use a supplier's style number in a file name. */
 export const COLLECTION: ({ name: string; detail: string } & Visual)[] = [
   { name: "Emerald and Flower Open Ring", detail: "3.58 ct · 14K white gold", ...loop("c-emerald-and-flower-open-ring") },
   { name: "Fan Earrings", detail: "6.06 ct · 14K yellow gold", ...loop("c-fan-earrings") },
