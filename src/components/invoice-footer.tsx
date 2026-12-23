@@ -1,4 +1,4 @@
-const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
+const label = "text-xs font-semibold uppercase tracking-widest text-mauve";
 const KEEP = "[-webkit-print-color-adjust:exact] [print-color-adjust:exact]";
 const split = (s: string) => s.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 

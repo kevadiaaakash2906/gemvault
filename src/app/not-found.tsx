@@ -8,7 +8,7 @@ import { SIGN_IN_VISUAL } from "@/lib/site-media";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-const button = "inline-flex min-h-12 items-center justify-center px-8 text-[0.7rem] font-medium uppercase tracking-[0.22em] transition-colors";
+const button = "inline-flex min-h-12 items-center justify-center px-8 text-xs font-medium uppercase tracking-[0.14em] transition-colors";
 
 export default function NotFound() {
   return (

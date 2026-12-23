@@ -302,7 +302,7 @@ html[data-scrolled] .site-logo { height: 2.25rem; }
 /* Pieces that drift at their own speed as the page scrolls (offset set by the page script). */
 [data-parallax] { transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
 
-/* ----- Scroll reveals: fade, zoom, slide and blur, in and out again ----- */
+/* ----- Scroll reveals: fade, zoom, slide and blur, once ----- */
 html[data-motion="on"] [data-reveal] {
   opacity: 0;
   transform: translateY(2rem);

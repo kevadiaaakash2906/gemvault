@@ -48,7 +48,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   ];
   const t = invoiceTotals(lines.map((l) => l.amount), taxRate, num(m.total_paid));
   const addressLines = settings.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const label = "text-[11px] font-semibold uppercase tracking-widest text-mauve";
+  const label = "text-xs font-semibold uppercase tracking-widest text-mauve";
 
   return (
     <div className="max-w-3xl space-y-4">

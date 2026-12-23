@@ -38,7 +38,7 @@ export default async function SpeedPage() {
       />
       <Banner status={dbFast ? "success" : "warning"} collapsible={false} title={dbVerdict} />
       <Banner status={loginFast ? "success" : "warning"} collapsible={false} title={loginVerdict} />
-      <Text type="supporting" color="secondary">The first database question is always slower because it opens the connection. Send me a screenshot of this page.</Text>
+      <Text type="supporting" color="secondary">The first database question is always slower because it opens the connection.</Text>
     </VStack>
   );
 }

@@ -125,7 +125,7 @@ export function AuthPanel() {
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => view !== v && show(v)}
-                className="min-h-14 border-b-2 border-transparent px-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-mauve transition-colors hover:text-noir aria-pressed:border-noir aria-pressed:text-noir"
+                className="min-h-14 border-b-2 border-transparent px-3 text-xs font-medium uppercase tracking-[0.18em] text-mauve transition-colors hover:text-noir aria-pressed:border-noir aria-pressed:text-noir"
               >
                 {label}
               </button>

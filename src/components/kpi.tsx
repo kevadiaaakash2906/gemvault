@@ -8,17 +8,19 @@ export type Kpi = { label: string; value: string; sub: string; tone?: "good" | "
 
 /**
  * The summary at the top of a page, drawn like a line of a ledger: one card with the figures side by side,
- * separated by hairlines, rather than a row of separate tiles. Two figures a row on phones, all in one row on wide screens.
+ * separated by hairlines, rather than a row of separate tiles. Two figures a row on phones, three or four on wide screens.
  * Figures stay in ink; a figure that needs attention gets an ochre or red dot beside its note (no coloured numbers).
  */
 export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
   const n = cards.length;
-  // Up to six figures share one row on wide screens; seven or eight sit in two rows of four, with a rule between.
-  const cols = n === 2 ? "lg:grid-cols-2" : n <= 3 ? "lg:grid-cols-3" : n === 4 || n > 6 ? "lg:grid-cols-4" : n === 5 ? "lg:grid-cols-5" : "lg:grid-cols-6";
-  const perRow = n <= 3 ? n : n === 4 || n > 6 ? 4 : n;
+  // Two to four figures share one row on wide screens. Five or six sit three to a row, and seven or eight four to a row,
+  // so a long amount always has room to stay on one line. Six share one row once the screen is very wide.
+  const perRow = n <= 4 ? n : n <= 6 ? 3 : 4;
+  const cols = perRow === 2 ? "lg:grid-cols-2" : perRow === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
+  const six = n === 6;
   return (
     <Card padding={0}>
-      <dl aria-label={label} className={clsx("grid grid-cols-2", cols)}>
+      <dl aria-label={label} className={clsx("grid grid-cols-2", cols, six && "2xl:grid-cols-6")}>
         {cards.map((c, i) => (
           <div
             key={c.label}
@@ -28,6 +30,7 @@ export function KpiStrip({ cards, label }: { cards: Kpi[]; label: string }) {
               i >= 2 && "border-t",                      // phones: a line above every row after the first
               i >= perRow ? "lg:border-t" : "lg:border-t-0", // wide screens: a line above a second row
               i % perRow === 0 ? "lg:border-l-0" : "lg:border-l", // and a line before each figure in a row
+              six && clsx("2xl:border-t-0", i > 0 && "2xl:border-l"), // very wide screens: six in one row
               n % 2 === 1 && i === n - 1 && "col-span-2 lg:col-span-1",
             )}
           >

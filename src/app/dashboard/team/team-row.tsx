@@ -41,6 +41,8 @@ export function TeamRow({ userId, email, name, role, active, isSelf }: Props) {
     startTransition(async () => setMessage(await setUserActive({ userId, active: !active })));
   };
 
+  const rename = <Button label={name ? "Rename" : "Give a name"} variant="secondary" onClick={() => { setNameInput(name ?? ""); setMessage(undefined); setEditing(true); }} />;
+
   return (
     <ListItem
       align="start"
@@ -65,6 +67,7 @@ export function TeamRow({ userId, email, name, role, active, isSelf }: Props) {
               />
               {choice !== (role ?? "") && <Button label="Save role" variant="primary" isLoading={pending} onClick={saveRole} />}
               <Button label={active ? "Deactivate" : "Activate"} variant={active ? "destructive" : "secondary"} isLoading={pending} onClick={toggleActive} />
+              {!editing && rename}
             </HStack>
           )}
 
@@ -81,11 +84,7 @@ export function TeamRow({ userId, email, name, role, active, isSelf }: Props) {
               <Button label="Save name" variant="primary" isLoading={pending} onClick={saveName} />
               <Button label="Cancel" variant="ghost" onClick={() => setEditing(false)} />
             </HStack>
-          ) : (
-            <HStack as="span">
-              <Button label={name ? "Rename" : "Give a name"} variant="secondary" size="sm" onClick={() => { setNameInput(name ?? ""); setMessage(undefined); setEditing(true); }} />
-            </HStack>
-          )}
+          ) : isSelf && <HStack as="span">{rename}</HStack>}
 
           {message?.error && <Notice tone="error">{message.error}</Notice>}
           {message?.success && <Notice tone="success">{message.success}</Notice>}

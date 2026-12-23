@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE.name, title: `Catalogue | ${SITE.name}`, description },
 };
 
-const caps = "text-[0.7rem] font-medium uppercase tracking-[0.18em]";
+const caps = "text-xs font-medium uppercase tracking-[0.18em]";
 const grid = "grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4";
 
 /** The catalogue for visitors: a few pieces of each type, then a fade into the locked rest. Signed-in people never see it (see proxy.ts). */
@@ -78,7 +78,7 @@ function Piece({ p, delay }: { p: PreviewPiece; delay: number }) {
       <div className="overflow-hidden bg-black">
         <LoadingImage src={photoOf(p)} alt={`${p.name}, ${p.metal}`} width={800} height={800} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" />
       </div>
-      <p className="mt-4 text-xs text-rose-deep">Lab-grown · {p.style}</p>
+      <p className="mt-4 text-xs text-rose-deep">{p.style}</p>
       <h3 className="mt-1 font-display text-xl font-medium leading-snug">{p.name}</h3>
       <p className="mt-1 text-sm font-light text-mauve">{p.carats} ct · {p.metal}</p>
       <div className="mt-auto pt-4">

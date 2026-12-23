@@ -55,7 +55,19 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
         <VStack gap={3} as="span" role="group" aria-label={`Access for ${who}`}>
           {name && <Text type="supporting" color="secondary">{email}</Text>}
           {interest && <Text type="supporting">Asked about: {interest}</Text>}
-          <HStack gap={3} vAlign="center" wrap="wrap" as="span">
+          <HStack gap={4} vAlign="end" wrap="wrap" as="span">
+            {approved && buyers && (
+              <HStack gap={2} vAlign="end" as="span">
+                <Selector
+                  label="Buyer in the books"
+                  value={link || "none"}
+                  hasSearch={buyers.length > 8}
+                  options={[{ value: "none", label: "Not linked (no account page)" }, ...buyers.map((b) => ({ value: b.id, label: b.name }))]}
+                  onChange={(v) => setLink(!v || v === "none" ? "" : v)}
+                />
+                {link !== (buyerId ?? "") && <Button label={link ? "Link" : "Unlink"} aria-label={`${link ? "Link" : "Unlink"} ${who}`} variant="secondary" isLoading={pending} onClick={saveLink} />}
+              </HStack>
+            )}
             <CheckboxInput label="Show list prices" value={prices} onChange={setPrices} />
             {approved ? (
               <>
@@ -67,18 +79,6 @@ export function BuyerAccessRow({ userId, name, email, approved, showPrices, buye
               <Button label="Approve" aria-label={`Approve ${who}`} variant="primary" isLoading={pending} onClick={save} />
             )}
           </HStack>
-          {approved && buyers && (
-            <HStack gap={2} vAlign="end" wrap="wrap" as="span">
-              <Selector
-                label="Buyer in the books"
-                value={link || "none"}
-                hasSearch={buyers.length > 8}
-                options={[{ value: "none", label: "Not linked (no account page)" }, ...buyers.map((b) => ({ value: b.id, label: b.name }))]}
-                onChange={(v) => setLink(!v || v === "none" ? "" : v)}
-              />
-              {link !== (buyerId ?? "") && <Button label={link ? "Link" : "Unlink"} aria-label={`${link ? "Link" : "Unlink"} ${who}`} variant="secondary" isLoading={pending} onClick={saveLink} />}
-            </HStack>
-          )}
           {error && <Notice tone="error">{error}</Notice>}
         </VStack>
       }
