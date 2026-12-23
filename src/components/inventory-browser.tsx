@@ -353,6 +353,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                     {/* Under a heading such as "Rings" the type would only repeat it. */}
                     {!g.title && <span className="mt-3 block text-xs text-gold-deep">{i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</span>}
                     <span className={clsx(g.title ? "mt-3" : "mt-1", "block w-full break-words font-display text-xl font-medium leading-snug text-forest")}>{i.title}</span>
+                    {i.styleNo && <span className="text-sm text-ink-soft print:hidden">{i.styleNo}</span>}
                     <span className="mt-1 text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
                     {i.price != null && <span className="mt-1 font-medium text-forest">{usd.format(i.price)}</span>}
                   </button>
@@ -383,6 +384,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                   <span className="ml-auto text-ink-soft">{idx + 1} of {filtered.length}</span>
                 </p>
                 <h2 className="mt-1 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>
+                {cur.styleNo && <p className="text-sm text-ink-soft">{cur.styleNo}</p>}
                 {cur.price != null && <p className="mt-1 font-display text-2xl text-forest">{usd.format(cur.price)} <span className="text-sm text-ink-soft">each</span></p>}
               </div>
               <dl className="grid grid-cols-3 gap-x-3 gap-y-3 border-t border-gold-soft pt-4 md:gap-y-5 md:pt-6">

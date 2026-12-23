@@ -37,6 +37,11 @@ describe("filterCatalogue", () => {
   ];
   const titles = (f: Parameters<typeof filterCatalogue>[1]) => filterCatalogue(items, f, today).map((i) => i.title);
 
+  it("finds a design by our number, and by the style number only where staff have it", () => {
+    const staff = item({ title: "VJ-1080", styleNo: "RG100WRB" }), buyer = item({ title: "VJ-1080" });
+    expect(filterCatalogue([staff, buyer], { q: "vj-1080" })).toHaveLength(2);
+    expect(filterCatalogue([staff, buyer], { q: "rg100" })).toEqual([staff]);
+  });
   it("keeps everything with no filters", () => expect(titles({})).toEqual(["A", "B", "C"]));
   it("matches a carat range when the design's range overlaps it", () => {
     expect(titles({ ctMin: 0.8 })).toEqual(["A", "B"]);
