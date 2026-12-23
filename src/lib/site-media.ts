@@ -33,10 +33,38 @@ export const BANNERS = {
   bespoke: loop("made-to-order"),
   necklace: loop("wide-necklace"),
   statement: loop("wide-statement"),
+  /** Large, beside the four eternity rings (square). */
+  eternity: loop("eternity"),
+  /** Beside "Our story" (cut to 4:3). */
+  goldBezels: loop("gold-bezels"),
 } satisfies Record<string, Visual>;
+
+/** "Eternity rings": one photo per cut (square). */
+export const ETERNITY: { name: string; image: string }[] = [
+  { name: "Pear", image: "/media/ring-pear.jpg" },
+  { name: "Oval", image: "/media/ring-oval.jpg" },
+  { name: "Princess", image: "/media/ring-princess.jpg" },
+  { name: "Round", image: "/media/ring-round.jpg" },
+];
+
+/** The edge-to-edge band of bracelet close-ups (square). */
+export const CLOSE_UPS: ({ name: string } & Visual)[] = [
+  { name: "Pear", ...loop("close-pear") },
+  { name: "Mixed cuts", ...loop("close-mixed") },
+  { name: "Emerald & marquise", ...loop("close-emerald") },
+  { name: "Oval", ...loop("close-oval") },
+];
 
 /** "Featured designs": real pieces from the catalogue, with their diamond shapes as recorded in Styles. */
 export const FEATURED: { name: string; detail: string; image: string }[] = [
+  { name: "Mixed-Cut Link Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/mixed-link-bracelet.jpg" },
+  { name: "Round Link Necklace", detail: "Round", image: "/media/round-link-necklace.jpg" },
+  { name: "Pear Line Bracelet", detail: "Pear", image: "/media/pear-line-bracelet.jpg" },
+  { name: "Emerald and Marquise Bracelet", detail: "Emerald cut and marquise", image: "/media/emerald-marquise-bracelet.jpg" },
+  { name: "Round Link Bracelet", detail: "Round", image: "/media/round-link-bracelet.jpg" },
+  { name: "Oval Line Bracelet", detail: "Oval", image: "/media/oval-line-bracelet.jpg" },
+  { name: "Mixed-Cut Line Bracelet", detail: "Round, oval, pear and emerald cut", image: "/media/mixed-cut-bracelet.jpg" },
+  { name: "Pear Link Bracelet", detail: "Pear", image: "/media/pear-link-bracelet.jpg" },
   { name: "Emerald-Cut Bezel Bracelet", detail: "Emerald cut", image: "/media/emerald-bezel-bracelet.jpg" },
   { name: "Graduated Diamond Necklace", detail: "Round", image: "/media/graduated-necklace.jpg" },
   { name: "Fancy-Shape Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-bracelet.jpg" },
