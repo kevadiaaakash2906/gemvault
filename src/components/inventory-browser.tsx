@@ -11,6 +11,8 @@ import { TileMedia } from "@/components/tile-media";
 import { PrintButton } from "@/components/print-button";
 import { useStoredScroll, useStoredView } from "@/lib/stored-view";
 import { tileTransition } from "@/lib/tile-transition";
+import { picksFor } from "@/lib/daily";
+import { useDay } from "@/lib/use-day";
 import { usePathname } from "next/navigation";
 import { Token } from "@astryxdesign/core/Token";
 
@@ -131,8 +133,37 @@ function Gallery({ item, index, onIndex }: { item: CatalogueItem; index: number;
   );
 }
 
-/** `title` puts the page heading on the same line as the search, so the designs start higher up. */
-export function InventoryBrowser({ items, list: myList, title, note }: { items: CatalogueItem[]; list?: ListControl; title?: string; note?: string }) {
+/** Ten designs that change every day, above the full catalogue. Its tiles open and close like the ones below, under their own names. */
+const pickTile = (key: string) => `pick:${key}`;
+function DailyPicks({ items, today, onOpen }: { items: CatalogueItem[]; today: number; onOpen: (picks: CatalogueItem[], key: string) => void }) {
+  const day = useDay(today);
+  const picks = useMemo(() => picksFor(items, day), [items, day]);
+  if (picks.length === 0) return null;
+  return (
+    <section aria-labelledby="picks-title" className="print:hidden">
+      <div className="flex flex-wrap items-baseline gap-x-4">
+        <h2 id="picks-title" className="font-display text-3xl font-light text-forest sm:text-4xl">Today&rsquo;s picks</h2>
+        <p className="text-sm font-light text-ink-soft">Changed every day.</p>
+      </div>
+      <ul className="mt-4 grid grid-cols-5 gap-x-2 gap-y-3 sm:gap-x-3 lg:grid-cols-10">
+        {picks.map((i, n) => (
+          <li key={i.key} className="rise" style={{ "--d": `${n * 40}ms` } as React.CSSProperties}>
+            <button type="button" onClick={() => onOpen(picks, i.key)} aria-label={`${i.title}${i.type ? `, ${i.type}` : ""}. ${stockText(i)}`} className="group block w-full text-left">
+              <span data-tile={pickTile(i.key)} className="block aspect-square overflow-hidden bg-black">
+                <span data-tile-photo className="block size-full overflow-hidden"><Photo item={i} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
+              </span>
+              <span className="mt-1.5 block truncate text-xs text-forest sm:text-sm">{i.title}</span>
+              <span className={clsx("block truncate text-xs", i.count > 0 ? "text-forest" : "text-ink-soft")}>{i.count > 0 ? "In stock" : "To order"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** `title` puts the page heading on the same line as the search, so the designs start higher up. `today` (the server's day number) adds Today's picks. */
+export function InventoryBrowser({ items, list: myList, title, note, today }: { items: CatalogueItem[]; list?: ListControl; title?: string; note?: string; today?: number }) {
   // Filters, search, sort and scroll are remembered for this tab and page, so coming back puts the buyer where they were.
   const pathname = usePathname();
   const [view, setView] = useStoredView(`catalogue-view:${pathname}`, VIEW_DEFAULTS);
@@ -154,12 +185,15 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
   // Which picture a tile was last showing: a piece opens on the one the buyer was looking at.
   const onTile = useRef({ key: "", index: 0 });
   const show = (key: string, index = 0) => { setOpen(key); setMediaIdx(index); };
+  // Set while a piece is open from Today's picks: Previous and Next then go through those.
+  const [picks, setPicks] = useState<CatalogueItem[] | null>(null);
+  const openPick = (list: CatalogueItem[], key: string) => tileTransition("open", pickTile(key), () => { setPicks(list); show(key); });
   const openPiece = (key: string) => {
     // Read now: once the piece starts to open, the mouse counts as gone from the tile, which goes back to its first picture.
     const index = onTile.current.key === key ? onTile.current.index : 0;
-    tileTransition("open", key, () => show(key, index));
+    tileTransition("open", key, () => { setPicks(null); show(key, index); });
   };
-  const closePiece = useCallback(() => { if (open) tileTransition("close", open, () => setOpen(null)); }, [open]);
+  const closePiece = useCallback(() => { if (open) tileTransition("close", picks ? pickTile(open) : open, () => setOpen(null)); }, [open, picks]);
 
   const types = useMemo(() => typesInOrder(items), [items]);
   // Only the shapes that exist for the chosen jewellery type.
@@ -195,22 +229,23 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
   const extraCount = [shape, ctFrom || ctTo, priceFrom || priceTo, onlyNew, showSoldOut, sort !== "name"].filter(Boolean).length;
   const clear = () => setView({ q: "", type: "", shape: "", ctFrom: "", ctTo: "", priceFrom: "", priceTo: "", onlyNew: false });
 
-  const idx = open ? filtered.findIndex((i) => i.key === open) : -1;
-  const cur = idx >= 0 ? filtered[idx] : null;
-  const step = (d: number) => { if (filtered.length > 0 && idx >= 0) show(filtered[(idx + d + filtered.length) % filtered.length].key); };
+  const run = picks ?? filtered;
+  const idx = open ? run.findIndex((i) => i.key === open) : -1;
+  const cur = idx >= 0 ? run[idx] : null;
+  const step = (d: number) => { if (run.length > 0 && idx >= 0) show(run[(idx + d + run.length) % run.length].key); };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { closePiece(); return; }
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (!d || filtered.length === 0) return;
-      const i = filtered.findIndex((x) => x.key === open);
-      if (i >= 0) { setOpen(filtered[(i + d + filtered.length) % filtered.length].key); setMediaIdx(0); }
+      if (!d || run.length === 0) return;
+      const i = run.findIndex((x) => x.key === open);
+      if (i >= 0) { setOpen(run[(i + d + run.length) % run.length].key); setMediaIdx(0); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, filtered, closePiece]);
+  }, [open, run, closePiece]);
 
   const listButton = (i: CatalogueItem, big = false) => {
     if (!myList) return null;
@@ -325,6 +360,8 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
         )}
       </form>
 
+      {today != null && !filtering && !showSoldOut && sort === "name" && <DailyPicks items={items} today={today} onOpen={openPick} />}
+
       {groups.map((g) => (
         <section key={g.title} aria-label={g.title || "Designs"} className="pt-4 first-of-type:pt-0">
           {g.title && <h2 className="mb-4 font-display text-3xl font-light text-forest sm:text-4xl">{g.title} <span className="font-sans text-sm text-ink-soft">{g.items.length}</span></h2>}
@@ -381,7 +418,7 @@ export function InventoryBrowser({ items, list: myList, title, note }: { items: 
                 <p className="flex items-center gap-2 text-xs text-gold-deep md:pr-10">
                   {cur.type ?? (cur.kind === "Trading" ? "Trading piece" : "Jewellery")}
                   {markNew && isNew(cur.added) && <span className="bg-gold-deep px-1.5 py-0.5 font-medium uppercase tracking-wider text-white">New</span>}
-                  <span className="ml-auto text-ink-soft">{idx + 1} of {filtered.length}</span>
+                  <span className="ml-auto text-ink-soft">{idx + 1} of {run.length}</span>
                 </p>
                 <h2 className="mt-1 break-words font-display text-3xl leading-tight text-forest">{cur.title}</h2>
                 {cur.styleNo && <p className="text-sm text-ink-soft">{cur.styleNo}</p>}

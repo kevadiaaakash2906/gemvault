@@ -155,9 +155,9 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
 @keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
 
 .rise { animation: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
-/* The daily selection's photos lie on top of each other, all on black, so one melts into the next. */
-.daily-photo { opacity: 0; scale: 1.06; filter: blur(6px); transition: opacity 700ms ease, scale 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 700ms ease; }
-.daily-photo[data-on] { opacity: 1; scale: 1; filter: none; }
+/* Photos lying on top of each other, all on black, so one melts into the next (site/melt.tsx). */
+.melt-photo { opacity: 0; scale: 1.06; filter: blur(6px); transition: opacity 700ms ease, scale 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 700ms ease; }
+.melt-photo[data-on] { opacity: 1; scale: 1; filter: none; }
 .showcase { perspective: 1100px; }
 .showcase-glint { position: absolute; inset-block: 0; left: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent); transform: translateX(-120%); animation: glint 900ms 420ms cubic-bezier(0.22, 1, 0.36, 1) both; pointer-events: none; }
 .spin-slow { animation: spin 80s linear infinite; }

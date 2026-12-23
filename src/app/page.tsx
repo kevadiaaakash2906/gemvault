@@ -5,12 +5,13 @@ import { ArrowRight, BadgeCheck, ChevronDown, FileText, Mail, MessageCircle, Pho
 import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { DailySelection } from "@/components/site/daily-selection";
+import { EternityPicker } from "@/components/site/eternity-picker";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Showcase } from "@/components/site/showcase";
-import { SHAPE_NAMES } from "@/components/site/shape-icon";
+import { ShapePicker } from "@/components/site/shape-picker";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
-import { BANNERS, CATEGORIES, CLOSE_UPS, ETERNITY, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, CLOSE_UPS, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -187,20 +188,7 @@ export default function Home() {
         <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Shop by shape" center />
-            {/* Every shape at once, in two centred rows (one from lg), so nobody has to scroll sideways to find theirs. */}
-            <ul className="mt-10 flex flex-wrap justify-center gap-y-6 sm:gap-y-8 lg:flex-nowrap">
-              {SHAPE_NAMES.map((s) => (
-                <li key={s} className="w-1/5 lg:w-auto lg:flex-1">
-                  <Link href={ask(`${s} cut`)} className="group flex flex-col items-center gap-2 sm:gap-3">
-                    <span className="relative aspect-square w-[88%] max-w-28 rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush">
-                      {/* Square stones fill their box, so they sit a little smaller to look the same size as the others. */}
-                      <Image src={`/media/shapes/${s.toLowerCase()}.webp`} alt="" width={160} height={160} className={`${s === "Princess" || s === "Cushion" ? "size-[57%]" : "size-[65%]"} absolute inset-0 m-auto object-contain transition-transform duration-500 group-hover:scale-110`} />
-                    </span>
-                    <span className="text-[0.625rem] uppercase tracking-[0.04em] sm:text-xs sm:tracking-[0.14em]">{s}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ShapePicker askHref={ask("")} buttonClass={btnDark} />
           </div>
         </section>
 
@@ -223,19 +211,7 @@ export default function Home() {
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Eternity rings" text="Diamonds all the way round, in the cut you choose." />
-            <div className="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-2">
-              <VisualBox v={BANNERS.eternity} className="aspect-square" />
-              <ul className="grid grid-cols-2 gap-4 sm:gap-5">
-                {ETERNITY.map((r) => (
-                  <li key={r.name}>
-                    <Link href={ask(`${r.name} eternity ring`)} className="group relative block" aria-label={`${r.name} eternity ring`}>
-                      <VisualBox v={r} className="aspect-square" />
-                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8 font-display text-lg leading-none text-white sm:p-5 sm:pt-12 sm:text-2xl">{r.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <EternityPicker askHref={ask("")} />
           </div>
         </section>
 

@@ -40,7 +40,7 @@ function Thumb({ url, className }: { url: string | null | undefined; className?:
 }
 
 /** The buyer catalogue plus "My list": tick designs, then send them to us as an enquiry or a hold or memo request. */
-export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: string }) {
+export function BuyerCatalogue({ items, from, today }: { items: CatalogueItem[]; from: string; today: number }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
   const list = useMemo(() => parse(raw), [raw]);
   const [open, setOpen] = useState(false);
@@ -103,7 +103,7 @@ export function BuyerCatalogue({ items, from }: { items: CatalogueItem[]; from: 
 
   return (
     <>
-      <InventoryBrowser items={items} list={control} title="The catalogue" />
+      <InventoryBrowser items={items} list={control} title="The catalogue" today={today} />
 
       {full && <p role="alert" className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 shadow">Your list is full ({MAX_LIST} designs). Send it, or remove a design first.</p>}
 
