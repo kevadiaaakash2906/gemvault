@@ -9,7 +9,7 @@ import { Rail } from "@/components/site/rail";
 import { SHAPE_NAMES } from "@/components/site/shape-icon";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
-import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, CLOSE_UPS, COLLECTION, ETERNITY, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE.name} | ${SITE.tagline}` },
@@ -217,6 +217,26 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Eternity rings: one large close-up, and a photo of each cut */}
+        <section className="pt-16 sm:pt-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6">
+            <Heading title="Eternity rings" text="Diamonds all the way round, in the cut you choose." />
+            <div className="mt-10 grid gap-4 sm:gap-5 lg:grid-cols-2">
+              <VisualBox v={BANNERS.eternity} className="aspect-square" />
+              <ul className="grid grid-cols-2 gap-4 sm:gap-5">
+                {ETERNITY.map((r) => (
+                  <li key={r.name}>
+                    <Link href={ask(`${r.name} eternity ring`)} className="group relative block" aria-label={`${r.name} eternity ring`}>
+                      <VisualBox v={r} className="aspect-square" />
+                      <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8 font-display text-lg leading-none text-white sm:p-5 sm:pt-12 sm:text-2xl">{r.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* Featured designs */}
         <section className="py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
@@ -278,6 +298,20 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Bracelet close-ups, edge to edge */}
+        <section aria-label="Bracelets up close" className="mt-16 bg-black sm:mt-24">
+          <ul className="grid grid-cols-2 lg:grid-cols-4">
+            {CLOSE_UPS.map((c) => (
+              <li key={c.name}>
+                <Link href={shop("Bracelets")} className="group relative block" aria-label={`${c.name} bracelets`}>
+                  <VisualBox v={c} className="aspect-square" />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-8 font-display text-lg leading-none text-white sm:p-6 sm:pt-14 sm:text-2xl">{c.name}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Pieces from the printed catalogue */}
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
@@ -322,8 +356,9 @@ export default function Home() {
               <p className="mt-6 font-light text-mauve sm:text-lg">
                 {SITE.name} makes lab-grown diamond jewellery for retailers and wholesalers. We keep our stock online so you can see what is ready to ship today, with the details you need to sell it, before you ever pick up the phone.
               </p>
+              <VisualBox v={BANNERS.goldBezels} className="mt-8 aspect-[4/3]" />
             </div>
-            <div id="faq" className="scroll-mt-24 divide-y divide-noir/10 border-y border-noir/10">
+            <div id="faq" className="scroll-mt-24 self-start divide-y divide-noir/10 border-y border-noir/10">
               {FAQ.map((f) => (
                 <details key={f.q} className="group">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">

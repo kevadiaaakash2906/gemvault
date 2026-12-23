@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, SIGN_IN_VISUAL, type Visual } from "@/lib/site-media";
+import { BANNERS, CATEGORIES, CLOSE_UPS, COLLECTION, ETERNITY, FEATURED, HERO, MENU_VISUAL, SIGN_IN_VISUAL, type Visual } from "@/lib/site-media";
 
-const all: Visual[] = [HERO, MENU_VISUAL, SIGN_IN_VISUAL, ...CATEGORIES, ...Object.values(BANNERS), ...FEATURED, ...COLLECTION];
+const all: Visual[] = [HERO, MENU_VISUAL, SIGN_IN_VISUAL, ...CATEGORIES, ...Object.values(BANNERS), ...ETERNITY, ...CLOSE_UPS, ...FEATURED, ...COLLECTION];
 const files = all.flatMap((v) => [v.image, v.video]).filter((f): f is string => !!f).map((f) => `public${f}`);
 
 describe("home page photos and videos", () => {
