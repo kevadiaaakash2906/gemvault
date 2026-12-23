@@ -6,6 +6,7 @@ import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
+import { Showcase } from "@/components/site/showcase";
 import { SHAPE_NAMES } from "@/components/site/shape-icon";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
@@ -239,27 +240,14 @@ export default function Home() {
         </section>
 
         {/* Featured designs */}
-        <section className="py-16 sm:py-24">
+        <section className="overflow-x-clip py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <Heading title="Featured designs" />
               <Link href={CATALOGUE} className={textLink}>View all <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
             </div>
             <div className="mt-10">
-              <Rail label="Featured designs">
-                {FEATURED.map((p) => (
-                  <li key={p.name} className="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[calc((100%-60px)/4)]">
-                    <Link href={ask(p.name)} className="group block">
-                      <div className="relative overflow-hidden bg-champagne">
-                        <Image src={p.image} alt="" width={600} height={600} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 42vw, 72vw" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      </div>
-                      <h3 className="mt-4 font-display text-xl font-medium leading-snug group-hover:text-rose-deep">{p.name}</h3>
-                      <p className="mt-1 text-sm font-light text-mauve">{p.detail}</p>
-                      <p className="mt-2 text-xs uppercase tracking-[0.14em] text-rose-deep">Sign in for trade price</p>
-                    </Link>
-                  </li>
-                ))}
-              </Rail>
+              <Showcase label="Featured designs" items={FEATURED.map((p) => ({ ...p, href: ask(p.name) }))} />
             </div>
           </div>
         </section>

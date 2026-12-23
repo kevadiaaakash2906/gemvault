@@ -58,19 +58,19 @@ export const CLOSE_UPS: ({ name: string } & Visual)[] = [
 /** "Featured designs": real pieces from the catalogue, with their diamond shapes as recorded in Styles. */
 export const FEATURED: { name: string; detail: string; image: string }[] = [
   { name: "Mixed-Cut Link Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/mixed-link-bracelet.jpg" },
-  { name: "Round Link Necklace", detail: "Round", image: "/media/round-link-necklace.jpg" },
   { name: "Pear Line Bracelet", detail: "Pear", image: "/media/pear-line-bracelet.jpg" },
+  { name: "Round Link Necklace", detail: "Round", image: "/media/round-link-necklace.jpg" },
   { name: "Emerald and Marquise Bracelet", detail: "Emerald cut and marquise", image: "/media/emerald-marquise-bracelet.jpg" },
   { name: "Round Link Bracelet", detail: "Round", image: "/media/round-link-bracelet.jpg" },
+  { name: "Graduated Diamond Necklace", detail: "Round", image: "/media/graduated-necklace.jpg" },
   { name: "Oval Line Bracelet", detail: "Oval", image: "/media/oval-line-bracelet.jpg" },
   { name: "Mixed-Cut Line Bracelet", detail: "Round, oval, pear and emerald cut", image: "/media/mixed-cut-bracelet.jpg" },
+  { name: "Fancy-Shape Bezel Necklace", detail: "Oval, pear, marquise and emerald cut", image: "/media/fancy-bezel-necklace.jpg" },
   { name: "Pear Link Bracelet", detail: "Pear", image: "/media/pear-link-bracelet.jpg" },
   { name: "Emerald-Cut Bezel Bracelet", detail: "Emerald cut", image: "/media/emerald-bezel-bracelet.jpg" },
-  { name: "Graduated Diamond Necklace", detail: "Round", image: "/media/graduated-necklace.jpg" },
-  { name: "Fancy-Shape Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-bracelet.jpg" },
-  { name: "Fancy-Shape Bezel Necklace", detail: "Oval, pear, marquise and emerald cut", image: "/media/fancy-bezel-necklace.jpg" },
-  { name: "Round Tennis Bracelet", detail: "Round", image: "/media/round-bracelet.jpg" },
   { name: "Fancy-Shape Station Necklace", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-station-necklace.jpg" },
+  { name: "Fancy-Shape Bracelet", detail: "Round, oval, pear, marquise and emerald cut", image: "/media/fancy-bracelet.jpg" },
+  { name: "Round Tennis Bracelet", detail: "Round", image: "/media/round-bracelet.jpg" },
   { name: "Oval Tennis Bracelet", detail: "Oval", image: "/media/oval-bracelet.jpg" },
 ];
 
