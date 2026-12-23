@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 export type ShowcaseItem = { name: string; detail: string; image: string; href: string };
 
-const HOLD_MS = 4500;
+const HOLD_MS = 2000;
 /** How quickly the pieces settle: about two thirds of the way in this time, so a turn takes near 0.8 seconds. */
 const SETTLE_MS = 190;
 
@@ -145,7 +145,7 @@ export function Showcase({ items, label }: { items: ShowcaseItem[]; label: strin
               {/* A single glint crosses the piece as it arrives in the middle. */}
               {i === current && target !== 0 && <span key={target} className="showcase-glint" aria-hidden />}
               {/* Only the piece in the middle is a link: the page opens the sign-in window for any click on one. */}
-              {i === current && <Link href={p.href} draggable={false} aria-label={`${p.name}. ${p.detail}. Sign in for trade price`} className="absolute inset-0" />}
+              {i === current && <Link href={p.href} draggable={false} aria-label={`${p.name}. ${p.detail}`} className="absolute inset-0" />}
             </li>
           );
         })}
@@ -153,10 +153,9 @@ export function Showcase({ items, label }: { items: ShowcaseItem[]; label: strin
 
       <div className="mx-auto mt-8 flex max-w-xl items-center justify-between gap-4">
         <button type="button" className={round} onClick={() => goTo(target - 1)} aria-label="Previous design"><ChevronLeft className="size-5" aria-hidden /></button>
-        <div key={current} className="min-h-36 min-w-0 sm:min-h-24 flex-1 text-center" aria-live={isPlaying ? "off" : "polite"}>
+        <div key={current} className="min-h-28 min-w-0 sm:min-h-16 flex-1 text-center" aria-live={isPlaying ? "off" : "polite"}>
           <h3 className="rise font-display text-2xl font-medium leading-snug [animation-duration:600ms] sm:text-3xl">{item.name}</h3>
           <p className="rise mt-1 text-sm font-light text-mauve [--d:70ms] [animation-duration:600ms]">{item.detail}</p>
-          <p className="rise mt-2 text-xs uppercase tracking-[0.14em] text-rose-deep [--d:140ms] [animation-duration:600ms]" aria-hidden>Sign in for trade price</p>
         </div>
         <button type="button" className={round} onClick={() => goTo(target + 1)} aria-label="Next design"><ChevronRight className="size-5" aria-hidden /></button>
       </div>
