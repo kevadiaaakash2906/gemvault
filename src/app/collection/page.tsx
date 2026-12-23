@@ -1,11 +1,9 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, LockKeyhole, MessageCircle, User } from "lucide-react";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoadingImage } from "@/components/loading-photo";
-import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { lockedPhotos, photoOf, PREVIEW, type PreviewPiece } from "@/lib/preview-catalogue";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
@@ -25,7 +23,6 @@ const grid = "grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4";
 export default function CollectionPage() {
   return (
     <div className={`${LUX} min-h-dvh overflow-x-clip bg-white text-noir`}>
-      <SiteMotion />
       <AuthPanel />
       <header className="sticky top-0 z-40 border-b border-noir/10 bg-white/95 backdrop-blur">
         <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 pt-3 sm:px-6">
@@ -53,7 +50,7 @@ export default function CollectionPage() {
           <section key={t.id} id={t.id} aria-labelledby={`${t.id}-title`} className="scroll-mt-32 pt-16">
             <h2 id={`${t.id}-title`} className="font-display text-4xl font-light sm:text-5xl">{t.title}</h2>
             <ul className={`mt-8 ${grid}`}>
-              {t.pieces.map((p, i) => <Piece key={p.style} p={p} delay={i * 80} />)}
+              {t.pieces.map((p) => <Piece key={p.style} p={p} />)}
             </ul>
             <Locked type={t.id} title={t.title} />
           </section>
@@ -71,10 +68,10 @@ export default function CollectionPage() {
   );
 }
 
-function Piece({ p, delay }: { p: PreviewPiece; delay: number }) {
+function Piece({ p }: { p: PreviewPiece }) {
   const wa = whatsappLink(`Hello, I would like a quote for ${p.name} (${p.style}).`);
   return (
-    <li data-reveal="fade" style={{ "--d": `${delay}ms` } as CSSProperties} className="flex flex-col">
+    <li className="flex flex-col">
       <div className="overflow-hidden bg-black">
         <LoadingImage src={photoOf(p)} alt={`${p.name}, ${p.metal}`} width={800} height={800} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" />
       </div>
