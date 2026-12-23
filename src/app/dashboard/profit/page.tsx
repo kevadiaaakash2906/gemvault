@@ -4,18 +4,16 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { HStack, VStack } from "@astryxdesign/core/Stack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { VStack } from "@astryxdesign/core/Stack";
 import { Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow } from "@astryxdesign/core/Table";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { KpiStrip, type Kpi } from "@/components/kpi";
 import { LinkTabs } from "@/components/link-tabs";
-import { MoreLink } from "@/components/more-link";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
-import { buildQuery, num, parsePage, pickSort, usd } from "@/lib/ledger";
+import { buildQuery, parsePage, pickSort, usd } from "@/lib/ledger";
 import { PIECE_KINDS, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyPiece } from "@/lib/reports";
 import { SalesProfitChart, TopBars, shortMonth } from "@/components/charts";
 import { PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
@@ -24,9 +22,6 @@ export const metadata: Metadata = { title: "Profit" };
 const VIEWS = ["piece", "month", "buyer"] as const;
 const VIEW_LABEL = { piece: "Per piece", month: "By month", buyer: "By buyer" } as const;
 type SP = { view?: string; q?: string; kind?: string; missing?: string; page?: string };
-type Held = { kind: string; piece_id: string; held_by: string; memo_no: string | null; cost: number | null };
-type HeldGroup = { memo: string | null; who: string; pieces: number; cost: number };
-
 
 export default async function ProfitPage({ searchParams }: { searchParams: Promise<SP> }) {
   await requirePermission("reports.profit");
@@ -36,12 +31,11 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
 
   // Everything this page needs is asked for at the same time, so you wait for ONE database round trip, not two.
   // Vinere and Trading come from the report views; P-Vinere and ADORNET pieces are added in beside them (company_piece_profit).
-  const [{ data: monthRows, error: monthError }, pieceRes, buyerRes, companyRes, heldRes] = await Promise.all([
+  const [{ data: monthRows, error: monthError }, pieceRes, buyerRes, companyRes] = await Promise.all([
     supabase.from("monthly_profit").select("*").order("month", { ascending: false, nullsFirst: false }),
     view === "piece" ? fetchAllRows(supabase, "piece_profit", "sr_no") : Promise.resolve(null),
     supabase.from("buyer_profit").select("*"),
     fetchAllRows(supabase, "company_piece_profit", "sr_no"),
-    supabase.from("held_pieces").select("kind,piece_id,held_by,memo_no,cost").limit(2000),   // pieces out with a customer (not sold)
   ]);
   const companyPieces = companyRes.rows as unknown as CompanyPiece[];
   const months = mergeMonths(monthRows ?? [], companyPieces);
@@ -71,21 +65,6 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const topBuyers = [...buyers].filter((b) => b.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 5)
     .map((b) => ({ key: b.buyer_id, name: b.buyer, value: b.sales, note: `Profit ${usd.format(b.profit)}` }));
 
-  // Pieces out on memo: shown on their own and never added to the profit above, until each one is sold.
-  const held = (heldRes.data ?? []) as Held[];
-  const heldCost = held.reduce((n, h) => n + num(h.cost), 0);
-  const heldNoCost = held.filter((h) => h.cost === null).length;
-  const heldMap = new Map<string, HeldGroup>();
-  for (const h of held) {
-    const key = `${(h.memo_no ?? "").toLowerCase()}|${h.held_by.trim().toLowerCase()}`;
-    const g = heldMap.get(key) ?? { memo: h.memo_no, who: h.held_by, pieces: 0, cost: 0 };
-    g.pieces += 1;
-    g.cost += num(h.cost);
-    heldMap.set(key, g);
-  }
-  const heldGroups = [...heldMap.values()];
-  const heldCustomers = new Set(heldGroups.map((g) => g.who.trim().toLowerCase())).size;
-
   const viewError = !!(pieceRes?.failed || buyerRes.error);
   const pieceRows = [...(pieceRes?.rows ?? []), ...companyRes.rows] as unknown as PieceRow[];
 
@@ -111,37 +90,6 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
       )}
       {(monthError || viewError) && <Banner status="error" collapsible={false} title="Could not load the report. Please refresh the page." />}
       {companyRes.failed && <Banner status="error" collapsible={false} title="Could not load the P-Vinere and ADORNET pieces, so they are missing from the figures below. Please refresh the page; if it keeps happening, the database update supabase/migrations/20261219000033_company_profit.sql has not been run yet." />}
-
-      {held.length > 0 && (
-        <Card padding={6}>
-          <VStack gap={3} as="section" aria-labelledby="out-memo">
-            <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
-              <VStack gap={1}>
-                <HStack gap={2} vAlign="center">
-                  <StatusDot variant="warning" label="Not counted yet" />
-                  <Heading level={2} id="out-memo">Out on memo, not in profit yet</Heading>
-                </HStack>
-                <Text type="supporting" color="secondary">
-                  {held.length} {held.length === 1 ? "piece is" : "pieces are"} out with {heldCustomers} {heldCustomers === 1 ? "customer" : "customers"}, cost tied up {usd.format(heldCost)}
-                  {heldNoCost > 0 ? ` (${heldNoCost} without a cost on file)` : ""}. Each one counts when it is sold.
-                </Text>
-              </VStack>
-              <MoreLink href="/dashboard/out">All pieces out</MoreLink>
-            </HStack>
-            <List hasDividers edge="flush" density="compact" aria-label="Pieces out on memo">
-              {heldGroups.slice(0, 8).map((g) => (
-                <ListItem
-                  key={`${g.memo}-${g.who}`}
-                  label={g.who}
-                  description={g.memo ? `Memo ${g.memo}` : "No memo"}
-                  endContent={<Text type="supporting" color="secondary" hasTabularNumbers>{g.pieces} {g.pieces === 1 ? "piece" : "pieces"}{g.cost > 0 ? ` · cost ${usd.format(g.cost)}` : ""}</Text>}
-                />
-              ))}
-            </List>
-            {heldGroups.length > 8 && <Text type="supporting" color="secondary">And {heldGroups.length - 8} more under All pieces out.</Text>}
-          </VStack>
-        </Card>
-      )}
 
       <Grid columns={{ minWidth: 320, repeat: "fit" }} gap={4}>
         <Card padding={6}>
