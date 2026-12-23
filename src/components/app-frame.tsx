@@ -20,15 +20,18 @@ import { GemMark } from "@/components/gem-mark";
 export type NavItem = {
   href: string;
   label: string;
+  /** Joins this menu group when its page is not in GROUPS. */
+  group?: string;
   icon: "overview" | "team" | "orders" | "styles" | "trading" | "pvinere" | "memos" | "expenses" | "settings" | "receivables" | "profit" | "returns" | "buyers" | "out" | "money" | "inventory" | "requests" | "private";
   badge?: number;
 };
 
 const ICONS = { overview: LayoutDashboard, team: Users, orders: Gem, styles: Images, trading: ArrowLeftRight, pvinere: Building2, memos: ReceiptText, expenses: Wallet, settings: Settings, receivables: HandCoins, profit: TrendingUp, returns: RotateCcw, buyers: Contact, out: Package, money: Banknote, inventory: Store, requests: Inbox, private: EyeOff };
 
-/** The menu is shown in these groups. A page the person may not open is missing from `items`, and an empty group is not drawn. */
+/** The menu is shown in these groups. A signed-in buyer's browser can load this file, so a supplier's page is not named
+ * here: its item says which `group` it joins, at the end. A page the person may not open is missing from `items`, and an empty group is not drawn. */
 const GROUPS: { label: string; hrefs: string[] }[] = [
-  { label: "Sales", hrefs: ["/dashboard/requests", "/dashboard/inventory", "/dashboard/private", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere", "/dashboard/adornet"] },
+  { label: "Sales", hrefs: ["/dashboard/requests", "/dashboard/inventory", "/dashboard/private", "/dashboard/orders", "/dashboard/trading", "/dashboard/pvinere"] },
   { label: "Ledger", hrefs: ["/dashboard/memos", "/dashboard/buyers", "/dashboard/receivables", "/dashboard/money", "/dashboard/returns", "/dashboard/styles", "/dashboard/out"] },
   { label: "Reports", hrefs: ["/dashboard/expenses", "/dashboard/profit"] },
   { label: "Admin", hrefs: ["/dashboard/settings", "/dashboard/team", "/dashboard/buyer-access"] },
@@ -55,8 +58,8 @@ export function AppFrame({ items, name, roleLabel, children }: { items: NavItem[
   const grouped = new Set(GROUPS.flatMap((g) => g.hrefs));
   const sections = [
     { label: "Home", hidden: true, items: items.filter((i) => i.href === "/dashboard") },
-    ...GROUPS.map((g) => ({ label: g.label, hidden: false, items: g.hrefs.map((h) => byHref.get(h)).filter((i): i is NavItem => !!i) })),
-    { label: "More", hidden: false, items: items.filter((i) => i.href !== "/dashboard" && !grouped.has(i.href)) },
+    ...GROUPS.map((g) => ({ label: g.label, hidden: false, items: g.hrefs.map((h) => byHref.get(h)).filter((i): i is NavItem => !!i).concat(items.filter((i) => i.group === g.label)) })),
+    { label: "More", hidden: false, items: items.filter((i) => i.href !== "/dashboard" && !i.group && !grouped.has(i.href)) },
   ].filter((s) => s.items.length > 0);
 
   const isCurrent = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(href + "/"));

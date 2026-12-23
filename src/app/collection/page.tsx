@@ -50,7 +50,7 @@ export default function CollectionPage() {
           <section key={t.id} id={t.id} aria-labelledby={`${t.id}-title`} className="scroll-mt-32 pt-16">
             <h2 id={`${t.id}-title`} className="font-display text-4xl font-light sm:text-5xl">{t.title}</h2>
             <ul className={`mt-8 ${grid}`}>
-              {t.pieces.map((p) => <Piece key={p.style} p={p} />)}
+              {t.pieces.map((p) => <Piece key={p.name} p={p} />)}
             </ul>
             <Locked type={t.id} title={t.title} />
           </section>
@@ -69,17 +69,16 @@ export default function CollectionPage() {
 }
 
 function Piece({ p }: { p: PreviewPiece }) {
-  const wa = whatsappLink(`Hello, I would like a quote for ${p.name} (${p.style}).`);
+  const wa = whatsappLink(`Hello, I would like a quote for ${p.name}.`);
   return (
     <li className="flex flex-col">
       <div className="overflow-hidden bg-black">
         <LoadingImage src={photoOf(p)} alt={`${p.name}, ${p.metal}`} width={800} height={800} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" />
       </div>
-      <p className="mt-4 text-xs text-rose-deep">{p.style}</p>
-      <h3 className="mt-1 font-display text-xl font-medium leading-snug">{p.name}</h3>
+      <h3 className="mt-4 font-display text-xl font-medium leading-snug">{p.name}</h3>
       <p className="mt-1 text-sm font-light text-mauve">{p.carats} ct · {p.metal}</p>
       <div className="mt-auto pt-4">
-        <Link href={`/login?for=${encodeURIComponent(`${p.name} (${p.style})`)}`} className="flex min-h-11 items-center justify-center gap-2 border border-noir px-2 text-sm font-medium transition-colors hover:bg-noir hover:text-white">
+        <Link href={`/login?for=${encodeURIComponent(p.name)}`} className="flex min-h-11 items-center justify-center gap-2 border border-noir px-2 text-sm font-medium transition-colors hover:bg-noir hover:text-white">
           Sign in for price <ArrowRight className="size-4 max-sm:hidden" aria-hidden />
         </Link>
         {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm hover:text-rose-deep"><MessageCircle className="size-4" aria-hidden />Quote this design</a>}

@@ -67,7 +67,7 @@ export function BuyerRequestRow({ row, canManage, canDelete = false }: { row: Re
           <HStack gap={2} wrap="wrap" as="ul" aria-label="Designs asked for">
             {row.items.map((i) => (
               <li key={`${i.kind}:${i.title}`}>
-                <Token label={`${i.title}${i.kind === "Trading" ? " (trading)" : ""}${i.qty > 1 ? ` × ${i.qty}` : ""}`} />
+                <Token label={`${i.title}${i.style_no ? ` (${i.style_no})` : ""}${i.kind === "Trading" ? " (trading)" : ""}${i.qty > 1 ? ` × ${i.qty}` : ""}`} />
               </li>
             ))}
           </HStack>

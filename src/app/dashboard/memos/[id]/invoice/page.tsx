@@ -13,6 +13,7 @@ import { addDays, invoiceTotals, isIsoDate, parseTax } from "@/lib/invoice";
 import { getInvoiceSettings } from "@/lib/invoice-settings";
 import { Button, Field, TextAreaField } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
+import { buyerNumbers } from "@/lib/buyer-number";
 import { InvoiceFooter } from "@/components/invoice-footer";
 
 export const metadata: Metadata = { title: "Invoice" };
@@ -42,8 +43,9 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   // The buyer's real name stays on the memo; only this printed invoice shows the name typed here.
   const billedTo = (sp.buyer ?? "").trim().slice(0, 120) || String(m.buyer);
 
+  const buyerNo = await buyerNumbers(supabase, (orders ?? []).map((o) => o.style_no));
   const lines = [
-    ...(orders ?? []).map((o) => ({ key: `o${o.sr_no}`, title: String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
+    ...(orders ?? []).map((o) => ({ key: `o${o.sr_no}`, title: buyerNo(o.style_no) ?? String(o.style_no), sub: [o.jewelry_type, o.diamond_shape].filter(Boolean).join(" · "), amount: num(o.sale_price) })),
     ...(trades ?? []).map((t) => ({ key: `t${t.sr_no}`, title: String(t.item), sub: "", amount: num(t.sale_price) })),
   ];
   const t = invoiceTotals(lines.map((l) => l.amount), taxRate, num(m.total_paid));

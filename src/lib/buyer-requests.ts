@@ -17,10 +17,12 @@ export const REQUEST_STATUS_LABEL: Record<RequestStatus, string> = { new: "Waiti
 /** One design on a buyer's list. `key` identifies the catalogue card; only title, kind and qty are sent. */
 export type ListItem = { key: string; title: string; kind: "Order" | "Trading"; qty: number };
 export type RequestLine = { title: string; kind: "Order" | "Trading"; qty: number };
+/** In the staff inbox `style_no` is the real style number when `title` is the number we show buyers. */
+export type StaffRequestLine = RequestLine & { style_no?: string };
 
 /** A request as the staff inbox lists it (buyer_request_list). */
 export type RequestRow = {
-  id: string; kind: RequestKind; items: RequestLine[]; note: string | null; status: RequestStatus; staff_note: string | null;
+  id: string; kind: RequestKind; items: StaffRequestLine[]; note: string | null; status: RequestStatus; staff_note: string | null;
   created_at: string; handled_at: string | null; email: string; full_name: string | null; buyer_name: string | null; handled_by_name: string | null;
 };
 
