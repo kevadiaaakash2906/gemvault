@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Link } from "@astryxdesign/core/Link";
@@ -31,7 +31,9 @@ const href = (p: PieceRow) => {
   return `/dashboard/${k === "Order" ? "orders" : k === "Trade" ? "trading" : k}/${p.piece_id}`;
 };
 
-/** The "Per piece" profit list. Search and filters work in the browser, so they are instant. */
+const two = (top: ReactNode, under: string) => <VStack gap={0}>{top}<Text type="supporting" color="secondary">{under}</Text></VStack>;
+
+/** The "By piece" profit list. Search and filters work in the browser, so they are instant. */
 export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initial: PieceInitial }) {
   const [q, setQ] = useState(initial.q);
   const [kind, setKind] = useState(initial.kind);
@@ -61,21 +63,18 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
   const empty = <VStack padding={6}><Text color="secondary" justify="center" display="block">No sold pieces match. Try clearing the filters.</Text></VStack>;
   const costMissing = (
     <HStack gap={1.5} vAlign="center" justify="end" as="span">
-      <StatusDot variant="warning" label="Cost missing" />
-      <Text type="supporting" weight="medium">Cost missing</Text>
+      <StatusDot variant="warning" label="Needs attention" />
+      <Text type="supporting" weight="medium">No cost</Text>
     </HStack>
   );
+  const none = <Text color="secondary">–</Text>;
   const columns: TableColumn<Row>[] = [
-    { key: "kind", header: "Type", width: proportional(0.7), renderCell: (p) => <Text>{KIND_LABEL[kindOf(p)]}</Text> },
-    { key: "sr_no", header: "Sr. No.", width: proportional(0.5), renderCell: (p) => <Link href={href(p)} type="label">{p.sr_no}</Link> },
-    { key: "label", header: "Style / item", width: proportional(1.5) },
-    { key: "buyer", header: "Sold to" },
-    { key: "memo_no", header: "Memo" },
-    { key: "date_sold", header: "Date sold", renderCell: (p) => <Text type="supporting" color="secondary">{fmtDate(p.date_sold)}</Text> },
-    { key: "sale_price", header: "Sale price", align: "end", renderCell: (p) => <Text hasTabularNumbers>{usd.format(num(p.sale_price))}</Text> },
-    { key: "cost", header: "Cost", align: "end", renderCell: (p) => <Text hasTabularNumbers color={p.cost_known ? "primary" : "secondary"}>{p.cost_known ? usd.format(num(p.cost)) : "—"}</Text> },
-    { key: "profit", header: "Profit", align: "end", renderCell: (p) => (p.cost_known ? money(num(p.profit)) : costMissing) },
-    { key: "margin", header: "Margin", width: proportional(0.6), align: "end", renderCell: (p) => <Text hasTabularNumbers color={p.cost_known ? "primary" : "secondary"}>{p.cost_known ? fmtPct(marginPct(num(p.profit), num(p.sale_price))) : "—"}</Text> },
+    { key: "label", header: "Piece", width: proportional(1.6, { minWidth: 150 }), renderCell: (p) => two(<Link href={href(p)} type="label">{p.label}</Link>, `${KIND_LABEL[kindOf(p)]} #${p.sr_no}`) },
+    { key: "buyer", header: "Sold to", width: proportional(1.4, { minWidth: 170 }), renderCell: (p) => two(<Text>{p.buyer}</Text>, `${p.memo_no ? `Memo ${p.memo_no} · ` : ""}${fmtDate(p.date_sold)}`) },
+    { key: "sale_price", header: "Sale price", width: proportional(1, { minWidth: 100 }), align: "end", renderCell: (p) => <Text hasTabularNumbers>{usd.format(num(p.sale_price))}</Text> },
+    { key: "cost", header: "Cost", width: proportional(1, { minWidth: 100 }), align: "end", renderCell: (p) => (p.cost_known ? <Text hasTabularNumbers>{usd.format(num(p.cost))}</Text> : costMissing) },
+    { key: "margin", header: "Margin", width: proportional(0.7, { minWidth: 70 }), align: "end", renderCell: (p) => (p.cost_known ? <Text hasTabularNumbers>{fmtPct(marginPct(num(p.profit), num(p.sale_price)))}</Text> : none) },
+    { key: "profit", header: "Profit", width: proportional(1, { minWidth: 100 }), align: "end", renderCell: (p) => (p.cost_known ? money(num(p.profit)) : none) },
   ];
 
   return (
@@ -88,15 +87,15 @@ export function PieceProfitBrowser({ rows, initial }: { rows: PieceRow[]; initia
           <Button label="Clear filters" variant="ghost" isDisabled={!anyFilter} onClick={() => change(() => { setQ(""); setKind(""); setMissing(false); })} />
         </form>
       </Card>
-      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length} sold {filtered.length === 1 ? "piece" : "pieces"}. Profit = sale price minus cost.</Text>
+      <Text type="supporting" color="secondary" role="status" aria-live="polite">{filtered.length} sold {filtered.length === 1 ? "piece" : "pieces"}</Text>
 
       <Card padding={0}>
         <VStack className="hidden lg:flex">
-          <Table<Row> data={visible.map((p) => ({ ...p, key: `${p.kind}-${p.piece_id}` })) as Row[]} columns={columns} idKey="key" density="compact" hasHover aria-label="Profit per piece" emptyState={empty} />
+          <Table<Row> data={visible.map((p) => ({ ...p, key: `${p.kind}-${p.piece_id}` })) as Row[]} columns={columns} idKey="key" density="compact" hasHover aria-label="Profit by piece" emptyState={empty} />
         </VStack>
         <VStack className="lg:hidden">
           {visible.length === 0 ? empty : (
-            <List hasDividers edge="padded" aria-label="Profit per piece">
+            <List hasDividers edge="padded" aria-label="Profit by piece">
               {visible.map((p) => (
                 <ListItem
                   key={`${p.kind}-${p.piece_id}`}

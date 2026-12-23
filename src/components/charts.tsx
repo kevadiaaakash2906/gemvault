@@ -6,7 +6,7 @@ import { monthLabel } from "@/lib/reports";
 import { usd } from "@/lib/ledger";
 
 export type MonthPoint = { label: string; sales: number; profit: number };
-export type BarRow = { key: string; name: string; value: number; note?: string };
+export type BarRow = { key: string; name: string; value: number; note?: string; /** Money going out: a grey bar, not a red one. */ isCost?: boolean };
 
 const compact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
 
@@ -80,10 +80,10 @@ export function SalesProfitChart({ data, label }: { data: MonthPoint[]; label: s
   );
 }
 
-/** A short ranked list, such as the top buyers: each name with its amount, a bar for its share of the first, and a note. */
+/** A short list, such as the top buyers: each name with its amount, a bar for its size beside the biggest (red for a loss), and a note. */
 export function TopBars({ rows }: { rows: BarRow[] }) {
   if (rows.length === 0) return <Text color="secondary">No sales yet.</Text>;
-  const max = Math.max(1, ...rows.map((r) => r.value));
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.value)));
   return (
     <List edge="flush" density="compact">
       {rows.map((r) => (
@@ -97,7 +97,7 @@ export function TopBars({ rows }: { rows: BarRow[] }) {
           }
           description={
             <VStack gap={1} as="span">
-              <ProgressBar label={`${r.name}: share of the top one`} isLabelHidden value={Math.max(2, (r.value / max) * 100)} variant="accent" />
+              <ProgressBar label={`${r.name}: size beside the biggest`} isLabelHidden value={Math.max(2, (Math.abs(r.value) / max) * 100)} variant={r.isCost ? "neutral" : r.value < 0 ? "error" : "accent"} />
               {r.note && <Text type="supporting" color="secondary">{r.note}</Text>}
             </VStack>
           }
