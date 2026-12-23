@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,9 +6,7 @@ import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
-import { ScrollVideo } from "@/components/site/scroll-video";
 import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
-import { SiteMotion } from "@/components/site/site-motion";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
 import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
@@ -61,7 +58,6 @@ const FAQ = [
   { q: "How do payment and delivery work?", a: "Once you confirm your order we send an invoice. Approved buyers can also take pieces on memo. Delivery is insured, or you can collect from our office." },
 ];
 
-const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const btnDark = "inline-flex min-h-12 items-center justify-center gap-2 bg-noir px-8 text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-rose-deep";
 const btnLight = "inline-flex min-h-12 items-center justify-center gap-2 bg-white px-8 text-xs font-medium uppercase tracking-[0.14em] text-noir transition-colors hover:bg-blush";
 const textLink = "group inline-flex min-h-11 items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] underline decoration-1 underline-offset-[6px]";
@@ -70,7 +66,6 @@ export default function Home() {
   const wa = whatsappLink();
   return (
     <div className={`${LUX} overflow-x-clip bg-white text-noir`}>
-      <SiteMotion />
       <AuthPanel />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-white focus:px-5 focus:py-2">Skip to content</a>
 
@@ -141,7 +136,7 @@ export default function Home() {
         {/* Hero: words on one side, a tall picture on the other */}
         <section className="bg-champagne">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-16">
-            <div data-reveal="fade" className="order-2 text-center lg:order-1 lg:text-left">
+            <div className="order-2 text-center lg:order-1 lg:text-left">
               <h1 className="font-display text-5xl font-light leading-[1.05] sm:text-6xl xl:text-7xl">
                 Diamonds made for <em className="font-normal text-rose-deep">your counter</em>
               </h1>
@@ -153,7 +148,7 @@ export default function Home() {
                 <Link href={CATALOGUE} className="inline-flex min-h-12 items-center justify-center border border-noir px-8 text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:bg-noir hover:text-white">See the catalogue</Link>
               </div>
             </div>
-            <div data-reveal="zoom" className="order-1 lg:order-2">
+            <div className="order-1 lg:order-2">
               <VisualBox v={HERO} className="aspect-[4/5] max-h-[78vh] w-full" priority />
             </div>
           </div>
@@ -164,8 +159,8 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Shop by type" />
             <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-              {CATEGORIES.map((c, i) => (
-                <li key={c.name} data-reveal="zoom" style={d(i * 90)}>
+              {CATEGORIES.map((c) => (
+                <li key={c.name}>
                   <Link href={shop(c.name)} className="group block">
                     <VisualBox v={c} className="aspect-[4/5]" />
                     <div className="mt-4 flex items-center justify-between gap-2">
@@ -181,7 +176,7 @@ export default function Home() {
 
         {/* Brand statement */}
         <section className="border-y border-noir/10 py-16 text-center sm:py-24">
-          <div data-reveal="blur" className="mx-auto max-w-3xl px-5">
+          <div className="mx-auto max-w-3xl px-5">
             <p className="font-display text-4xl font-light leading-tight sm:text-5xl lg:text-6xl">Selling sparkle, not just stock</p>
             <p className="mx-auto mt-5 max-w-xl font-light text-mauve sm:text-lg">Every piece is made by our craftsmen and checked by hand, so what you see in the catalogue is what arrives in your store.</p>
           </div>
@@ -192,8 +187,8 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Shop by shape" center />
             <ul className="rail -mx-5 mt-10 flex snap-x gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:gap-6 [&>li:first-child]:ms-auto [&>li:last-child]:me-auto">
-              {SHAPE_NAMES.map((s, i) => (
-                <li key={s} data-reveal="zoom" style={d(i * 60)} className="shrink-0 snap-start">
+              {SHAPE_NAMES.map((s) => (
+                <li key={s} className="shrink-0 snap-start">
                   <Link href={ask(`${s} cut`)} className="group flex w-24 flex-col items-center gap-3 sm:w-28">
                     <span className="flex size-24 items-center justify-center rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush sm:size-28">
                       <ShapeIcon shape={s} className="size-12 text-noir transition-transform duration-500 group-hover:scale-110 sm:size-14" />
@@ -206,12 +201,12 @@ export default function Home() {
           </div>
         </section>
 
-        {/* One bracelet that turns as you scroll past it */}
-        <section className="h-[160svh] bg-black text-white motion-reduce:h-auto">
-          <div className="sticky top-0 mx-auto grid h-svh max-w-7xl content-center gap-2 px-5 motion-reduce:static motion-reduce:h-auto motion-reduce:py-16 sm:px-6 md:grid-cols-[2fr_3fr] md:items-center md:gap-10">
+        {/* One bracelet, with its words beside it */}
+        <section className="bg-black text-white">
+          <div className="mx-auto grid max-w-7xl gap-2 px-5 pb-14 sm:px-6 md:grid-cols-[2fr_3fr] md:items-center md:gap-10 md:py-10">
             <div className="relative -mx-5 sm:mx-0 md:order-2">
-              <ScrollVideo src="/media/scroll-fancy.mp4" poster={BANNERS.fancy.image} className="mx-auto aspect-square max-h-[80svh] w-full object-cover" />
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,black,transparent_12%,transparent_88%,black),linear-gradient(to_bottom,black,transparent_12%)]" aria-hidden />
+              <LoopVideo src={BANNERS.fancy.video!} poster={BANNERS.fancy.image} className="mx-auto aspect-square w-full object-cover md:aspect-[4/3]" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,black,transparent_12%,transparent_88%,black),linear-gradient(to_bottom,black,transparent_12%,transparent_88%,black)]" aria-hidden />
             </div>
             <div>
               <h2 className="font-display text-4xl font-light leading-tight sm:text-6xl">Fancy-shape bracelets</h2>
@@ -253,10 +248,10 @@ export default function Home() {
         {/* Bespoke spotlight */}
         <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-24">
-            <div data-reveal="left">
+            <div>
               <VisualBox v={BANNERS.bespoke} className="aspect-square" />
             </div>
-            <div data-reveal="right" style={d(150)}>
+            <div>
               <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, made for your client</h2>
               <p className="mt-6 font-light text-white/75 sm:text-lg">
                 Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched diamonds and inspected before it leaves our workshop.
@@ -278,7 +273,7 @@ export default function Home() {
         <section className="px-5 pt-16 sm:px-6 sm:pt-24">
           <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
             <Banner v={BANNERS.baguette} title="Emerald-cut lines" text="Long, clean stones set end to end." cta="Shop emerald cuts" />
-            <Banner v={BANNERS.emerald} title="Mixed cuts" text="Emerald and round diamonds, one after the other." cta="Shop mixed cuts" delay={120} />
+            <Banner v={BANNERS.emerald} title="Mixed cuts" text="Emerald and round diamonds, one after the other." cta="Shop mixed cuts" />
           </div>
         </section>
 
@@ -305,8 +300,8 @@ export default function Home() {
         {/* Service strip */}
         <section aria-label="Our service" className="py-16 sm:py-20">
           <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-y-10 px-5 sm:px-6 lg:grid-cols-4 lg:divide-x lg:divide-noir/10">
-            {SERVICES.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} data-reveal="fade" style={d(i * 100)} className="px-3 text-center">
+            {SERVICES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="px-3 text-center">
                 <Icon className="mx-auto size-7 text-rose-deep" strokeWidth={1.3} aria-hidden />
                 <h3 className="mt-4 text-xs font-medium uppercase tracking-[0.14em]">{title}</h3>
                 <p className="mx-auto mt-2 max-w-[15rem] text-sm font-light text-mauve">{text}</p>
@@ -321,13 +316,13 @@ export default function Home() {
         {/* Our story + FAQ */}
         <section id="story" className="scroll-mt-24 py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-            <div data-reveal="left">
+            <div>
               <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">A workshop that sells to the trade</h2>
               <p className="mt-6 font-light text-mauve sm:text-lg">
                 {SITE.name} makes lab-grown diamond jewellery for retailers and wholesalers. We keep our stock online so you can see what is ready to ship today, with the details you need to sell it, before you ever pick up the phone.
               </p>
             </div>
-            <div id="faq" data-reveal="fade" style={d(120)} className="scroll-mt-24 divide-y divide-noir/10 border-y border-noir/10">
+            <div id="faq" className="scroll-mt-24 divide-y divide-noir/10 border-y border-noir/10">
               {FAQ.map((f) => (
                 <details key={f.q} className="group">
                   <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-xl font-medium [&::-webkit-details-marker]:hidden">
@@ -355,7 +350,7 @@ export default function Home() {
 
         {/* Trade list */}
         <section className="py-16 text-center sm:py-24">
-          <div data-reveal="fade" className="mx-auto max-w-xl px-5">
+          <div className="mx-auto max-w-xl px-5">
             <h2 className="font-display text-4xl font-light sm:text-5xl">Join the {SITE.name.split(" ")[0]} trade list</h2>
             <p className="mt-4 font-light text-mauve">Approved buyers see new designs as soon as they are in stock.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -386,7 +381,7 @@ export default function Home() {
 
 function Heading({ title, text, center }: { title: string; text?: string; center?: boolean }) {
   return (
-    <div data-reveal="fade" className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
       <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">{title}</h2>
       {text && <p className="mt-3 font-light text-mauve sm:text-lg">{text}</p>}
     </div>
@@ -405,9 +400,9 @@ function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; 
   );
 }
 
-function Banner({ v, title, text, cta, delay = 0, href = CATALOGUE }: { v: Visual; title: string; text: string; cta: string; delay?: number; href?: string }) {
+function Banner({ v, title, text, cta, href = CATALOGUE }: { v: Visual; title: string; text: string; cta: string; href?: string }) {
   return (
-    <Link href={href} data-reveal="zoom" style={d(delay)} className="group block overflow-hidden bg-black">
+    <Link href={href} className="group block overflow-hidden bg-black">
       {/* The words sit on black under the piece, never over the diamonds; the picture fades into them. */}
       <div className="relative">
         <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" />
@@ -427,7 +422,7 @@ function WideBanner({ v, title, text, cta, href = CATALOGUE }: { v: Visual; titl
     <section className="group relative overflow-hidden bg-black">
       <VisualBox v={v} className="w-full max-md:aspect-square md:h-[70vh] md:min-h-[26rem]" position="max-md:object-[100%_50%]" />
       <div className="flex items-center max-md:pb-14 md:absolute md:inset-0">
-        <div data-reveal="left" className="mx-auto w-full max-w-7xl px-5 text-white sm:px-6">
+        <div className="mx-auto w-full max-w-7xl px-5 text-white sm:px-6">
           <h2 className="max-w-md font-display text-4xl font-light leading-tight sm:text-6xl">{title}</h2>
           <p className="mt-4 max-w-sm font-light text-white/85 sm:text-lg">{text}</p>
           <Link href={href} className={`${btnLight} mt-8`}>{cta}</Link>
@@ -439,7 +434,7 @@ function WideBanner({ v, title, text, cta, href = CATALOGUE }: { v: Visual; titl
 
 function HelpCard({ icon: Icon, title, text, href, cta, external }: { icon: typeof Phone; title: string; text: string; href: string; cta: string; external?: boolean }) {
   return (
-    <li data-reveal="zoom" className="flex flex-col items-center bg-white p-8 text-center">
+    <li className="flex flex-col items-center bg-white p-8 text-center">
       <Icon className="size-7 text-rose-deep" strokeWidth={1.3} aria-hidden />
       <h3 className="mt-4 font-display text-2xl font-medium">{title}</h3>
       <p className="mt-1 break-all text-sm font-light text-mauve">{text}</p>
