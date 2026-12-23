@@ -38,7 +38,14 @@ export const vinereTheme = defineTheme({
   // contents with this theme's dark mode so text and icons read on it.
   components: {
     "app-shell-sidenav": { base: { backgroundColor: NOIR } },
-    "side-nav": { base: { backgroundColor: NOIR } },
+    // The scrollbar takes the menu's own mauve; left alone, a computer's accent colour shows as a bright line.
+    "side-nav": { base: { backgroundColor: NOIR, scrollbarColor: "#4a3a42 transparent" } },
+    // Rows are easy to hit: 40px, and 44px in the phone drawer (size lg). The current page is rose gold with a bar at its edge.
+    "side-nav-item": {
+      base: { minHeight: "2.5rem" },
+      "size:lg": { minHeight: "2.75rem" },
+      selected: { color: ROSE_LIGHT, backgroundColor: a(ROSE_LIGHT, "1f"), boxShadow: `inset 3px 0 0 ${ROSE_LIGHT}` },
+    },
     // Main buttons are near-black like the website's ("Request trade access"); rose gold stays for links,
     // selection and highlights. In the dark menu the theme's dark values apply instead.
     button: { "variant:primary": { backgroundColor: `light-dark(${NOIR}, ${ROSE_LIGHT})`, color: `light-dark(#ffffff, ${NOIR})` } },

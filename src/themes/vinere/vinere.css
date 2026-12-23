@@ -650,6 +650,21 @@
 
   .astryx-side-nav {
     background-color: #140e12;
+    scrollbar-color: #4a3a42 transparent;
+  }
+
+  .astryx-side-nav-item {
+    min-height: 2.5rem;
+  }
+
+  .astryx-side-nav-item[data-size="lg"] {
+    min-height: 2.75rem;
+  }
+
+  .astryx-side-nav-item[data-selected="selected"] {
+    color: #e2a690;
+    background-color: #e2a6901f;
+    box-shadow: inset 3px 0 0 #e2a690;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

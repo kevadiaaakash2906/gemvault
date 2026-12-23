@@ -540,7 +540,21 @@ export const vinereTheme = {
     },
     "side-nav": {
       "base": {
-        "backgroundColor": "#140e12"
+        "backgroundColor": "#140e12",
+        "scrollbarColor": "#4a3a42 transparent"
+      }
+    },
+    "side-nav-item": {
+      "base": {
+        "minHeight": "2.5rem"
+      },
+      "size:lg": {
+        "minHeight": "2.75rem"
+      },
+      "selected": {
+        "color": "#e2a690",
+        "backgroundColor": "#e2a6901f",
+        "boxShadow": "inset 3px 0 0 #e2a690"
       }
     }
   },
