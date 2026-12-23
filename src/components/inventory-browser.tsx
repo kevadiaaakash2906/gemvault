@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronLeft, ChevronRight, Gem, Play, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { caratLabel, rangeLabel, type InventoryItem } from "@/lib/inventory";
-import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, typesInOrder } from "@/lib/catalogue-filters";
+import { NEW_DAYS, filterCatalogue, groupByType, isNew, parseBound, shapeNotListed, shapeOptions, typesInOrder } from "@/lib/catalogue-filters";
 import { fmtDate, usd } from "@/lib/ledger";
 import { LoadingPhoto } from "@/components/loading-photo";
 import { TileMedia } from "@/components/tile-media";
@@ -211,16 +211,23 @@ export function InventoryBrowser({ items, list: myList, title, note, today }: { 
   const markNew = dated.filter((i) => isNew(i.added)).length * 2 <= dated.length;
   // One heading per type, like the website, unless the buyer picked a type or another order.
   const byType = !type && sort === "name" && types.length > 1;
-  const groups = useMemo(() => {
-    const f = filterCatalogue(shown, {
+  const { groups, unlisted } = useMemo(() => {
+    const f = {
       q, type, shape, ctMin: parseBound(ctFrom), ctMax: parseBound(ctTo),
       priceMin: parseBound(priceFrom), priceMax: parseBound(priceTo), newDays: onlyNew ? NEW_DAYS : null,
-    });
-    if (sort === "name") f.sort((a, b) => Number(b.count > 0) - Number(a.count > 0));   // in stock first; each part keeps its A to Z order
-    if (byType) return groupByType(f);
-    if (sort === "stock") f.sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
-    if (sort === "new") f.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
-    return f.length ? [{ title: type ? `${type}s` : "", items: f }] : [];
+    };
+    const order = (list: CatalogueItem[]) => {
+      if (sort === "name") list.sort((a, b) => Number(b.count > 0) - Number(a.count > 0));   // in stock first; each part keeps its A to Z order
+      if (sort === "stock") list.sort((a, b) => b.count - a.count || a.title.localeCompare(b.title));
+      if (sort === "new") list.sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || a.title.localeCompare(b.title));
+      return list;
+    };
+    const found = order(filterCatalogue(shown, f));
+    const rest = order(shapeNotListed(shown, f));
+    const sections: { title: string; items: CatalogueItem[]; mixed?: boolean }[] =
+      byType ? groupByType(found) : found.length ? [{ title: type ? `${type}s` : "", items: found }] : [];
+    if (rest.length) sections.push({ title: "Shape not listed yet", items: rest, mixed: !type });
+    return { groups: sections, unlisted: rest.length };
   }, [shown, q, type, shape, ctFrom, ctTo, priceFrom, priceTo, onlyNew, sort, byType]);
   // In the order shown, so Previous and Next follow the page.
   const filtered = useMemo(() => groups.flatMap((g) => g.items), [groups]);
@@ -303,7 +310,7 @@ export function InventoryBrowser({ items, list: myList, title, note, today }: { 
             </div>
           )}
           <div className={clsx("flex items-center gap-4 text-sm", !(filtering || showSoldOut) && "max-sm:sr-only")}>
-            <p role="status" aria-live="polite" className="text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length} of ${shown.length} designs`}</p>
+            <p role="status" aria-live="polite" className="text-ink-soft">{filtered.length === shown.length ? `${shown.length} designs` : `Showing ${filtered.length - unlisted} of ${shown.length} designs${unlisted ? `, then ${unlisted} with no shape listed yet` : ""}`}</p>
             {(filtering || showSoldOut) && <button type="button" onClick={() => setView({ ...VIEW_DEFAULTS, sort })} className="min-h-11 font-medium text-forest underline underline-offset-4">Clear all</button>}
           </div>
         </div>
@@ -388,8 +395,8 @@ export function InventoryBrowser({ items, list: myList, title, note, today }: { 
                       )}
                     </div>
                     {/* Under a heading such as "Rings" the type would only repeat it. */}
-                    {!g.title && <span className="mt-3 block text-xs text-gold-deep">{i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</span>}
-                    <span className={clsx(g.title ? "mt-3" : "mt-1", "block w-full break-words font-display text-xl font-medium leading-snug text-forest")}>{i.title}</span>
+                    {(!g.title || g.mixed) && <span className="mt-3 block text-xs text-gold-deep">{i.type ?? (i.kind === "Trading" ? "Trading piece" : "Jewellery")}</span>}
+                    <span className={clsx(g.title && !g.mixed ? "mt-3" : "mt-1", "block w-full break-words font-display text-xl font-medium leading-snug text-forest")}>{i.title}</span>
                     {i.styleNo && <span className="text-sm text-ink-soft print:hidden">{i.styleNo}</span>}
                     <span className="mt-1 text-sm font-light text-ink-soft">{[i.shapes[0], caratLabel(i)].filter(Boolean).join(" · ")}</span>
                     {i.price != null && <span className="mt-1 font-medium text-forest">{usd.format(i.price)}</span>}

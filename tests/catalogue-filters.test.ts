@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysSince, filterCatalogue, groupByType, isNew, parseBound, shapeOptions, type Filterable } from "@/lib/catalogue-filters";
+import { daysSince, filterCatalogue, groupByType, isNew, parseBound, shapeNotListed, shapeOptions, type Filterable } from "@/lib/catalogue-filters";
 
 const item = (over: Partial<Filterable>): Filterable => ({ title: "R100", type: "Ring", shapes: ["Round"], count: 1, ctMin: 1, ctMax: 1, added: null, price: null, ...over });
 const today = new Date("2026-12-18T12:00:00Z");
@@ -71,6 +71,19 @@ describe("filterCatalogue", () => {
     expect(filterCatalogue(items, { shape: "Round" }).map((i) => i.title)).toEqual(["B"]);
     expect(filterCatalogue(items, { shape: "Heart" }).map((i) => i.title)).toEqual(["D"]);
   });
+});
+
+describe("designs with no shape", () => {
+  const items = [
+    item({ title: "A", shapes: ["Oval"] }), item({ title: "B", shapes: [] }),
+    item({ title: "C", shapes: [""], type: "Earring" }), item({ title: "D", shapes: ["Round"] }),
+  ];
+  const titles = (f: Parameters<typeof shapeNotListed>[1]) => shapeNotListed(items, f).map((i) => i.title);
+  it("are listed apart when a shape is picked, and only then", () => {
+    expect(titles({ shape: "Oval" })).toEqual(["B", "C"]);
+    expect(titles({})).toEqual([]);
+  });
+  it("still follow the other filters", () => expect(titles({ shape: "Oval", type: "Earring" })).toEqual(["C"]));
 });
 
 describe("sections by type", () => {
