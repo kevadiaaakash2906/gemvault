@@ -6,7 +6,7 @@ import { LoadingImage } from "@/components/loading-photo";
 import { AuthPanel } from "@/components/site/auth-panel";
 import { LoopVideo } from "@/components/site/loop-video";
 import { Rail } from "@/components/site/rail";
-import { ShapeIcon, SHAPE_NAMES } from "@/components/site/shape-icon";
+import { SHAPE_NAMES } from "@/components/site/shape-icon";
 import { LUX } from "@/lib/lux-theme";
 import { instagramLink, SITE, whatsappLink } from "@/lib/site";
 import { BANNERS, CATEGORIES, COLLECTION, FEATURED, HERO, MENU_VISUAL, type Visual } from "@/lib/site-media";
@@ -186,12 +186,13 @@ export default function Home() {
         <section className="py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
             <Heading title="Shop by shape" center />
-            <ul className="rail -mx-5 mt-10 flex snap-x gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6 lg:gap-6 [&>li:first-child]:ms-auto [&>li:last-child]:me-auto">
+            <ul className="rail -mx-5 mt-10 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:gap-6 [&>li:first-child]:ms-auto [&>li:last-child]:me-auto">
               {SHAPE_NAMES.map((s) => (
                 <li key={s} className="shrink-0 snap-start">
                   <Link href={ask(`${s} cut`)} className="group flex w-24 flex-col items-center gap-3 sm:w-28">
                     <span className="flex size-24 items-center justify-center rounded-full border border-noir/10 bg-champagne transition-all duration-500 group-hover:border-rose group-hover:bg-blush sm:size-28">
-                      <ShapeIcon shape={s} className="size-12 text-noir transition-transform duration-500 group-hover:scale-110 sm:size-14" />
+                      {/* Square stones fill their box, so they sit a little smaller to look the same size as the others. */}
+                      <Image src={`/media/shapes/${s.toLowerCase()}.webp`} alt="" width={160} height={160} className={`${s === "Princess" || s === "Cushion" ? "size-14 sm:size-16" : "size-16 sm:size-[4.5rem]"} object-contain transition-transform duration-500 group-hover:scale-110`} />
                     </span>
                     <span className="text-xs uppercase tracking-[0.14em]">{s}</span>
                   </Link>
