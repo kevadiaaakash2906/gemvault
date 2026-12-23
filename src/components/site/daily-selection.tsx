@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LoopVideo } from "@/components/site/loop-video";
 import { dayNumber, PER_DAY, piecesFor } from "@/lib/daily";
 
-const HOLD_MS = 3000;
+const HOLD_MS = 2000;
 
 /** Looks at the date again each minute and when the visitor comes back to the tab, so a page left open changes too. */
 function watchDay(changed: () => void) {
