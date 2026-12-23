@@ -35,12 +35,14 @@ type Entry = { href?: string; label?: string; icon?: NavItem["icon"]; under?: st
  * heading that opens. A signed-in buyer's browser can load this file, so a supplier's page is not named here: its item
  * says which page it sits `under`. A page the person may not open is missing from `items`, and nothing is drawn for it. */
 const MENU: { label: string; hidden?: boolean; entries: Entry[] }[] = [
-  { label: "Today", hidden: true, entries: [{ href: "/dashboard" }, { href: "/dashboard/requests" }] },
+  { label: "Today", hidden: true, entries: [{ href: "/dashboard" }] },
+  { label: "Selling", entries: [{ href: "/dashboard/orders", under: ["/dashboard/trading", "/dashboard/pvinere"] }, { href: "/dashboard/memos" }, { href: "/dashboard/returns" }, { href: "/dashboard/buyers", under: ["/dashboard/requests", "/dashboard/buyer-access"] }] },
   { label: "Stock", entries: [{ href: "/dashboard/inventory", under: ["/dashboard/private"] }, { href: "/dashboard/styles" }, { href: "/dashboard/out" }] },
-  { label: "Selling", entries: [{ href: "/dashboard/orders", under: ["/dashboard/trading", "/dashboard/pvinere"] }, { href: "/dashboard/memos" }, { href: "/dashboard/returns" }, { href: "/dashboard/buyers", under: ["/dashboard/buyer-access"] }] },
   { label: "Accounts", entries: [{ href: "/dashboard/receivables" }, { href: "/dashboard/money" }, { href: "/dashboard/expenses" }, { href: "/dashboard/pv-expenses" }, { href: "/dashboard/profit" }] },
   { label: "Settings", hidden: true, entries: [{ label: "Settings", icon: "settings", under: ["/dashboard/settings", "/dashboard/team"] }] },
 ];
+
+const newCount = (n?: number) => (n ? <Badge variant="neutral" label={<>{n}<span className="sr-only"> new</span></>} /> : undefined);
 
 type Row = Omit<NavItem, "href" | "under"> & { key: string; href?: string; children: NavItem[] };
 
@@ -133,6 +135,8 @@ export function AppFrame({ items, menu, name, roleLabel, children }: { items: Na
             {s.rows.map((row) => {
               const inside = row.children.some((c) => isCurrent(c.href));
               const isOpen = choice[row.key] ?? inside;
+              // A closed row carries its pages' count, so new buyer requests still show.
+              const count = row.badge || (isOpen && !isCompact ? 0 : row.children.reduce((n, c) => n + (c.badge ?? 0), 0));
               // Shrunk, a row with pages under it is only a button that opens them, so its own page goes first in that list.
               const pages: NavItem[] = isCompact && row.href && row.children.length > 0 ? [{ href: row.href, label: row.label, icon: row.icon }, ...row.children] : row.children;
               return (
@@ -143,11 +147,11 @@ export function AppFrame({ items, menu, name, roleLabel, children }: { items: Na
                   icon={ICONS[row.icon]}
                   isSelected={(!!row.href && isCurrent(row.href)) || (isCompact && inside)}
                   size={isWide ? "md" : "lg"}
-                  endContent={row.badge ? <Badge variant="neutral" label={<>{row.badge}<span className="sr-only"> new</span></>} /> : undefined}
+                  endContent={newCount(count)}
                   collapsible={row.children.length > 0 ? { isCollapsed: !isOpen, onCollapsedChange: (v) => { const next = { ...choice, [row.key]: !v }; setChoice(next); save(isCollapsed, next); } } : undefined}
                 >
                   {pages.length > 0 ? pages.map((c) => (
-                    <SideNavItem key={c.href} as={Link} href={c.href} label={c.label} icon={ICONS[c.icon]} isSelected={isCurrent(c.href)} size={isWide ? "md" : "lg"} />
+                    <SideNavItem key={c.href} as={Link} href={c.href} label={c.label} icon={ICONS[c.icon]} isSelected={isCurrent(c.href)} size={isWide ? "md" : "lg"} endContent={newCount(c.badge)} />
                   )) : undefined}
                 </SideNavItem>
               );
