@@ -18,6 +18,9 @@ export const DIAMOND_SHAPES: Record<string, ShapeVariant[]> = {
   "Fancy Mix": [{ value: "Fancy Mix", label: "Standard" }, { value: "Fancy Mix Bezel", label: "Bezel" }],
 };
 
+/** The plain shapes a whole design can be given on the Set shapes page. The last four have no styles, so the order form doesn't list them. */
+export const PLAIN_SHAPES = [...Object.keys(DIAMOND_SHAPES), "Asscher", "Princess", "Heart", "Baguette"];
+
 /** Shown when a saved value fits none of the shapes above (for example an old free-typed value), so it is never lost. */
 export const OTHER_SHAPE = "Other";
 
