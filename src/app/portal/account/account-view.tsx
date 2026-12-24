@@ -112,7 +112,7 @@ export function AccountView({ acc, failed }: { acc: Account | null; failed: bool
         )}
       </Section>
 
-      <p className="px-1 text-xs text-ink-soft">In US dollars, updated as soon as we record a sale or payment.{SITE.email && <> Questions? <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a></>}</p>
+      <p className="px-1 text-xs text-ink-soft">In US dollars.{SITE.email && <> Questions? <a href={`mailto:${SITE.email}`} className="underline underline-offset-4">{SITE.email}</a></>}</p>
     </div>
   );
 }

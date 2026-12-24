@@ -36,7 +36,7 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
         <Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="mx-auto h-10 w-auto brightness-0" />
       </header>
       <main className="mx-auto max-w-screen-2xl space-y-5 px-5 py-5 sm:px-6">
-        <InventoryBrowser items={items} title="The catalogue" note="Stock changes daily. Please confirm with us before ordering." />
+        <InventoryBrowser items={items} title="The catalogue" note="Please confirm availability with us before ordering." />
       </main>
     </div>
   );

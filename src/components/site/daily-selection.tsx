@@ -52,7 +52,6 @@ function Selection({ day, askHref }: { day: number; askHref: string }) {
       onBlur={() => setHeld(false)}>
       <p className="min-h-4 text-xs uppercase tracking-[0.14em] text-rose-deep">{date}</p>
       <h2 className="mt-2 font-display text-4xl font-light leading-tight sm:text-5xl">Today&rsquo;s selection</h2>
-      <p className="mt-3 font-light text-mauve sm:text-lg">Ten pieces, changed every day.</p>
 
       <div className={`mt-8 grid gap-3 transition-opacity duration-500 lg:mt-10 lg:grid-cols-2 lg:gap-14 ${day < 0 ? "opacity-0" : ""}`}>
         <Link href={`${askHref}${encodeURIComponent(piece.name)}`} aria-label={`${piece.name}. ${piece.detail}. Request access`}
