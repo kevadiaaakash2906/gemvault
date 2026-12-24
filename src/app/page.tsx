@@ -210,7 +210,7 @@ export default function Home() {
         {/* Eternity rings: one large close-up, and a photo of each cut */}
         <section className="pt-16 sm:pt-24">
           <div className="mx-auto max-w-7xl px-5 sm:px-6">
-            <Heading title="Eternity rings" text="Diamonds all the way round, in the cut you choose." />
+            <Heading title="Eternity rings" />
             <EternityPicker askHref={ask("")} />
           </div>
         </section>

@@ -157,10 +157,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <Card padding={6}>
                 <VStack gap={4}>
                   <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
-                    <VStack gap={1}>
-                      <Heading level={2}>Money owed to you</Heading>
-                      <Text type="supporting" color="secondary">Every memo to date</Text>
-                    </VStack>
+                    <Heading level={2}>Money owed to you</Heading>
                     <MoreLink href="/dashboard/receivables">Who owes me</MoreLink>
                   </HStack>
                   <MoneyStatement billed={billed} paid={paid} owed={owed} buyersOwing={buyersOwing} />
@@ -174,10 +171,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {showMoney && (
               <Card padding={5}>
                 <VStack gap={3}>
-                  <VStack gap={1}>
-                    <Heading level={2}>Waiting longest</Heading>
-                    <Text type="supporting" color="secondary">Oldest unpaid bills first</Text>
-                  </VStack>
+                  <Heading level={2}>Waiting longest</Heading>
                   {waiting.length === 0 ? (
                     <Text color="secondary">Nobody owes you anything right now.</Text>
                   ) : (
@@ -215,10 +209,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {showMoney && (
               <Card padding={5}>
                 <VStack gap={3}>
-                  <VStack gap={1}>
-                    <Heading level={2}>Latest payments</Heading>
-                    <Text type="supporting" color="secondary">Most recent money received</Text>
-                  </VStack>
+                  <Heading level={2}>Latest payments</Heading>
                   {payments.length === 0 ? (
                     <Text color="secondary">No payments recorded yet.</Text>
                   ) : (
@@ -246,7 +237,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <HStack gap={3} justify="between" vAlign="start" wrap="wrap">
                     <VStack gap={1}>
                       <Heading level={2}>Sales and net profit</Heading>
-                      <Text type="supporting" color="secondary">By month, the last {points.length || 12} months</Text>
+                      <Text type="supporting" color="secondary">Last {points.length || 12} months</Text>
                     </VStack>
                     <MoreLink href="/dashboard/profit?view=month">Full report</MoreLink>
                   </HStack>
@@ -266,10 +257,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {showProfit && (
               <Card padding={6}>
                 <VStack gap={3}>
-                  <VStack gap={1}>
-                    <Heading level={2}>Top buyers</Heading>
-                    <Text type="supporting" color="secondary">The five biggest by sales</Text>
-                  </VStack>
+                  <Heading level={2}>Top buyers</Heading>
                   {topBuyers.length === 0 ? (
                     <Text color="secondary">No sales yet.</Text>
                   ) : (
@@ -307,13 +295,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <Heading level={2}>Your pages</Heading>
             <List hasDividers edge="flush">
               {[
-                can(role, "orders.view") && role === "pv_staff" && { href: "/dashboard/pvinere", label: "P-Vinere", text: "Your pieces, what has sold and what is still in stock" },
-                can(role, "orders.view") && role === "pv_staff" && { href: "/dashboard/out", label: "Out with customers", text: "Pieces a buyer has taken to show or try" },
-                can(role, "pvexpenses.manage") && { href: "/dashboard/pv-expenses", label: "My expenses", text: "Record what you spend for P-Vinere" },
+                can(role, "orders.view") && role === "pv_staff" && { href: "/dashboard/pvinere", label: "P-Vinere" },
+                can(role, "orders.view") && role === "pv_staff" && { href: "/dashboard/out", label: "Out with customers" },
+                can(role, "pvexpenses.manage") && { href: "/dashboard/pv-expenses", label: "My expenses" },
               ]
-                .filter((l): l is { href: string; label: string; text: string } => !!l)
+                .filter((l): l is { href: string; label: string } => !!l)
                 .map((l) => (
-                  <ListItem key={l.href} href={l.href} label={l.label} description={l.text} endContent={<ArrowRight className="size-4" aria-hidden />} />
+                  <ListItem key={l.href} href={l.href} label={l.label} endContent={<ArrowRight className="size-4" aria-hidden />} />
                 ))}
             </List>
           </VStack>

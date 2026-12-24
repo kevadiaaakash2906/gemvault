@@ -43,10 +43,7 @@ export default async function ReceivablesPage({ searchParams }: { searchParams: 
         </Card>
         <Card padding={5}>
           <VStack gap={3}>
-            <VStack gap={1}>
-              <Heading level={2}>Waiting longest</Heading>
-              <Text type="supporting" color="secondary">Oldest unpaid bills first</Text>
-            </VStack>
+            <Heading level={2}>Waiting longest</Heading>
             {waitingLongest.length === 0 ? (
               <Text color="secondary">Nobody owes you anything right now.</Text>
             ) : (

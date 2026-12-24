@@ -142,10 +142,7 @@ function DailyPicks({ items, today, onOpen }: { items: CatalogueItem[]; today: n
   if (picks.length === 0) return null;
   return (
     <section aria-labelledby="picks-title" className="print:hidden">
-      <div className="flex flex-wrap items-baseline gap-x-4">
-        <h2 id="picks-title" className="font-display text-3xl font-light text-forest sm:text-4xl">Today&rsquo;s picks</h2>
-        <p className="text-sm font-light text-ink-soft">Changed every day.</p>
-      </div>
+      <h2 id="picks-title" className="font-display text-3xl font-light text-forest sm:text-4xl">Today&rsquo;s picks</h2>
       <ul className="mt-4 grid grid-cols-5 gap-x-2 gap-y-3 sm:gap-x-3 lg:grid-cols-10">
         {picks.map((i, n) => (
           <li key={i.key} className="rise" style={{ "--d": `${n * 40}ms` } as React.CSSProperties}>
@@ -439,7 +436,7 @@ export function InventoryBrowser({ items, list: myList, title, note, today, canS
               {canSetShape && cur.madeToOrder && cur.count === 0 && (
                 <Link href={`/dashboard/styles/shapes?show=all&q=${encodeURIComponent(cur.title)}`} className="self-start text-sm font-medium text-forest underline underline-offset-4">{cur.shapes.length ? "Change shape" : "Set shape"}</Link>
               )}
-              {cur.count === 0 && <p className="text-sm text-ink-soft">{cur.madeToOrder ? "We make this piece to order." : "Sold out right now."} {myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
+              {cur.count === 0 && <p className="text-sm text-ink-soft">{myList ? "Add it to your list if you would like one made." : "Ask us if you would like one made."}</p>}
               {(cur.specs.gross[0] !== cur.specs.gross[1] || cur.specs.dia[0] !== cur.specs.dia[1] || cur.shapes.length > 1) && (
                 <p className="text-xs text-ink-soft">Weights and counts vary slightly from piece to piece.</p>
               )}

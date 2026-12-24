@@ -34,7 +34,6 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
     <VStack gap={5}>
       <PageHeader
         title="Expenses"
-        description="What the business spends, by category. Each entry counts against the month's profit."
         actions={<>
           <DownloadButton href="/dashboard/export?sheet=expenses" />
           {manage && <Button href="/dashboard/expenses/new" label="Add expense" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}

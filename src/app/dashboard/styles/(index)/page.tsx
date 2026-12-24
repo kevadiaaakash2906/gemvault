@@ -89,7 +89,6 @@ export default async function StylesPage({ searchParams }: { searchParams: Promi
     <VStack gap={5}>
       <PageHeader
         title="Styles"
-        description="Each has one photo, used by every order with that style number."
         actions={canEdit && <>
           <Button href="/dashboard/styles/bulk" label="Bulk upload" variant="secondary" icon={<Upload className="size-4" aria-hidden />} />
           <Button href="/dashboard/styles/prices" label="Set prices" variant="secondary" />

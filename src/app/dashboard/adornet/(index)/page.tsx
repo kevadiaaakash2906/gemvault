@@ -45,7 +45,6 @@ export default async function AdornetPage({ searchParams }: { searchParams: Prom
     <VStack gap={5}>
       <PageHeader
         title="ADORNET Jewels"
-        description="Pieces of ADORNET. They can share a memo with the other tabs."
         actions={can(session.role, "orders.edit") && <Button href="/dashboard/adornet/new" label="Add piece" variant="primary" icon={<Plus className="size-4" aria-hidden />} />}
       />
       {cards.length > 0 && <KpiStrip cards={cards} label="ADORNET summary" />}

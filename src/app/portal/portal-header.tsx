@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import clsx from "clsx";
@@ -14,21 +14,13 @@ export const PAGES = [
 ] as const;
 export type Page = (typeof PAGES)[number]["href"];
 
-const HINT_KEY = "vinere-menu-hint-seen";
-const hintListeners = new Set<() => void>();
-const subscribeHint = (cb: () => void) => { hintListeners.add(cb); return () => { hintListeners.delete(cb); }; };
-/** "1" once the buyer has seen the tip (and on the server, so the tip never flashes before the page loads). */
-const readHint = () => { try { return window.localStorage.getItem(HINT_KEY) ?? ""; } catch { return "1"; } };
-
 /**
  * The buyer bar: logo and a labelled "My account" menu (Catalogue, Requests, Account, Sign out).
  * It slides away while scrolling down and comes back on the first scroll up; it stays while the menu is open.
- * The first time, a line under the bar on the catalogue says what the menu holds, until the buyer dismisses it or opens the menu.
  */
 export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: boolean; name?: string }) {
   const menu = useRef<HTMLDetailsElement>(null);
   const [hidden, setHidden] = useState(false);
-  const hint = useSyncExternalStore(subscribeHint, readHint, () => "1") === "" && active === "/portal";
 
   useEffect(() => {
     let last = window.scrollY;
@@ -44,18 +36,12 @@ export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: bool
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const seen = () => {
-    try { window.localStorage.setItem(HINT_KEY, "1"); } catch { /* storage blocked: the tip just shows again next time */ }
-    hintListeners.forEach((l) => l());
-  };
-
   return (
-    <>
     <header className={clsx("sticky top-0 z-30 border-b border-noir/10 bg-white/95 backdrop-blur transition-transform duration-300 print:hidden", hidden && "-translate-y-full")}>
       <div className="mx-auto grid max-w-screen-2xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-2 sm:px-6">
         <span aria-hidden />
         <Link href="/portal" aria-label="Catalogue"><Image src="/vinere-logo-white.png" alt="Vinere Jewellery" width={212} height={92} priority className="h-10 w-auto brightness-0" /></Link>
-        <details ref={menu} className="group relative justify-self-end" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) seen(); }}>
+        <details ref={menu} className="group relative justify-self-end">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-rose-deep sm:text-xs sm:uppercase sm:tracking-[0.18em] [&::-webkit-details-marker]:hidden">
             <User className="size-5 max-sm:hidden" aria-hidden />
             My account
@@ -87,14 +73,5 @@ export function PortalHeader({ active, tabs, name }: { active?: Page; tabs: bool
         </details>
       </div>
     </header>
-    {hint && (
-      <div role="status" className="border-b border-gold-soft bg-parchment text-sm text-noir print:hidden">
-        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3 px-5 py-2 sm:px-6">
-          <p>Your requests, invoices and payments are under <strong className="font-medium">My account</strong>.</p>
-          <button type="button" onClick={seen} className="min-h-11 shrink-0 px-2 font-medium text-gold-deep underline underline-offset-4">Got it</button>
-        </div>
-      </div>
-    )}
-    </>
   );
 }

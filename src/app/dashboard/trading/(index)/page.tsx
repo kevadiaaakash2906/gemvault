@@ -84,7 +84,6 @@ export default async function TradingPage({ searchParams }: { searchParams: Prom
     <VStack gap={5}>
       <PageHeader
         title="Trading"
-        description="Pieces bought from other dealers to sell on, with what each cost and sold for."
         actions={<>
           <HStack className="hidden lg:flex"><ColumnPicker table="trading" columns={COLUMNS.trading.filter((c) => owner || !c.ownerOnly)} initialHidden={hidden} /></HStack>
           <DownloadButton href="/dashboard/export?sheet=trading" />
