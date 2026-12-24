@@ -291,11 +291,15 @@ body > [data-astryx-theme] { color: inherit; font-family: inherit; font-size: in
 input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 
 /* Home page: sign in / request access drops down from the header. The dialog itself is the dimmed page behind the panel. */
-.auth-panel { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(var(--top, 0px) + 0.5rem) 0 0; border: 0; overflow: hidden; background: rgb(20 14 18 / 0.45); opacity: 0; transition: opacity 180ms ease-out; }
+.auth-panel { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(var(--top, 0px) + 0.5rem) 0 0; border: 0; overflow: hidden; background: rgb(20 14 18 / 0); transition: background-color 360ms ease-out; }
 .auth-panel::backdrop { background: transparent; }
-.auth-panel-box { max-height: calc(100dvh - var(--top, 0px) - 1.25rem); transform: translateY(-0.75rem) scale(0.96); transform-origin: top right; transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-.auth-panel[data-open] { opacity: 1; transition-duration: 250ms; }
-.auth-panel[data-open] .auth-panel-box { transform: none; transition-duration: 300ms; }
+.auth-panel-box { max-height: calc(100dvh - var(--top, 0px) - 1.25rem); opacity: 0; transform: scale(0.06); transform-origin: top right; /* moved onto the tapped icon by auth-panel.tsx */
+  transition: transform 360ms cubic-bezier(0.6, 0, 0.2, 1), opacity 120ms ease-out 240ms; }
+.auth-panel[data-open] { background-color: rgb(20 14 18 / 0.45); }
+.auth-panel[data-open] .auth-panel-box { opacity: 1; transform: none; transition: transform 480ms cubic-bezier(0.6, 0, 0.2, 1), opacity 90ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-panel-box, .auth-panel[data-open] .auth-panel-box { transform: none; transition: opacity 200ms ease-out !important; }
+}
 /* The page behind stays put; the padding fills the space its scrollbar had, so nothing shifts sideways. */
 html:has(.auth-panel[open]) { overflow: hidden; padding-right: var(--scrollbar, 0px); }
 

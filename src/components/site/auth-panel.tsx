@@ -11,11 +11,24 @@ import { Notice } from "@/components/ui";
 type View = "login" | "register" | "forgot";
 const VIEW_OF: Record<string, View> = { "/login": "login", "/register": "register", "/forgot-password": "forgot" };
 const TABS = [["login", "Sign in"], ["register", "Request access"]] as const;
-const CLOSE_MS = 180; // same as the closing transition of .auth-panel in globals.css
+const CLOSE_MS = 360; // same as the closing transition of .auth-panel in globals.css
 const link = "font-medium text-gold-deep underline underline-offset-4";
 
+/** Points the panel at the place it grows from. A link inside a menu that has since closed gives way to the account icon. */
+function aim(box: HTMLElement, trigger: Element | null) {
+  const seen = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight && !el.closest(".mega, details:not([open])");
+  };
+  const from = [trigger, ...document.querySelectorAll('header a[href^="/login"]')].find((el) => el?.isConnected && seen(el));
+  if (!from) return box.style.removeProperty("transform-origin");
+  const r = ((from.closest("header") && from.querySelector("svg")) || from).getBoundingClientRect();
+  box.style.transformOrigin = `${r.left + r.width / 2 - box.offsetLeft}px ${r.top + r.height / 2 - box.offsetTop}px`;
+}
+
 /**
- * Sign in, request access and forgot password, in a panel that drops down from the header of the home page and the catalogue preview.
+ * Sign in, request access and forgot password, in a panel that grows out of the account icon (or the link that was tapped)
+ * on the home page and the catalogue preview, and shrinks back into it.
  * It catches clicks on links to those addresses, so the links stay ordinary links. The addresses themselves
  * send people to "/?open=login" and so on, which opens the panel here.
  */
@@ -23,6 +36,7 @@ export function AuthPanel() {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const trigger = useRef<Element | null>(null); // what was tapped to open it
   const inHistory = useRef(false); // the open panel is a step in the browser history, so the back button closes it
   const [view, setView] = useState<View | null>(null);
   const [about, setAbout] = useState<string | null>(null); // the piece they tapped, for the request form
@@ -52,6 +66,7 @@ export function AuthPanel() {
       d.showModal();
       window.history.pushState(null, "", location.href);
       inHistory.current = true;
+      aim(box, trigger.current);
       void d.offsetWidth; // paint the closed state first, so opening is animated
     }
     d.dataset.open = "";
@@ -65,6 +80,7 @@ export function AuthPanel() {
       inHistory.current = false;
       window.history.back(); // take our step out again
     }
+    if (dialog.current?.open) aim(panel.current!, trigger.current);
     delete dialog.current?.dataset.open;
     clearTimeout(closing.current);
     closing.current = setTimeout(() => dialog.current?.close(), CLOSE_MS);
@@ -81,7 +97,10 @@ export function AuthPanel() {
       if (next !== "forgot" && /(^|; )sb-[^=]*-auth-token/.test(document.cookie)) {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         location.assign("/login");
-      } else show(next, new URLSearchParams(a!.search).get("for"));
+      } else {
+        if (!dialog.current?.open) trigger.current = a;
+        show(next, new URLSearchParams(a!.search).get("for"));
+      }
     };
     document.addEventListener("click", onClick, true);
     const onBack = () => {
