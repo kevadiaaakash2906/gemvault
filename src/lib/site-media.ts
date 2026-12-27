@@ -28,11 +28,7 @@ export const MENU_VISUAL: Visual = { image: "/media/menu.jpg" };
 export const BANNERS = {
   fancy: loop("banner-fancy"),
   cushion: loop("banner-cushion"),
-  baguette: loop("banner-baguette"),
-  emerald: loop("banner-emerald"),
-  bespoke: loop("made-to-order"),
   necklace: loop("wide-necklace"),
-  statement: loop("wide-statement"),
   /** Large, beside the four eternity rings (square). */
   eternity: loop("eternity"),
   /** Beside "Our story" (cut to 4:3). */
