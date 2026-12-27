@@ -7,6 +7,7 @@ import { AuthPanel } from "@/components/site/auth-panel";
 import { DailySelection } from "@/components/site/daily-selection";
 import { EternityPicker } from "@/components/site/eternity-picker";
 import { LoopVideo } from "@/components/site/loop-video";
+import { RingBuilder } from "@/components/site/ring-builder";
 import { Showcase } from "@/components/site/showcase";
 import { ShapePicker } from "@/components/site/shape-picker";
 import { LUX } from "@/lib/lux-theme";
@@ -231,40 +232,15 @@ export default function Home() {
         {/* Full-width banner */}
         <WideBanner href={shop("Necklaces")} v={BANNERS.necklace} title="Necklaces that define elegance" text="From delicate tennis styles to statement pieces." cta="Explore necklaces" />
 
-        {/* Bespoke spotlight */}
-        <section id="bespoke" className="scroll-mt-24 bg-noir text-white">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-24">
-            <div>
-              <VisualBox v={BANNERS.bespoke} className="aspect-square" />
-            </div>
-            <div>
-              <h2 className="font-display text-4xl font-light leading-tight sm:text-5xl">Made to order, made for your client</h2>
-              <p className="mt-6 font-light text-white/75 sm:text-lg">
-                Like a design but need another size, metal or centre stone? Send us the brief and we will quote a price and a delivery date. Every piece is set with carefully matched diamonds and inspected before it leaves our workshop.
-              </p>
-              <ul className="mt-8 space-y-3 font-light">
-                {["Any shape, carat weight and metal", "Gross, net and diamond weights recorded for every piece", "Certificates on request for eligible stones"].map((t) => (
-                  <li key={t} className="flex gap-3"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-rose-soft" aria-hidden />{t}</li>
-                ))}
-              </ul>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <Link href={ask("Bespoke order")} className={btnLight}>Start a bespoke order</Link>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-white/40 px-8 text-xs font-medium uppercase tracking-[0.14em] hover:border-white hover:bg-white/10"><MessageCircle className="size-4" aria-hidden />WhatsApp us</a>}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Two more banners */}
-        <section className="px-5 pt-16 sm:px-6 sm:pt-24">
-          <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2">
-            <Banner v={BANNERS.baguette} title="Emerald-cut lines" text="Long, clean stones set end to end." cta="Shop emerald cuts" />
-            <Banner v={BANNERS.emerald} title="Mixed cuts" text="Emerald and round diamonds, one after the other." cta="Shop mixed cuts" />
+        {/* Build your ring. "Bespoke" in the menu comes here. */}
+        <section id="bespoke" className="scroll-mt-24 bg-champagne">
+          <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-20">
+            <RingBuilder askHref={ask("")} buttonClass={btnDark} />
           </div>
         </section>
 
         {/* Bracelet close-ups, edge to edge */}
-        <section aria-label="Bracelets up close" className="mt-16 bg-black sm:mt-24">
+        <section aria-label="Bracelets up close" className="bg-black">
           <ul className="grid grid-cols-2 lg:grid-cols-4">
             {CLOSE_UPS.map((c) => (
               <li key={c.name}>
@@ -296,9 +272,6 @@ export default function Home() {
             ))}
           </ul>
         </section>
-
-        {/* Full-width statement banner */}
-        <WideBanner v={BANNERS.statement} title="Made to be noticed" text="A full line of emerald cuts, each in its own bezel." cta="Shop statement bracelets" />
 
         {/* Our story + FAQ */}
         <section id="story" className="scroll-mt-24 py-16 sm:py-24">
@@ -385,23 +358,6 @@ function VisualBox({ v, className = "", priority, position = "" }: { v: Visual; 
         ? <LoopVideo src={v.video} poster={v.image} className={fit} />
         : <LoadingImage src={v.image} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className={fit} />}
     </div>
-  );
-}
-
-function Banner({ v, title, text, cta, href = CATALOGUE }: { v: Visual; title: string; text: string; cta: string; href?: string }) {
-  return (
-    <Link href={href} className="group block overflow-hidden bg-black">
-      {/* The words sit on black under the piece, never over the diamonds; the picture fades into them. */}
-      <div className="relative">
-        <VisualBox v={v} className="aspect-square sm:aspect-[4/3]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black to-transparent" aria-hidden />
-      </div>
-      <div className="p-6 pt-2 text-white sm:p-8 sm:pt-2">
-        <h2 className="font-display text-3xl font-light sm:text-4xl">{title}</h2>
-        <p className="mt-1 font-light text-white/85">{text}</p>
-        <span className="mt-4 inline-block text-xs font-medium uppercase tracking-[0.14em] underline underline-offset-[6px]">{cta}</span>
-      </div>
-    </Link>
   );
 }
 
