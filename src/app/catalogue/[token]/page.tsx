@@ -14,7 +14,9 @@ export default async function CataloguePage({ params }: { params: Promise<{ toke
   const { token } = await params;
   // A plain client with no login cookies: this page only ever acts as an anonymous visitor.
   const { url, key } = supabaseEnv();
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // The database opens photos only for the link named in this header (share_photo_ok).
+  const headers: Record<string, string> = TOKEN_RE.test(token) ? { "x-share-token": token } : {};
+  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers } });
   const cat = TOKEN_RE.test(token) ? ((await sb.rpc("public_catalogue", { p_token: token })).data as CataloguePayload) : null;
 
   if (!cat) {

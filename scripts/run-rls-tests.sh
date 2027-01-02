@@ -16,33 +16,10 @@ run_sql_test () {
     exit 1
   fi
 }
+# rls.test.sql comes first: it adds the test users the others need. Every other *.test.sql runs by itself, so a new one cannot be forgotten.
 run_sql_test supabase/tests/rls.test.sql
-run_sql_test supabase/tests/ledger.test.sql
-run_sql_test supabase/tests/reports.test.sql
-run_sql_test supabase/tests/returns.test.sql
-run_sql_test supabase/tests/trading_deletes.test.sql
-run_sql_test supabase/tests/sr_no.test.sql
-run_sql_test supabase/tests/money.test.sql
-run_sql_test supabase/tests/rename_delete_money.test.sql
-run_sql_test supabase/tests/refresh_costs.test.sql
-run_sql_test supabase/tests/invoice_settings.test.sql
-run_sql_test supabase/tests/holds_memo.test.sql
-run_sql_test supabase/tests/buyer_payments.test.sql
-run_sql_test supabase/tests/pvinere.test.sql
-run_sql_test supabase/tests/pv_staff.test.sql
-run_sql_test supabase/tests/pv_expenses.test.sql
-run_sql_test supabase/tests/memo_list.test.sql
-run_sql_test supabase/tests/adornet.test.sql
-run_sql_test supabase/tests/share.test.sql
-run_sql_test supabase/tests/share_more.test.sql
-run_sql_test supabase/tests/buyer_accounts.test.sql
-run_sql_test supabase/tests/buyer_portal.test.sql
-run_sql_test supabase/tests/delete_buyer_request.test.sql
-run_sql_test supabase/tests/catalogue_out_of_stock.test.sql
-run_sql_test supabase/tests/private_pieces.test.sql
-run_sql_test supabase/tests/company_profit.test.sql
-run_sql_test supabase/tests/access_request_interest.test.sql
-run_sql_test supabase/tests/made_to_order.test.sql
-run_sql_test supabase/tests/buyer_numbers.test.sql
+for f in supabase/tests/*.test.sql; do
+  [ "$f" = supabase/tests/rls.test.sql ] || run_sql_test "$f"
+done
 bash scripts/concurrency-test.sh "$DB"
 echo "Security tests finished: all passed."

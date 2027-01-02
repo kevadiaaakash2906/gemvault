@@ -15,7 +15,7 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { buildQuery, parsePage, pickSort, usd } from "@/lib/ledger";
-import { PIECE_KINDS, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyPiece } from "@/lib/reports";
+import { PIECE_KINDS, fmtPct, marginPct, mergeBuyers, mergeMonths, monthLabel, type CompanyBuyer, type CompanyMonth } from "@/lib/reports";
 import { TopBars, type BarRow } from "@/components/charts";
 import { PieceProfitBrowser, type PieceRow } from "@/components/piece-profit-browser";
 import { Breakdown } from "./breakdown";
@@ -36,15 +36,17 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
 
   // Everything this page needs is asked for at the same time, so you wait for ONE database round trip, not two.
-  // Vinere and Trading come from the report views; P-Vinere and ADORNET pieces are added in beside them (company_piece_profit).
-  const [{ data: monthRows, error: monthError }, pieceRes, buyerRes, companyRes] = await Promise.all([
+  // Vinere and Trading come from the report views; P-Vinere and ADORNET are added in beside them (the company_ views).
+  const [{ data: monthRows, error: monthError }, companyMonths, pieceRes, companyPieces, buyerRes, companyBuyers] = await Promise.all([
     supabase.from("monthly_profit").select("*").order("month", { ascending: false, nullsFirst: false }),
+    supabase.from("company_monthly_profit").select("*"),
     view === "piece" ? fetchAllRows(supabase, "piece_profit", "sr_no") : null,
+    view === "piece" ? fetchAllRows(supabase, "company_piece_profit", "sr_no") : null,
     view === "buyer" ? supabase.from("buyer_profit").select("*") : null,
-    fetchAllRows(supabase, "company_piece_profit", "sr_no"),
+    view === "buyer" ? supabase.from("company_buyer_profit").select("*") : null,
   ]);
-  const companyPieces = companyRes.rows as unknown as CompanyPiece[];
-  const months = mergeMonths(monthRows ?? [], companyPieces);
+  const companyFailed = !!(companyMonths.error || companyPieces?.failed || companyBuyers?.error);
+  const months = mergeMonths(monthRows ?? [], (companyMonths.data ?? []) as CompanyMonth[]);
   const sum = (k: Exclude<keyof (typeof months)[number], "month">) => months.reduce((n, m) => n + m[k], 0);
   const expenses = sum("expenses");
   const gross = COMPANIES.reduce((n, [k]) => n + sum(k), 0);
@@ -61,7 +63,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
       <PageHeader title="Profit" description="A piece counts once it is sold, paid or not. Returned pieces are taken out." />
 
       {failed && <Banner status="error" collapsible={false} title="Could not load the report. Please refresh the page." />}
-      {companyRes.failed && <Banner status="error" collapsible={false} title="Could not load the P-Vinere and ADORNET pieces, so they are missing from the figures below. Please refresh the page; if it keeps happening, the database update supabase/migrations/20261219000033_company_profit.sql has not been run yet." />}
+      {companyFailed && <Banner status="error" collapsible={false} title="Could not load the P-Vinere and ADORNET pieces, so they are missing from the figures below. Please refresh the page; if it keeps happening, the database update supabase/migrations/20270102000037_company_totals.sql has not been run yet." />}
 
       <Card padding={6}>
         <Grid columns={{ minWidth: 280, repeat: "fit" }} gap={8}>
@@ -106,13 +108,13 @@ export default async function ProfitPage({ searchParams }: { searchParams: Promi
       )}
       {buyerRes && !buyerRes.error && (
         <Breakdown label="Profit by buyer" nameHead="Buyer" heads={[...COMPANY_HEADS, "Margin"]} profitHead="Profit before expenses"
-          rows={mergeBuyers(buyerRes.data ?? [], companyPieces).map((b) => ({
+          rows={mergeBuyers(buyerRes.data ?? [], (companyBuyers?.data ?? []) as CompanyBuyer[]).map((b) => ({
             key: b.buyer_id, name: b.buyer, href: can(session.role, "buyers.view") ? `/dashboard/buyers/${b.buyer_id}` : undefined, sold: b.pieces_sold, noCost: b.no_cost_pieces, sales: b.sales, profit: b.profit,
             cells: [...COMPANIES.map(([k]) => orEmpty(b[k])), b.costed_sales > 0 ? fmtPct(marginPct(b.profit, b.costed_sales)) : ""],
           }))} />
       )}
       {pieceRes && (
-        <PieceProfitBrowser rows={[...pieceRes.rows, ...companyRes.rows] as unknown as PieceRow[]}
+        <PieceProfitBrowser rows={[...pieceRes.rows, ...(companyPieces?.rows ?? [])] as unknown as PieceRow[]}
           initial={{ q: (sp.q ?? "").slice(0, 80), kind: (PIECE_KINDS as readonly string[]).includes(sp.kind ?? "") ? (sp.kind as string) : "", missing: sp.missing === "1", page: parsePage(sp.page) }} />
       )}
     </VStack>

@@ -69,14 +69,27 @@ begin
   perform t.admin();
   update public.styles set photo_path = 'sh1/photo.jpg' where id = sid;
   perform t.as_anon();
-  perform t.ok('a style photo can be read while a link is active', public.share_photo_ok('sh1/photo.jpg'));
+  perform t.ok('without the link''s token no photo opens, even while a link is active', not public.share_photo_ok('sh1/photo.jpg'));
+  perform set_config('request.headers', json_build_object('x-share-token', repeat('a', 36))::text, true);
+  perform t.ok('a made-up token opens nothing', not public.share_photo_ok('sh1/photo.jpg'));
+  perform set_config('request.headers', json_build_object('x-share-token', tok2)::text, true);
+  perform t.ok('a style photo can be read with an active link', public.share_photo_ok('sh1/photo.jpg'));
   perform t.ok('any other file cannot', not public.share_photo_ok('other/secret.pdf'));
 
-  -- ===== Expiry and revoking =====
   perform t.admin();
+  update public.orders set catalogue_hidden = true where style_no = 'SH1';
+  perform t.as_anon();
+  perform t.ok('a private design''s photo stays closed', not public.share_photo_ok('sh1/photo.jpg'));
+  perform t.admin();
+  update public.orders set catalogue_hidden = false where style_no = 'SH1';
+
+  -- ===== Expiry and revoking =====
   update public.share_links set expires_at = now() - interval '1 hour' where token = tok3;
   perform t.as_anon();
   perform t.ok('an expired link returns nothing', public.public_catalogue(tok3) is null);
+  perform set_config('request.headers', json_build_object('x-share-token', tok3)::text, true);
+  perform t.ok('an expired link opens no photos, though another link is active', not public.share_photo_ok('sh1/photo.jpg'));
+  perform set_config('request.headers', json_build_object('x-share-token', tok2)::text, true);
   perform t.as_user(staff_id);
   select id into lid from public.share_links where token = tok;
   perform public.revoke_share_link(lid);
