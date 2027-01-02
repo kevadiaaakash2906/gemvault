@@ -24,8 +24,21 @@ begin
   perform t.ok('ADORNET profit = sale - purchase price (200)', (select company = 'adornet' and profit = 200 from public.company_piece_profit where piece_id = a));
   perform t.ok('Vinere stays in piece_profit only', (select count(*) from public.company_piece_profit where piece_id = v) = 0
     and (select count(*) from public.piece_profit) = 1);
+  perform public.save_adornet_order('{"style_no":"A3","sold_to":"BETA","memo_no":"M2","sale_price":"100","date_sold":"2026-10-20"}'::jsonb);
+  perform t.ok('totals by month: two October ADORNET sales in one row, the one with no cost kept apart',
+    (select pieces_sold = 2 and sales = 1000 and costed_sales = 900 and profit = 200 and no_cost_pieces = 1 and no_cost_sales = 100
+       from public.company_monthly_profit where company = 'adornet' and month = '2026-10-01'));
+  perform t.ok('totals by buyer', (select pieces_sold = 2 and sales = 1000 and profit = 200 from public.company_buyer_profit where company = 'adornet' and buyer = 'BETA')
+    and (select profit = 300 from public.company_buyer_profit where company = 'pvinere' and buyer = 'ALPHA'));
+  perform t.ok('both totals match the pieces they come from',
+    (select sum(profit) from public.company_monthly_profit) = (select sum(profit) from public.company_piece_profit)
+    and (select sum(sales) from public.company_buyer_profit) = (select sum(sale_price) from public.company_piece_profit));
   perform t.as_anon();
+  perform t.denied('anonymous cannot read the monthly totals', $q$select * from public.company_monthly_profit$q$, 'permission denied');
+  perform t.denied('anonymous cannot read the buyer totals', $q$select * from public.company_buyer_profit$q$, 'permission denied');
   perform t.denied('anonymous cannot read it', $q$select * from public.company_piece_profit$q$, 'permission denied');
+  perform t.as_user('00000000-0000-0000-0000-0000000000ff');
+  perform t.ok('someone with no role sees no totals', (select count(*) from public.company_monthly_profit) = 0 and (select count(*) from public.company_buyer_profit) = 0);
   perform t.admin();
   raise notice 'ALL COMPANY PROFIT TESTS PASSED';
 end $$;

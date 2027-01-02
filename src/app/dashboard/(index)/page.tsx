@@ -15,8 +15,7 @@ import { can } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { SalesProfitChart, shortMonth } from "@/components/charts";
 import { fmtDate, num, usd } from "@/lib/ledger";
-import { ageTone, daysWaiting, mergeBuyers, mergeMonths, type CompanyPiece } from "@/lib/reports";
-import { fetchAllRows } from "@/lib/fetch-all";
+import { ageTone, daysWaiting, mergeBuyers, mergeMonths, type CompanyBuyer, type CompanyMonth } from "@/lib/reports";
 import { MoneyStatement, StatementLine } from "@/components/statement";
 import { MoreLink } from "@/components/more-link";
 import { PiecesSummary } from "@/components/pieces-summary";
@@ -62,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Everything on this page is asked for at the same time: one round trip to the database, not several.
   const showPieces = can(role, "orders.view");
   const count = async (q: PromiseLike<{ count: number | null; error: unknown }>) => { const r = await q; return r.error ? null : r.count ?? 0; };
-  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes, companyRes, pieceCounts] = await Promise.all([
+  const [summaryRes, waitingRes, paymentsRes, monthsRes, teamRes, ledgerRes, topRes, companyMonthsRes, companyBuyersRes, pieceCounts] = await Promise.all([
     showMoney ? supabase.from("receivables_summary").select("*").maybeSingle() : null,
     showMoney ? supabase.from("buyer_receivables").select("buyer,balance_due,oldest_unpaid_on").gt("balance_due", 0).order("oldest_unpaid_on", { ascending: true, nullsFirst: false }).limit(5) : null,
     showMoney ? supabase.from("recent_payments").select("buyer,memo_no,amount,paid_on").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(5) : null,
@@ -70,7 +69,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     can(role, "team.manage") ? supabase.from("user_roles").select("user_id", { count: "exact", head: true }) : null,
     can(role, "money.send") || can(role, "money.respond") ? supabase.from("money_summary").select("pending_total,pending_count").maybeSingle() : null,   // money waiting to be accepted
     showProfit ? supabase.from("buyer_profit").select("*") : null,
-    showProfit ? fetchAllRows(supabase, "company_piece_profit", "sr_no") : null,   // P-Vinere and ADORNET sales, added in like on the Profit tab
+    // P-Vinere and ADORNET totals, added in like on the Profit tab. 24 rows hold the newest 12 months of both companies.
+    showProfit ? supabase.from("company_monthly_profit").select("*").not("month", "is", null).order("month", { ascending: false }).limit(24) : null,
+    showProfit ? supabase.from("company_buyer_profit").select("*") : null,
     // Pieces by state for the coloured summary: unsold and sold orders and trades, and how many are out with a customer.
     showPieces ? Promise.all([
       count(supabase.from("orders").select("id", { count: "exact", head: true }).is("sale_price", null)),
@@ -85,7 +86,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const pieces = ordersLeft === null || ordersSold === null || tradesLeft === null || tradesSold === null || out === null
     ? null
     : { in_stock: Math.max(0, ordersLeft + tradesLeft - out), out, sold: ordersSold + tradesSold };
-  const companyPieces = (companyRes?.rows ?? []) as unknown as CompanyPiece[];
+  const companyMonths = (companyMonthsRes?.data ?? []) as CompanyMonth[];
+  const companyBuyers = (companyBuyersRes?.data ?? []) as CompanyBuyer[];
+  const companyFailed = !!(companyMonthsRes?.error || companyBuyersRes?.error);
   const waitingMoney = num(ledgerRes?.data?.pending_count);
 
   const billed = num(summaryRes?.data?.total_billed);
@@ -94,11 +97,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const buyersOwing = num(summaryRes?.data?.buyers_owing);
   const waiting = waitingRes?.data ?? [];
   const payments = paymentsRes?.data ?? [];
-  const points = mergeMonths(monthsRes?.data ?? [], companyPieces).filter((m) => m.month).slice(0, 12).reverse()   // oldest first, so the bars read left to right in time
+  const points = mergeMonths(monthsRes?.data ?? [], companyMonths).filter((m) => m.month).slice(0, 12).reverse()   // oldest first, so the bars read left to right in time
     .map((m) => ({ label: shortMonth(m.month), sales: m.sales, profit: m.net_profit }));
   const latest = points.at(-1);
   const before = points.at(-2);
-  const topBuyers = mergeBuyers(topRes?.data ?? [], companyPieces).filter((b) => b.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 5);
+  const topBuyers = mergeBuyers(topRes?.data ?? [], companyBuyers).filter((b) => b.sales > 0).sort((a, b) => b.sales - a.sales).slice(0, 5);
   const topSales = Math.max(1, ...topBuyers.map((b) => b.sales));
   const actions = [
     can(role, "orders.edit") && { href: "/dashboard/orders/new", label: "Add order" },
@@ -112,6 +115,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <VStack gap={6} maxWidth={1200}>
       {denied && <Banner status="error" title="You do not have permission to open that page." collapsible={false} />}
+      {companyFailed && <Banner status="error" title="Could not load the P-Vinere and ADORNET sales, so they are missing from the figures below. Please refresh the page." collapsible={false} />}
 
       <HStack gap={4} justify="between" vAlign="end" wrap="wrap">
         <VStack gap={1}>

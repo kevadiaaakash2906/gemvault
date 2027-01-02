@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Browser tests in ./e2e. Run with `npx playwright test`; it starts the site itself unless one is already running.
+ * Browser tests in ./e2e. Run with `npx playwright test`; it starts the site itself unless one is already running
+ * (in CI, the finished build).
  * E2E_BASE_URL tests a site running elsewhere. E2E_CHROMIUM uses an already installed Chromium.
  */
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
@@ -18,5 +19,5 @@ export default defineConfig({
     { name: "computer", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 5"] } },
   ],
-  webServer: process.env.E2E_BASE_URL ? undefined : { command: "npm run dev", url: baseURL, reuseExistingServer: !process.env.CI },
+  webServer: process.env.E2E_BASE_URL ? undefined : { command: process.env.CI ? "npm start" : "npm run dev", url: baseURL, reuseExistingServer: !process.env.CI },
 });

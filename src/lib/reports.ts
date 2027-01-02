@@ -68,11 +68,12 @@ export type Company = "pvinere" | "adornet";
 export const PIECE_KINDS = ["Order", "Trade", "pvinere", "adornet"] as const;
 export const COMPANY_LABEL: Record<Company, string> = { pvinere: "P-Vinere", adornet: "ADORNET" };
 
-/** One sold P-Vinere or ADORNET piece (a row of company_piece_profit). */
-export type CompanyPiece = {
-  company: string; buyer_id: string; buyer: string; date_sold: string | null;
-  sale_price: number | string | null; cost_known: boolean; profit: number | string | null;
-};
+type Amount = number | string | null;
+type CompanyTotals = { company: string; pieces_sold: number; sales: Amount; costed_sales: Amount; profit: Amount; no_cost_pieces: number };
+/** What P-Vinere or ADORNET sold in one month (a row of company_monthly_profit). */
+export type CompanyMonth = CompanyTotals & { month: string | null; no_cost_sales: Amount };
+/** What one buyer bought from P-Vinere or ADORNET (a row of company_buyer_profit). */
+export type CompanyBuyer = CompanyTotals & { buyer_id: string; buyer: string };
 type Row = Record<string, unknown>;
 export type MonthTotals = {
   month: string | null; pieces_sold: number; sales: number; costed_sales: number; order_profit: number; trade_profit: number;
@@ -86,17 +87,19 @@ export type BuyerTotals = {
 const n = (v: unknown): number => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 const cents = (v: number) => Math.round(v * 100) / 100;
 
-function addPiece<T extends { pieces_sold: number; sales: number; costed_sales: number; pv_profit: number; ad_profit: number; no_cost_pieces: number }>(t: T, p: CompanyPiece): number {
-  const profit = p.cost_known ? n(p.profit) : 0;
-  t.pieces_sold += 1;
-  t.sales = cents(t.sales + n(p.sale_price));
-  if (p.cost_known) t.costed_sales = cents(t.costed_sales + n(p.sale_price)); else t.no_cost_pieces += 1;
-  if (p.company === "adornet") t.ad_profit = cents(t.ad_profit + profit); else t.pv_profit = cents(t.pv_profit + profit);
+/** Adds one company's totals to a month or a buyer, and returns the profit that was added. */
+function addCompany(t: Pick<MonthTotals, "pieces_sold" | "sales" | "costed_sales" | "pv_profit" | "ad_profit" | "no_cost_pieces">, c: CompanyTotals): number {
+  const profit = n(c.profit);
+  t.pieces_sold += n(c.pieces_sold);
+  t.sales = cents(t.sales + n(c.sales));
+  t.costed_sales = cents(t.costed_sales + n(c.costed_sales));
+  t.no_cost_pieces += n(c.no_cost_pieces);
+  if (c.company === "adornet") t.ad_profit = cents(t.ad_profit + profit); else t.pv_profit = cents(t.pv_profit + profit);
   return profit;
 }
 
 /** monthly_profit rows with the P-Vinere and ADORNET sales added to the month they were sold in. Newest first; "no sale date" last. */
-export function mergeMonths(months: Row[], pieces: CompanyPiece[]): MonthTotals[] {
+export function mergeMonths(months: Row[], companies: CompanyMonth[]): MonthTotals[] {
   const map = new Map<string, MonthTotals>();
   const key = (m: string | null) => m ?? "";
   for (const m of months) {
@@ -106,21 +109,21 @@ export function mergeMonths(months: Row[], pieces: CompanyPiece[]): MonthTotals[
       pv_profit: 0, ad_profit: 0, expenses: n(m.expenses), net_profit: n(m.net_profit), no_cost_pieces: n(m.no_cost_pieces), no_cost_sales: n(m.no_cost_sales),
     });
   }
-  for (const p of pieces) {
-    const month = p.date_sold ? `${p.date_sold.slice(0, 7)}-01` : null;
+  for (const c of companies) {
+    const month = c.month ? c.month.slice(0, 10) : null;
     let t = map.get(key(month));
     if (!t) {
       t = { month, pieces_sold: 0, sales: 0, costed_sales: 0, order_profit: 0, trade_profit: 0, pv_profit: 0, ad_profit: 0, expenses: 0, net_profit: 0, no_cost_pieces: 0, no_cost_sales: 0 };
       map.set(key(month), t);
     }
-    t.net_profit = cents(t.net_profit + addPiece(t, p));
-    if (!p.cost_known) t.no_cost_sales = cents(t.no_cost_sales + n(p.sale_price));
+    t.net_profit = cents(t.net_profit + addCompany(t, c));
+    t.no_cost_sales = cents(t.no_cost_sales + n(c.no_cost_sales));
   }
   return [...map.values()].sort((a, b) => (a.month === b.month ? 0 : !a.month ? 1 : !b.month ? -1 : b.month.localeCompare(a.month)));
 }
 
-/** buyer_profit rows with each buyer's P-Vinere and ADORNET pieces added in. Biggest profit first. */
-export function mergeBuyers(buyers: Row[], pieces: CompanyPiece[]): BuyerTotals[] {
+/** buyer_profit rows with what each buyer bought from P-Vinere and ADORNET added in. Biggest profit first. */
+export function mergeBuyers(buyers: Row[], companies: CompanyBuyer[]): BuyerTotals[] {
   const map = new Map<string, BuyerTotals>();
   for (const b of buyers) {
     map.set(String(b.buyer_id), {
@@ -128,13 +131,13 @@ export function mergeBuyers(buyers: Row[], pieces: CompanyPiece[]): BuyerTotals[
       order_profit: n(b.order_profit), trade_profit: n(b.trade_profit), pv_profit: 0, ad_profit: 0, profit: n(b.profit), no_cost_pieces: n(b.no_cost_pieces),
     });
   }
-  for (const p of pieces) {
-    let t = map.get(String(p.buyer_id));
+  for (const c of companies) {
+    let t = map.get(String(c.buyer_id));
     if (!t) {
-      t = { buyer_id: String(p.buyer_id), buyer: p.buyer, pieces_sold: 0, sales: 0, costed_sales: 0, order_profit: 0, trade_profit: 0, pv_profit: 0, ad_profit: 0, profit: 0, no_cost_pieces: 0 };
+      t = { buyer_id: String(c.buyer_id), buyer: c.buyer, pieces_sold: 0, sales: 0, costed_sales: 0, order_profit: 0, trade_profit: 0, pv_profit: 0, ad_profit: 0, profit: 0, no_cost_pieces: 0 };
       map.set(t.buyer_id, t);
     }
-    t.profit = cents(t.profit + addPiece(t, p));
+    t.profit = cents(t.profit + addCompany(t, c));
   }
   return [...map.values()].sort((a, b) => b.profit - a.profit || a.buyer.localeCompare(b.buyer));
 }
